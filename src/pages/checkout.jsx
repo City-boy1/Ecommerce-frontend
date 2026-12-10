@@ -121,6 +121,11 @@ export default function Checkout() {
       let authorizationUrl = order.authorizationUrl || "";
       if (!authorizationUrl && orderId) {
         const payment = await initializePayment(orderId);
+        if (payment.paymentStatus === "paid") {
+          clearCart();
+          navigate(`/orders/${orderId}/confirmation`, { replace: true });
+          return;
+        }
         authorizationUrl = payment.authorizationUrl || "";
       }
       if (!authorizationUrl) {
