@@ -12,7 +12,6 @@ const REGIONS = [
   "Greater Accra", "Ashanti", "Central", "Eastern", "Western", "Western North", "Volta", "Oti",
   "Northern", "Savannah", "North East", "Upper East", "Upper West", "Bono", "Bono East", "Ahafo",
 ];
-const NETWORKS = ["MTN MoMo", "Telecel Cash", "AirtelTigo Money"];
 const PHONE_RE = /^(\+233|0)\d{9}$/;
 
 function FieldBox({ errors, name, label, hint, children }) {
@@ -49,8 +48,6 @@ export default function Checkout() {
       address: [saved.addressLine, saved.apartment].filter(Boolean).join(", "),
       notes: user?.deliveryInstructions || "",
       method: "mobile_money",
-      network: NETWORKS[0],
-      momoNumber: user?.phone || "",
     };
   });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -100,7 +97,6 @@ export default function Checkout() {
     if (!PHONE_RE.test(form.phone.replace(/\s/g, ""))) e.phone = "Enter a valid Ghana number, e.g. 024 123 4567";
     if (!form.city.trim()) e.city = "Enter your town or city";
     if (form.address.trim().length < 5) e.address = "Enter a delivery address";
-    if (form.method === "mobile_money" && !PHONE_RE.test(form.momoNumber.replace(/\s/g, ""))) e.momoNumber = "Enter the Mobile Money number to pay with";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -118,7 +114,7 @@ export default function Checkout() {
         idempotencyKey: idempotencyKey.current,
         address: { fullName: form.fullName.trim(), region: form.region, city: form.city.trim(), line1: form.address.trim(), notes: form.notes.trim() },
         phone: form.phone.replace(/\s/g, ""),
-        payment: { method: form.method, network: form.method === "mobile_money" ? form.network : undefined, momoNumber: form.method === "mobile_money" ? form.momoNumber.replace(/\s/g, "") : undefined },
+        payment: { method: form.method },
       });
       const orderId = order._id || order.id;
       let authorizationUrl = order.authorizationUrl || "";
@@ -191,16 +187,7 @@ export default function Checkout() {
                   </label>
                 </div>
                 {form.method === "mobile_money" && (
-                  <div className="lm-form-2">
-                    <FieldBox errors={errors} name="network" label="Network">
-                      <select id="network" className="lm-select" value={form.network} onChange={set("network")}>
-                        {NETWORKS.map((n) => <option key={n}>{n}</option>)}
-                      </select>
-                    </FieldBox>
-                    <FieldBox errors={errors} name="momoNumber" label="Mobile Money number">
-                      <input id="momoNumber" className="lm-input" value={form.momoNumber} onChange={set("momoNumber")} inputMode="tel" placeholder="024 123 4567" />
-                    </FieldBox>
-                  </div>
+                  <p className="lm-hint">Paystack will securely ask you to choose your Mobile Money network and enter the number on the next page.</p>
                 )}
               </div>
             </section>
