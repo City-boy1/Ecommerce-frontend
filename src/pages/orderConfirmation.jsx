@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { getOrder } from "../services/orderService";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { getOrder, verifyOrderPayment } from "../services/orderService";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
@@ -11,16 +11,41 @@ const STATUS_CLASS = { delivered: "lm-badge--ok", cancelled: "lm-badge--danger",
 
 export default function OrderConfirmation() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const reference = searchParams.get("reference") || "";
   const [order, setOrder] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [paymentMessage, setPaymentMessage] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    getOrder(id)
-      .then((o) => !cancelled && (setOrder(o), setStatus("ready")))
-      .catch(() => !cancelled && setStatus("error"));
+    (async () => {
+      try {
+        let current = await getOrder(id);
+        if (cancelled) return;
+        setOrder(current);
+
+        if (reference && current.payment?.status !== "paid") {
+          try {
+            const verified = await verifyOrderPayment(id, reference);
+            if (cancelled) return;
+            if (verified.paymentStatus === "paid") {
+              current = await getOrder(id);
+              setOrder(current);
+              setPaymentMessage("Payment confirmed by Paystack.");
+            }
+          } catch (error) {
+            if (cancelled) return;
+            setPaymentMessage(error?.response?.data?.message || "Payment is not confirmed yet. You can return to this page after completing payment.");
+          }
+        }
+        if (!cancelled) setStatus("ready");
+      } catch {
+        if (!cancelled) setStatus("error");
+      }
+    })();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, reference]);
 
   if (status === "loading") return <div className="lm-page"><div className="lm-wrap"><div className="lm-confirm"><div className="lm-skel" style={{ height: 360 }} /></div></div></div>;
   if (status === "error") {
@@ -36,6 +61,7 @@ export default function OrderConfirmation() {
   const subOrders = order.subOrders || [];
   const addr = order.address || {};
   const pay = order.payment || {};
+  const isPaid = pay.status === "paid";
 
   return (
     <div className="lm-page">
@@ -45,8 +71,9 @@ export default function OrderConfirmation() {
             <div className="lm-tick" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             </div>
-            <h1 className="lm-h1">Thank you for your order</h1>
-            <p className="lm-sub">We've sent the details to each seller. You'll be notified as your items move.</p>
+            <h1 className="lm-h1">{isPaid ? "Payment confirmed" : "Order awaiting payment"}</h1>
+            <p className="lm-sub">{isPaid ? "Paystack has verified your payment. Each seller will process their part of the order." : "Your order has been saved, but the payment is not confirmed yet. Sellers should not process it until payment is verified."}</p>
+            {paymentMessage && <p className="lm-secure" role="status">{paymentMessage}</p>}
             <span className="lm-confirm__no">{order.orderNumber}</span>
           </div>
 
@@ -85,7 +112,7 @@ export default function OrderConfirmation() {
                   <div className="lm-sum-row"><span>Delivery</span><span>{order.deliveryFee ? formatPrice(order.deliveryFee) : "Free"}</span></div>
                   <div className="lm-sum-total"><span>Total</span><span>{formatPrice(order.grandTotal)}</span></div>
                   <p className="lm-secure" style={{ textAlign: "left" }}>
-                    {(pay.method || "").replace("_", " ")} · {pay.status}{pay.provider === "simulated" ? " · test mode, no real money charged" : ""}
+                    {(pay.method || "").replace("_", " ")} · {isPaid ? "Paid" : "Awaiting payment"}
                   </p>
                 </div>
               </section>
@@ -93,7 +120,7 @@ export default function OrderConfirmation() {
           </div>
 
           <div className="lm-actions">
-            <Link to="/dashboard/orders" className="lm-btn">Track my order</Link>
+            <Link to="/dashboard/orders" className="lm-btn">{isPaid ? "Track my order" : "View order status"}</Link>
             <Link to="/shop" className="lm-btn lm-btn--ghost">Continue shopping</Link>
           </div>
         </div>
