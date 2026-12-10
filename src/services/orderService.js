@@ -26,3 +26,16 @@ export async function getOrder(id) {
   const { data } = await axiosPrivate.get(`/orders/${id}`);
   return data.order || data;
 }
+
+export async function initializePayment(orderId) {
+  const { data } = await axiosPrivate.post(`/orders/${orderId}/payment/initialize`);
+  return data;
+}
+
+export async function verifyOrderPayment(orderId, reference) {
+  const { data } = await axiosPrivate.get(
+    `/orders/${orderId}/payment/verify`,
+    { params: { reference } }
+  );
+  return data;
+}
