@@ -26,7 +26,7 @@ function FieldBox({ errors, name, label, hint, children }) {
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { lines, clearCart } = useCart();
+  const { lines, clearCart, ready: cartReady } = useCart();
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -53,6 +53,7 @@ export default function Checkout() {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
+    if (!cartReady) return;
     if (!lines || lines.length === 0) {
       setStatus("empty");
       return;
@@ -69,7 +70,7 @@ export default function Checkout() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [cartReady, lines]);
 
   if (status === "loading") {
     return <div className="lm-page"><div className="lm-wrap"><div className="lm-two"><div className="lm-skel" style={{ height: 420 }} /><div className="lm-skel" style={{ height: 300 }} /></div></div></div>;
