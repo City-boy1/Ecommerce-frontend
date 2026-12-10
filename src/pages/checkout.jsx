@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import { resolveCart, placeOrder } from "../services/orderService";
+import { resolveCart, placeOrder, initializePayment } from "../services/orderService";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
@@ -120,10 +120,19 @@ export default function Checkout() {
         phone: form.phone.replace(/\s/g, ""),
         payment: { method: form.method, network: form.method === "mobile_money" ? form.network : undefined, momoNumber: form.method === "mobile_money" ? form.momoNumber.replace(/\s/g, "") : undefined },
       });
+      const orderId = order._id || order.id;
+      let authorizationUrl = order.authorizationUrl || "";
+      if (!authorizationUrl && orderId) {
+        const payment = await initializePayment(orderId);
+        authorizationUrl = payment.authorizationUrl || "";
+      }
+      if (!authorizationUrl) {
+        throw new Error("Your order was saved, but Paystack has not returned a checkout link. Please try again.");
+      }
       clearCart();
-      navigate(`/orders/${order._id || order.id}/confirmation`, { replace: true });
+      window.location.assign(authorizationUrl);
     } catch (err) {
-      setServerError(err?.response?.data?.message || "We couldn't place your order. You have not been charged. Please try again.");
+      setServerError(err?.response?.data?.message || err?.message || "We couldn't start payment. Your order is saved if it was already created. Please try again.");
       setSubmitting(false);
     }
   };
@@ -170,7 +179,7 @@ export default function Checkout() {
             <section className="lm-panel">
               <div className="lm-panel__head"><h2>Payment</h2></div>
               <div className="lm-panel__body lm-form">
-                <div className="lm-alert lm-alert--info">Test mode: no real money is charged while we set things up.</div>
+                <div className="lm-alert lm-alert--info">Secure payment is processed by Paystack. Your order is confirmed only after Paystack verifies payment.</div>
                 <div className="lm-pay" role="radiogroup" aria-label="Payment method">
                   <label>
                     <input type="radio" name="method" checked={form.method === "mobile_money"} onChange={() => setForm((f) => ({ ...f, method: "mobile_money" }))} />
