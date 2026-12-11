@@ -19,6 +19,7 @@ const ACTION_LABEL = {
   category_deleted: "Deleted a category",
     deletion_approved: "Closed an account",
   deletion_declined: "Declined an account deletion",
+  refund_marked_for_review: "Flagged a payment for refund review",
 };
 
 const OUTCOME_LABEL = {
@@ -61,6 +62,7 @@ export default function AuditLog() {
           { value: "products", label: "Products" },
           { value: "categories", label: "Categories" },
                     { value: "accounts", label: "Accounts" },
+          { value: "finance", label: "Finance" },
         ]}
       />
 
