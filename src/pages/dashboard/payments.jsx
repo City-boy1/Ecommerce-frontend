@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
 import { getPaymentOversight } from "../../services/adminService";
 import { PageHeader, Tabs, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
@@ -74,10 +73,10 @@ export default function Payments() {
       </div>
 
       <section className="lm-pay-metrics" aria-label="Payment summary">
-        <Metric title="Confirmed payments" value={money(summary.paid?.amount)} note={`${summary.paid?.count || 0} orders`} tone="success" />
+        <Metric title="Gross captured" value={money(summary.paid?.amount)} note={`${summary.paid?.count || 0} orders`} tone="success" />
         <Metric title="Awaiting payment" value={money(summary.pending?.amount)} note={`${summary.pending?.count || 0} orders`} tone="warning" />
         <Metric title="Failed payments" value={summary.failedCount || 0} note="Orders not confirmed" />
-        <Metric title="Refund review" value={money(summary.refundReview?.amount)} note={`${summary.refundReview?.count || 0} orders need attention`} tone="danger" />
+        <Metric title="Refund review exposure" value={money(summary.refundReview?.amount)} note={`${summary.refundReview?.count || 0} orders need attention`} tone="danger" />
       </section>
 
       <section className="lm-pay-payouts">
@@ -102,7 +101,7 @@ export default function Payments() {
       {rows.length > 0 && (
         <div className="lm-ao-tablewrap">
           <table className="lm-ao-table lm-pay-table">
-            <thead><tr><th>Order / buyer</th><th>Amount</th><th>Payment</th><th>Refund</th><th>Method</th><th>Reference</th><th>Date</th><th /></tr></thead>
+            <thead><tr><th>Order / buyer</th><th>Amount</th><th>Payment</th><th>Refund</th><th>Method</th><th>Reference</th><th>Date</th></tr></thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row._id}>
@@ -113,7 +112,6 @@ export default function Payments() {
                   <td>{label(row.payment.method || row.payment.channel || "—")}</td>
                   <td className="lm-pay-ref">{row.payment.reference || "—"}</td>
                   <td>{row.payment.paidAt ? formatDate(row.payment.paidAt) : formatDate(row.createdAt)}</td>
-                  <td><Link className="lm-pay-link" to={`/orders/${row._id}`}>View order</Link></td>
                 </tr>
               ))}
             </tbody>
