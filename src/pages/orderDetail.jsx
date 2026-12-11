@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
 import { useFetch } from "../hooks/useFetch";
-import { getOrder } from "../services/orderService";
+import { getOrder, initializePayment } from "../services/orderService";
 import { PageHeader, StatusBadge, OrderTimeline, EmptyState, RowSkeleton, ErrorState } from "../components/dashboard/ui";
 import DeliveryConfirm from "../components/dashboard/DeliveryConfirm";
 import { deriveOrderStatus } from "../utils/orderStatus";
@@ -19,6 +20,8 @@ const load = (id) => getOrder(id).then((d) => d?.order || d);
 
 export default function OrderDetail() {
   const { id } = useParams();
+  const [retryingPayment, setRetryingPayment] = useState(false);
+  const [paymentRetryMessage, setPaymentRetryMessage] = useState("");
   const { data: order, loading, error, reload } = useFetch(() => load(id), [id], { interval: 45000 });
 
   if (loading && !order) {
@@ -52,6 +55,17 @@ export default function OrderDetail() {
   const status = order.status || deriveOrderStatus(subs);
   const addr = order.address || {};
   const pay = order.payment || {};
+  const continuePayment = async () => {
+    if (retryingPayment) return;
+    setRetryingPayment(true); setPaymentRetryMessage("");
+    try {
+      const result = await initializePayment(id);
+      if (result.paymentStatus === "paid") { await reload(); setPaymentRetryMessage("Payment confirmed by Paystack."); }
+      else if (result.authorizationUrl) window.location.assign(result.authorizationUrl);
+      else setPaymentRetryMessage("Paystack has not returned a payment link yet. Please try again shortly.");
+    } catch (err) { setPaymentRetryMessage(err?.response?.data?.message || "We couldn't continue payment. If you may already have paid, contact support before trying again."); }
+    finally { setRetryingPayment(false); }
+  };
 
   return (
     <div className="lm-d lm-od">
@@ -59,7 +73,9 @@ export default function OrderDetail() {
         <Link to="/dashboard/orders">← Back to my orders</Link>
       </p>
 
-      <PageHeader title={`Order ${order.orderNumber}`} subtitle={`Placed on ${formatDate(order.createdAt)}`} />
+      <PageHeader title={`Order ${order.orderNumber}`} subtitle={`Placed on ${formatDate(order.createdAt)}`} actions={pay.status === "pending" ? <button className="lm-btn lm-btn--sm" disabled={retryingPayment} onClick={continuePayment}>{retryingPayment ? "Connecting…" : "Continue payment"}</button> : null} />
+      {paymentRetryMessage && <p className="lm-order__meta" role="status">{paymentRetryMessage}</p>}
+      {pay.status === "pending" && <p className="lm-order__meta">Payment is not confirmed yet. Sellers will only process this order after Paystack confirms payment.</p>}
 
       <section className="lm-d-card lm-od__summary" aria-label="Order summary">
         <div className="lm-od__summary-status">
