@@ -61,18 +61,18 @@ export default function OrderDetail() {
 
       <PageHeader title={`Order ${order.orderNumber}`} subtitle={`Placed on ${formatDate(order.createdAt)}`} />
 
-      <section className="lm-d-card lm-od__summary">
-        <div>
-          <span className="lm-od__label">Status</span>
+      <section className="lm-d-card lm-od__summary" aria-label="Order summary">
+        <div className="lm-od__summary-status">
+          <span className="lm-od__label">Order status</span>
           <StatusBadge status={status} />
         </div>
-        <div>
-          <span className="lm-od__label">Total</span>
+        <div className="lm-od__summary-total">
+          <span className="lm-od__label">Order total</span>
           <strong>{formatPrice(order.grandTotal)}</strong>
         </div>
-        <div>
-          <span className="lm-od__label">Sellers</span>
-          <strong>{subs.length}</strong>
+        <div className="lm-od__summary-sellers">
+          <span className="lm-od__label">Fulfilled by</span>
+          <strong>{subs.length} {subs.length === 1 ? "seller" : "sellers"}</strong>
         </div>
       </section>
 
@@ -136,8 +136,8 @@ export default function OrderDetail() {
       ))}
 
       <div className="lm-od__grid">
-        <section className="lm-d-card">
-          <h3>Delivery</h3>
+        <section className="lm-d-card lm-od__info-card lm-od__delivery">
+          <div className="lm-od__card-head"><h3>Delivery details</h3><span>Shipping address</span></div>
           <p>
             <strong>{addr.fullName}</strong>
             <br />
@@ -152,8 +152,8 @@ export default function OrderDetail() {
           {addr.notes && <p className="lm-order__meta">Note: {addr.notes}</p>}
         </section>
 
-        <section className="lm-d-card">
-          <h3>Payment</h3>
+        <section className="lm-d-card lm-od__info-card lm-od__payment">
+          <div className="lm-od__card-head"><h3>Payment details</h3><span>Checkout summary</span></div>
           <div className="lm-od__row">
             <span>Method</span>
             <strong>
@@ -164,7 +164,7 @@ export default function OrderDetail() {
           </div>
           <div className="lm-od__row">
             <span>Status</span>
-            <strong>{PAYMENT_LABEL[pay.status] || pay.status || "-"}</strong>
+            <strong><span className={`lm-od__payment-state lm-od__payment-state--${pay.status || "unknown"}`}>{PAYMENT_LABEL[pay.status] || pay.status || "Unknown"}</span></strong>
           </div>
           {pay.paidAt && (
             <div className="lm-od__row">
@@ -175,7 +175,7 @@ export default function OrderDetail() {
           {pay.reference && (
             <div className="lm-od__row">
               <span>Reference</span>
-              <strong>{pay.reference}</strong>
+              <strong className="lm-od__reference">{pay.reference}</strong>
             </div>
           )}
           {pay.provider === "simulated" && <p className="lm-order__meta">Test mode: no real money was charged.</p>}
