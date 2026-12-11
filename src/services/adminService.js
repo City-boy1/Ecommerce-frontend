@@ -88,3 +88,13 @@ export async function initiateOrderRefund(orderId, { amount, reason, adminNote =
   const { data } = await axiosPrivate.post(`/admin/orders/${orderId}/refunds`, { amount, reason, adminNote });
   return data;
 }
+
+export async function getRefundBanks() {
+  const { data } = await axiosPrivate.get("/admin/refund-banks");
+  return data;
+}
+
+export async function retryOrderRefund(orderId, refundReference, { accountNumber, bankId }) {
+  const { data } = await axiosPrivate.post(`/admin/orders/${orderId}/refunds/${encodeURIComponent(refundReference)}/retry`, { accountNumber, bankId });
+  return data;
+}
