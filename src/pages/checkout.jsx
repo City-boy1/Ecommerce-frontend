@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { axiosPrivate } from "../api/axios";
 import { resolveCart, placeOrder, initializePayment } from "../services/orderService";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
@@ -32,6 +33,8 @@ export default function Checkout() {
   const [status, setStatus] = useState("loading");
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [profileSaveWarning, setProfileSaveWarning] = useState("");
+  const [saveForNextTime, setSaveForNextTime] = useState(Boolean(user));
   const [errors, setErrors] = useState({});
   const idempotencyKey = useRef(
     typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()
@@ -105,12 +108,25 @@ export default function Checkout() {
   const submit = async (ev) => {
     ev.preventDefault();
     setServerError("");
+    setProfileSaveWarning("");
     if (!validate()) {
       document.querySelector(".has-error input, .has-error select")?.focus();
       return;
     }
     setSubmitting(true);
     try {
+      if (user && saveForNextTime) {
+        try {
+          await axiosPrivate.patch("/users/me", {
+            name: form.fullName.trim(),
+            phone: form.phone.replace(/\s/g, ""),
+            address: { addressLine: form.address.trim(), apartment: "", city: form.city.trim(), region: form.region },
+            deliveryInstructions: form.notes.trim(),
+          });
+        } catch {
+          setProfileSaveWarning("Your order can continue, but we couldn't update your saved delivery details.");
+        }
+      }
       const order = await placeOrder({
         idempotencyKey: idempotencyKey.current,
         address: { fullName: form.fullName.trim(), region: form.region, city: form.city.trim(), line1: form.address.trim(), notes: form.notes.trim() },
@@ -172,10 +188,11 @@ export default function Checkout() {
                 <FieldBox errors={errors} name="address" label="Address" hint="Street, house number or GhanaPost GPS code">
                   <input id="address" className="lm-input" value={form.address} onChange={set("address")} autoComplete="street-address" />
                 </FieldBox>
-                <FieldBox errors={errors} name="notes" label="Delivery notes (optional)">
-                  <input id="notes" className="lm-input" value={form.notes} onChange={set("notes")} placeholder="Landmark, gate colour, best time to call" />
+                <FieldBox errors={errors} name="notes" label="Delivery instructions (optional)">
+                  <input id="notes" className="lm-input" value={form.notes} onChange={set("notes")} placeholder="Landmark or directions for the rider" />
                 </FieldBox>
               </div>
+              {user && <label className="lm-checkout-save"><input type="checkbox" checked={saveForNextTime} onChange={(e) => setSaveForNextTime(e.target.checked)} /><span><strong>Save these details for next time</strong><small>Use this delivery information automatically on your next order.</small></span></label>}
             </section>
 
             <section className="lm-panel">
@@ -220,6 +237,7 @@ export default function Checkout() {
                 <div className="lm-sum-total"><span>Total</span><span>{formatPrice(total)}</span></div>
               </div>
               {groups.length > 1 && <div className="lm-alert lm-alert--info" style={{ marginTop: 14, fontSize: 13 }}>Ships separately from {groups.length} sellers.</div>}
+              {profileSaveWarning && <div className="lm-alert lm-alert--info" role="status" style={{ marginTop: 14 }}>{profileSaveWarning}</div>}
               {serverError && <div className="lm-alert lm-alert--danger" role="alert" style={{ marginTop: 14 }}>{serverError}</div>}
               <button type="submit" className="lm-btn lm-btn--block" style={{ marginTop: 18 }} disabled={submitting}>
                 {submitting ? "Placing order…" : `Pay ${formatPrice(total)}`}
