@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -19,6 +19,21 @@ function SummaryItem({ title, value, detail, tone = "" }) {
       <span>{title}</span>
       <strong>{value}</strong>
       <small>{detail}</small>
+
+      {refundOrder && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !refundBusy) setRefundOrder(null); }}>
+        <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-title">
+          <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund</span><h2 id="lm-refund-title">Refund {refundOrder.orderNumber}</h2><p>Refund the buyer from the original Paystack transaction.</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Close</button></div>
+          <div className="lm-refund-dialog__body">
+            <div className="lm-refund-balance"><span>Remaining refundable balance</span><strong>{money(refundOrder.payment.refundableAmount)}</strong></div>
+            <label>Refund amount (GHS)<input className="lm-input" type="number" min="0.01" max={refundOrder.payment.refundableAmount} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} /></label>
+            <label>Reason for buyer<textarea className="lm-input" rows="3" maxLength="300" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Explain why this refund is being issued." /></label>
+            <label>Internal admin note (optional)<textarea className="lm-input" rows="2" maxLength="500" value={refundNote} onChange={(e) => setRefundNote(e.target.value)} placeholder="Internal reference or context." /></label>
+            <p className="lm-pay-disclaimer">This sends a real refund request to Paystack. The order is not marked refunded until Paystack confirms processing. Seller payouts for this order remain blocked during refund review.</p>
+            {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
+          </div>
+          <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={!!refundBusy || !refundAmount || Number(refundAmount) <= 0 || refundReason.trim().length < 3} onClick={handleRefund}>{refundBusy ? "Submitting…" : "Send refund to Paystack"}</button></div>
+        </section>
+      </div>}
     </div>
   );
 }
@@ -49,6 +64,12 @@ export default function Payments() {
   const [transferRefs, setTransferRefs] = useState({});
   const [payoutBusy, setPayoutBusy] = useState("");
   const [payoutMessage, setPayoutMessage] = useState("");
+  const [refundOrder, setRefundOrder] = useState(null);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundReason, setRefundReason] = useState("");
+  const [refundNote, setRefundNote] = useState("");
+  const [refundBusy, setRefundBusy] = useState("");
+  const [refundMessage, setRefundMessage] = useState("");
   const { data, loading, error, reload } = useAdminFetch(
     () => getPaymentOversight({ status, refundStatus, search, page }),
     [status, refundStatus, search, page],
@@ -64,6 +85,21 @@ export default function Payments() {
 
   const handleQueuePayout = async (id) => { setPayoutBusy(id); setPayoutMessage(""); try { await queueSellerPayout(id); setPayoutMessage("Payout added to the settlement queue."); payoutData.reload(); reload(); } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not queue this payout."); } finally { setPayoutBusy(""); } };
   const handleMarkPaid = async (row) => { const transferReference = String(transferRefs[row._id] || "").trim(); if (transferReference.length < 4) { setPayoutMessage("Enter the actual bank or transfer reference first."); return; } setPayoutBusy(row._id); setPayoutMessage(""); try { await recordSellerPayoutPaid(row._id, { transferReference }); setPayoutMessage("External payout recorded."); payoutData.reload(); reload(); } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not record this payout."); } finally { setPayoutBusy(""); } };
+
+  const handleRefund = async () => {
+    if (!refundOrder || refundBusy) return;
+    const amount = Number(refundAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > refundOrder.payment.refundableAmount) { setRefundMessage("Enter an amount within the remaining refundable balance."); return; }
+    if (refundReason.trim().length < 3) { setRefundMessage("Please provide a reason for the refund."); return; }
+    setRefundBusy(refundOrder._id); setRefundMessage("");
+    try {
+      await initiateOrderRefund(refundOrder._id, { amount, reason: refundReason.trim(), adminNote: refundNote.trim() });
+      setRefundMessage("Refund request sent to Paystack. The status will update when Paystack confirms it.");
+      setRefundOrder(null); setRefundAmount(""); setRefundReason(""); setRefundNote("");
+      reload();
+    } catch (err) { setRefundMessage(err?.response?.data?.message || "Could not submit the refund request."); }
+    finally { setRefundBusy(""); }
+  };
 
   const updateSearch = (value) => {
     setSearchInput(value);
@@ -168,7 +204,7 @@ export default function Payments() {
         {rows.length > 0 && (
           <div className="lm-ao-tablewrap">
             <table className="lm-ao-table lm-pay-table">
-              <thead><tr><th>Order / buyer</th><th>Amount</th><th>Payment</th><th>Refund</th><th>Method</th><th>Reference</th><th>Date</th></tr></thead>
+              <thead><tr><th>Order / buyer</th><th>Amount</th><th>Payment</th><th>Refund</th><th>Method</th><th>Reference</th><th>Date</th><th>Action</th></tr></thead>
               <tbody>
                 {rows.map((row) => (
                   <tr key={row._id}>
@@ -179,12 +215,14 @@ export default function Payments() {
                     <td>{label(row.payment.method || row.payment.channel || "—")}</td>
                     <td className="lm-pay-ref">{row.payment.reference || "—"}</td>
                     <td>{row.payment.paidAt ? formatDate(row.payment.paidAt) : formatDate(row.createdAt)}</td>
+                    <td>{row.payment.status === "paid" && row.payment.refundableAmount > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => { setRefundOrder(row); setRefundAmount(String(row.payment.refundableAmount)); setRefundReason(""); setRefundNote(""); setRefundMessage(""); }}>Refund</button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+        {refundMessage && <p className="lm-pay-disclaimer" role="status">{refundMessage}</p>}
         {data?.pages > 1 && (
           <div className="lm-ao-pager">
             <button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
