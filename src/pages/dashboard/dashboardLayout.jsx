@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { to: "/dashboard/products", label: "Product approvals", icon: "inventory", roles: ["admin"] },
   { to: "/dashboard/categories", label: "Categories", icon: "inventory", roles: ["admin"] },
   { to: "/dashboard/sellers", label: "Sellers", icon: "inventory", roles: ["admin"] },
+  { to: "/dashboard/payments", label: "Payments & settlements", icon: "orders", roles: ["admin"] },
   { to: "/dashboard/disputes", label: "Disputes", icon: "orders", roles: ["admin"] },
   { to: "/dashboard/audit", label: "Audit", icon: "inventory", roles: ["admin"] },
   { to: "/dashboard/deletions", label: "Account deletions", icon: "orders", roles: ["admin"] },
