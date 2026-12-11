@@ -79,3 +79,18 @@
 .lm-pay-settle-action .lm-input{width:150px;min-width:0;height:36px;font-size:11px}
 .lm-pay-settle-action .lm-btn{white-space:nowrap}
 @media(max-width:600px){.lm-pay-settlements .lm-pay-activity__head>label{width:100%}.lm-pay-settle-action{min-width:235px}}
+
+/* Compact admin refund dialog */
+.lm-refund-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(22,18,34,.48);backdrop-filter:blur(4px)}
+.lm-refund-dialog{width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;background:#fff;border:1px solid var(--pay-line);border-radius:16px;box-shadow:0 24px 80px #17112433}
+.lm-refund-dialog__head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 22px;border-bottom:1px solid var(--pay-line)}
+.lm-refund-dialog__head h2{margin:5px 0;font-size:19px;letter-spacing:-.03em}
+.lm-refund-dialog__head p{margin:0;color:var(--pay-muted);font-size:12px}
+.lm-refund-dialog__body{display:grid;gap:14px;padding:20px 22px}
+.lm-refund-dialog__body>label{display:grid;gap:6px;font-size:12px;font-weight:650;color:#4b4659}
+.lm-refund-dialog__body .lm-input{width:100%;min-width:0}
+.lm-refund-dialog__body textarea{resize:vertical;padding:10px}
+.lm-refund-balance{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:#f7f5fa;color:var(--pay-muted);font-size:11px}
+.lm-refund-balance strong{color:#292437;font-size:16px}
+.lm-refund-dialog__actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--pay-line)}
+.lm-refund-error{margin:0;color:#b42318;font-size:12px}
