@@ -1,5 +1,5 @@
-
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useToast } from "../context/ToastContext";
 
 const toastIcons = {
@@ -11,12 +11,8 @@ const toastIcons = {
 
 function ToastItem({ item, onClose }) {
   useEffect(() => {
-    if (item.duration === 0) return;
-
-    const timer = setTimeout(() => {
-      onClose(item.id);
-    }, item.duration);
-
+    if (item.duration === 0) return undefined;
+    const timer = setTimeout(() => onClose(item.id), item.duration);
     return () => clearTimeout(timer);
   }, [item.id, item.duration, onClose]);
 
@@ -26,12 +22,8 @@ function ToastItem({ item, onClose }) {
       role={item.type === "error" ? "alert" : "status"}
       aria-live={item.type === "error" ? "assertive" : "polite"}
     >
-      <span className="toast-icon" aria-hidden="true">
-        {toastIcons[item.type] || "i"}
-      </span>
-
+      <span className="toast-icon" aria-hidden="true">{toastIcons[item.type] || "i"}</span>
       <span className="toast-message">{item.message}</span>
-
       <button
         type="button"
         className="toast-close"
@@ -46,17 +38,14 @@ function ToastItem({ item, onClose }) {
 
 export default function ToastContainer() {
   const { toasts, removeToast } = useToast();
+  if (typeof document === "undefined" || !document.body) return null;
 
-  return (
-    <div className="toast-container">
+  return createPortal(
+    <div className="toast-container" aria-label="Notifications">
       {toasts.map((item) => (
-        <ToastItem
-        className ="toast-item"
-          key={item.id}
-          item={item}
-          onClose={removeToast}
-        />
+        <ToastItem key={item.id} item={item} onClose={removeToast} />
       ))}
-    </div>
+    </div>,
+    document.body
   );
 }
