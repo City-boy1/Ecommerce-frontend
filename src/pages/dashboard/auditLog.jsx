@@ -73,9 +73,10 @@ export default function AuditLog() {
       )}
 
       {entries.length > 0 && (
-        <section className="lm-d-card">
+        <section className="lm-d-card lm-audit-card">
           {entries.map((e) => (
             <div className="lm-ao-audit" key={e._id}>
+              <span className="lm-audit-mark" aria-hidden="true" />
               <div>
                 <strong>{ACTION_LABEL[e.action] || e.action}</strong>
                 {e.targetLabel && <> · {e.targetLabel}</>}
