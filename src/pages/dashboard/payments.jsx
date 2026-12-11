@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -20,6 +20,19 @@ function SummaryItem({ title, value, detail, tone = "" }) {
       <strong>{value}</strong>
       <small>{detail}</small>
 
+
+      {retryRefundItem && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !retryRefundBusy) setRetryRefundItem(null); }}>
+        <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-retry-title">
+          <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund retry</span><h2 id="lm-refund-retry-title">Bank details required</h2><p>{retryRefundItem.order.orderNumber} · {money(retryRefundItem.refund.amount)}</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Close</button></div>
+          <div className="lm-refund-dialog__body">
+            <p className="lm-pay-disclaimer">Paystack needs the customer's bank account details to retry this refund. Use details supplied and verified by the buyer; do not guess or reuse seller payout details.</p>
+            <label>Bank<select className="lm-input" value={refundBankId} onChange={(e) => setRefundBankId(e.target.value)} disabled={refundBankLoading}><option value="">{refundBankLoading ? "Loading banks…" : "Choose a bank"}</option>{refundBanks.map((bank) => <option key={bank.id} value={bank.id}>{bank.name}</option>)}</select></label>
+            <label>Customer bank account number<input className="lm-input" inputMode="numeric" autoComplete="off" value={refundAccountNumber} onChange={(e) => setRefundAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 20))} placeholder="Enter account number" /></label>
+            {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
+          </div>
+          <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={retryRefundBusy || refundBankLoading || !refundBankId || refundAccountNumber.length < 6} onClick={submitRefundRetry}>{retryRefundBusy ? "Submitting…" : "Retry refund"}</button></div>
+        </section>
+      </div>}
       {refundOrder && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !refundBusy) setRefundOrder(null); }}>
         <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-title">
           <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund</span><h2 id="lm-refund-title">Refund {refundOrder.orderNumber}</h2><p>Refund the buyer from the original Paystack transaction.</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Close</button></div>
@@ -70,6 +83,12 @@ export default function Payments() {
   const [refundNote, setRefundNote] = useState("");
   const [refundBusy, setRefundBusy] = useState("");
   const [refundMessage, setRefundMessage] = useState("");
+  const [retryRefundItem, setRetryRefundItem] = useState(null);
+  const [refundBanks, setRefundBanks] = useState([]);
+  const [refundBankLoading, setRefundBankLoading] = useState(false);
+  const [refundAccountNumber, setRefundAccountNumber] = useState("");
+  const [refundBankId, setRefundBankId] = useState("");
+  const [retryRefundBusy, setRetryRefundBusy] = useState(false);
   const { data, loading, error, reload } = useAdminFetch(
     () => getPaymentOversight({ status, refundStatus, search, page }),
     [status, refundStatus, search, page],
@@ -99,6 +118,23 @@ export default function Payments() {
       reload();
     } catch (err) { setRefundMessage(err?.response?.data?.message || "Could not submit the refund request."); }
     finally { setRefundBusy(""); }
+  };
+
+  const openRefundRetry = async (row, refund) => {
+    setRetryRefundItem({ order: row, refund }); setRefundAccountNumber(""); setRefundBankId(""); setRefundMessage(""); setRefundBankLoading(true);
+    try { const result = await getRefundBanks(); setRefundBanks(result.banks || []); }
+    catch (err) { setRefundMessage(err?.response?.data?.message || "Could not load Ghana bank options."); }
+    finally { setRefundBankLoading(false); }
+  };
+
+  const submitRefundRetry = async () => {
+    if (!retryRefundItem || retryRefundBusy) return;
+    setRetryRefundBusy(true); setRefundMessage("");
+    try {
+      await retryOrderRefund(retryRefundItem.order._id, retryRefundItem.refund.reference, { accountNumber: refundAccountNumber, bankId: refundBankId });
+      setRefundMessage("Refund retry submitted to Paystack."); setRetryRefundItem(null); reload();
+    } catch (err) { setRefundMessage(err?.response?.data?.message || "Could not retry this refund."); }
+    finally { setRetryRefundBusy(false); }
   };
 
   const updateSearch = (value) => {
@@ -215,7 +251,7 @@ export default function Payments() {
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.status}`}>{label(row.payment.status)}</span></td>
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.refundStatus}`}>{label(row.payment.refundStatus)}</span>
                       {Number(row.payment.refundedAmount || 0) > 0 && <span className="lm-ao-sub">Refunded {money(row.payment.refundedAmount)}</span>}
-                      {(row.payment.refunds || []).map((refund) => <span className="lm-ao-sub" key={refund.reference}>{money(refund.amount)} · {label(refund.status)}{refund.reference ? ` · ${refund.reference}` : ""}</span>)}
+                      {(row.payment.refunds || []).map((refund) => <span className="lm-ao-sub" key={refund.reference}>{money(refund.amount)} · {label(refund.status)}{refund.reference ? ` · ${refund.reference}` : ""}{refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => openRefundRetry(row, refund)}>Retry with bank details</button>}</span>)}
                     </td>
                     <td>{label(row.payment.method || row.payment.channel || "—")}</td>
                     <td className="lm-pay-ref">{row.payment.reference || "—"}</td>
