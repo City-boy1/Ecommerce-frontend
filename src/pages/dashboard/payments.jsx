@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { useNotify } from "../../hooks/useNotify";
 import { getPaymentOversight } from "../../services/adminService";
 import { PageHeader, Tabs, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
@@ -41,7 +40,6 @@ function Metric({ title, value, note, tone = "" }) {
 }
 
 export default function Payments() {
-  const notify = useNotify();
   const [status, setStatus] = useState("");
   const [refundStatus, setRefundStatus] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -58,13 +56,8 @@ export default function Payments() {
 
   const updateSearch = (value) => {
     setSearchInput(value);
-    const timer = window.setTimeout(() => {
-      setSearch(value.trim());
-      setPage(1);
-    }, 350);
-    // Debounce without introducing a second hook or leaking timers.
-    if (Payments.searchTimer) window.clearTimeout(Payments.searchTimer);
-    Payments.searchTimer = timer;
+    setSearch(value.trim());
+    setPage(1);
   };
 
   return (
