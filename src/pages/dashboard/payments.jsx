@@ -190,6 +190,8 @@ export default function Payments() {
               <option value="">All refunds</option>
               <option value="pending_review">Needs review</option>
               <option value="processing">Processing</option>
+              <option value="needs_attention">Needs attention</option>
+              <option value="partially_refunded">Partially refunded</option>
               <option value="refunded">Refunded</option>
               <option value="failed">Failed</option>
             </select>
@@ -211,7 +213,10 @@ export default function Payments() {
                     <td><strong>{row.orderNumber}</strong><span className="lm-ao-sub">{row.buyer?.name || "Buyer"} · {row.buyer?.email || "No email"}</span></td>
                     <td><strong>{money(row.grandTotal)}</strong></td>
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.status}`}>{label(row.payment.status)}</span></td>
-                    <td><span className={`lm-ao-badge lm-pay-state--${row.payment.refundStatus}`}>{label(row.payment.refundStatus)}</span></td>
+                    <td><span className={`lm-ao-badge lm-pay-state--${row.payment.refundStatus}`}>{label(row.payment.refundStatus)}</span>
+                      {Number(row.payment.refundedAmount || 0) > 0 && <span className="lm-ao-sub">Refunded {money(row.payment.refundedAmount)}</span>}
+                      {(row.payment.refunds || []).map((refund) => <span className="lm-ao-sub" key={refund.reference}>{money(refund.amount)} · {label(refund.status)}{refund.reference ? ` · ${refund.reference}` : ""}</span>)}
+                    </td>
                     <td>{label(row.payment.method || row.payment.channel || "—")}</td>
                     <td className="lm-pay-ref">{row.payment.reference || "—"}</td>
                     <td>{row.payment.paidAt ? formatDate(row.payment.paidAt) : formatDate(row.createdAt)}</td>
