@@ -21,6 +21,7 @@ function SummaryItem({ title, value, detail, tone = "" }) {
       <small>{detail}</small>
 
 
+
       {retryRefundItem && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !retryRefundBusy) setRetryRefundItem(null); }}>
         <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-retry-title">
           <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund retry</span><h2 id="lm-refund-retry-title">Bank details required</h2><p>{retryRefundItem.order.orderNumber} · {money(retryRefundItem.refund.amount)}</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Close</button></div>
