@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { getOrder, verifyOrderPayment } from "../services/orderService";
+import { getOrder, verifyOrderPayment, initializePayment } from "../services/orderService";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
@@ -16,6 +16,7 @@ export default function OrderConfirmation() {
   const [order, setOrder] = useState(null);
   const [status, setStatus] = useState("loading");
   const [paymentMessage, setPaymentMessage] = useState("");
+  const [retryingPayment, setRetryingPayment] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,8 +45,44 @@ export default function OrderConfirmation() {
         if (!cancelled) setStatus("error");
       }
     })();
-    return () => { cancelled = true; };
+    let attempts = 0;
+    const poll = setInterval(async () => {
+      if (cancelled || attempts >= 12) { clearInterval(poll); return; }
+      attempts += 1;
+      try {
+        const latest = await getOrder(id);
+        if (cancelled) return;
+        setOrder(latest);
+        if (latest.payment?.status === "paid") {
+          setPaymentMessage("Payment confirmed by Paystack.");
+          clearInterval(poll);
+        }
+      } catch { /* keep the last known order state; the buyer can refresh */ }
+    }, 5000);
+    return () => { cancelled = true; clearInterval(poll); };
   }, [id, reference]);
+
+  const retryPayment = async () => {
+    if (retryingPayment) return;
+    setRetryingPayment(true);
+    setPaymentMessage("");
+    try {
+      const result = await initializePayment(id);
+      if (result.paymentStatus === "paid") {
+        const latest = await getOrder(id);
+        setOrder(latest);
+        setPaymentMessage("Payment confirmed by Paystack.");
+      } else if (result.authorizationUrl) {
+        window.location.assign(result.authorizationUrl);
+      } else {
+        setPaymentMessage("Paystack has not returned a payment link yet. Please try again shortly.");
+      }
+    } catch (error) {
+      setPaymentMessage(error?.response?.data?.message || "We couldn't restart payment. Please contact support if you may already have paid.");
+    } finally {
+      setRetryingPayment(false);
+    }
+  };
 
   if (status === "loading") return <div className="lm-page"><div className="lm-wrap"><div className="lm-confirm"><div className="lm-skel" style={{ height: 360 }} /></div></div></div>;
   if (status === "error") {
@@ -74,6 +111,7 @@ export default function OrderConfirmation() {
             <h1 className="lm-h1">{isPaid ? "Payment confirmed" : "Order awaiting payment"}</h1>
             <p className="lm-sub">{isPaid ? "Paystack has verified your payment. Each seller will process their part of the order." : "Your order has been saved, but the payment is not confirmed yet. Sellers should not process it until payment is verified."}</p>
             {paymentMessage && <p className="lm-secure" role="status">{paymentMessage}</p>}
+            {!isPaid && <button type="button" className="lm-btn lm-btn--sm" onClick={retryPayment} disabled={retryingPayment}>{retryingPayment ? "Connecting to Paystack…" : "Continue to payment"}</button>}
             <span className="lm-confirm__no">{order.orderNumber}</span>
           </div>
 
