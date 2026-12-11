@@ -78,3 +78,9 @@
   .lm-line__total { grid-column: 2; text-align: left; }
   .lm-form-2 { grid-template-columns: 1fr; }
 }
+/* Remember delivery details without adding another checkout panel */
+.lm-checkout-save{display:flex;align-items:flex-start;gap:10px;padding:0 20px 18px;cursor:pointer}
+.lm-checkout-save input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--inv-black);flex:0 0 auto}
+.lm-checkout-save span{display:grid;gap:3px}
+.lm-checkout-save strong{font-size:12px;font-weight:650}
+.lm-checkout-save small{font-size:11px;color:var(--inv-muted);line-height:1.45}
