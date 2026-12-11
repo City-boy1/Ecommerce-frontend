@@ -19,35 +19,6 @@ function SummaryItem({ title, value, detail, tone = "" }) {
       <span>{title}</span>
       <strong>{value}</strong>
       <small>{detail}</small>
-
-
-
-      {retryRefundItem && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !retryRefundBusy) setRetryRefundItem(null); }}>
-        <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-retry-title">
-          <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund retry</span><h2 id="lm-refund-retry-title">Bank details required</h2><p>{retryRefundItem.order.orderNumber} · {money(retryRefundItem.refund.amount)}</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Close</button></div>
-          <div className="lm-refund-dialog__body">
-            <p className="lm-pay-disclaimer">Paystack needs the customer's bank account details to retry this refund. Use details supplied and verified by the buyer; do not guess or reuse seller payout details.</p>
-            <label>Bank<select className="lm-input" value={refundBankId} onChange={(e) => setRefundBankId(e.target.value)} disabled={refundBankLoading}><option value="">{refundBankLoading ? "Loading banks…" : "Choose a bank"}</option>{refundBanks.map((bank) => <option key={bank.id} value={bank.id}>{bank.name}</option>)}</select></label>
-            <label>Customer bank account number<input className="lm-input" inputMode="numeric" autoComplete="off" value={refundAccountNumber} onChange={(e) => setRefundAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 20))} placeholder="Enter account number" /></label>
-            {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
-          </div>
-          <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={retryRefundBusy || refundBankLoading || !refundBankId || refundAccountNumber.length < 6} onClick={submitRefundRetry}>{retryRefundBusy ? "Submitting…" : "Retry refund"}</button></div>
-        </section>
-      </div>}
-      {refundOrder && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !refundBusy) setRefundOrder(null); }}>
-        <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-title">
-          <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund</span><h2 id="lm-refund-title">Refund {refundOrder.orderNumber}</h2><p>Refund the buyer from the original Paystack transaction.</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Close</button></div>
-          <div className="lm-refund-dialog__body">
-            <div className="lm-refund-balance"><span>Remaining refundable balance</span><strong>{money(refundOrder.payment.refundableAmount)}</strong></div>
-            <label>Refund amount (GHS)<input className="lm-input" type="number" min="0.01" max={refundOrder.payment.refundableAmount} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} /></label>
-            <label>Reason for buyer<textarea className="lm-input" rows="3" maxLength="300" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Explain why this refund is being issued." /></label>
-            <label>Internal admin note (optional)<textarea className="lm-input" rows="2" maxLength="500" value={refundNote} onChange={(e) => setRefundNote(e.target.value)} placeholder="Internal reference or context." /></label>
-            <p className="lm-pay-disclaimer">This sends a real refund request to Paystack. The order is not marked refunded until Paystack confirms processing. Seller payouts for this order remain blocked during refund review.</p>
-            {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
-          </div>
-          <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={!!refundBusy || !refundAmount || Number(refundAmount) <= 0 || refundReason.trim().length < 3} onClick={handleRefund}>{refundBusy ? "Submitting…" : "Send refund to Paystack"}</button></div>
-        </section>
-      </div>}
     </div>
   );
 }
@@ -273,6 +244,32 @@ export default function Payments() {
           </div>
         )}
       </section>
+      {retryRefundItem && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !retryRefundBusy) setRetryRefundItem(null); }}>
+        <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-retry-title">
+          <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund retry</span><h2 id="lm-refund-retry-title">Bank details required</h2><p>{retryRefundItem.order.orderNumber} · {money(retryRefundItem.refund.amount)}</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Close</button></div>
+          <div className="lm-refund-dialog__body">
+            <p className="lm-pay-disclaimer">Paystack needs the customer's bank account details to retry this refund. Use details supplied and verified by the buyer; do not guess or reuse seller payout details.</p>
+            <label>Bank<select className="lm-input" value={refundBankId} onChange={(e) => setRefundBankId(e.target.value)} disabled={refundBankLoading}><option value="">{refundBankLoading ? "Loading banks…" : "Choose a bank"}</option>{refundBanks.map((bank) => <option key={bank.id} value={bank.id}>{bank.name}</option>)}</select></label>
+            <label>Customer bank account number<input className="lm-input" inputMode="numeric" autoComplete="off" value={refundAccountNumber} onChange={(e) => setRefundAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 20))} placeholder="Enter account number" /></label>
+            {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
+          </div>
+          <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={retryRefundBusy} onClick={() => setRetryRefundItem(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={retryRefundBusy || refundBankLoading || !refundBankId || refundAccountNumber.length < 6} onClick={submitRefundRetry}>{retryRefundBusy ? "Submitting…" : "Retry refund"}</button></div>
+        </section>
+      </div>}
+      {refundOrder && <div className="lm-refund-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !refundBusy) setRefundOrder(null); }}>
+        <section className="lm-refund-dialog" role="dialog" aria-modal="true" aria-labelledby="lm-refund-title">
+          <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">Paystack refund</span><h2 id="lm-refund-title">Refund {refundOrder.orderNumber}</h2><p>Refund the buyer from the original Paystack transaction.</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Close</button></div>
+          <div className="lm-refund-dialog__body">
+            <div className="lm-refund-balance"><span>Remaining refundable balance</span><strong>{money(refundOrder.payment.refundableAmount)}</strong></div>
+            <label>Refund amount (GHS)<input className="lm-input" type="number" min="0.01" max={refundOrder.payment.refundableAmount} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} /></label>
+            <label>Reason for buyer<textarea className="lm-input" rows="3" maxLength="300" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Explain why this refund is being issued." /></label>
+            <label>Internal admin note (optional)<textarea className="lm-input" rows="2" maxLength="500" value={refundNote} onChange={(e) => setRefundNote(e.target.value)} placeholder="Internal reference or context." /></label>
+            <p className="lm-pay-disclaimer">This sends a real refund request to Paystack. The order is not marked refunded until Paystack confirms processing. Seller payouts for this order remain blocked during refund review.</p>
+            {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
+          </div>
+          <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={!!refundBusy || !refundAmount || Number(refundAmount) <= 0 || refundReason.trim().length < 3} onClick={handleRefund}>{refundBusy ? "Submitting…" : "Send refund to Paystack"}</button></div>
+        </section>
+      </div>}
     </div>
   );
 }
