@@ -15,3 +15,34 @@
 .lm-od__grid h3 { margin: 0 0 8px; font-size: 16px; }
 .lm-od__grid p { margin: 0 0 8px; line-height: 1.5; }
 @media (max-width: 700px) { .lm-od__grid { grid-template-columns: 1fr; } .lm-od__summary { gap: 20px; } }
+/* Refined order details */
+.lm-od{max-width:980px;gap:18px}
+.lm-od__back a{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:#706b7e}
+.lm-od__summary{display:grid;grid-template-columns:1.1fr 1.2fr .9fr;gap:0;padding:0;margin:0;border:1px solid #e9e6ee;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(35,27,54,.035)}
+.lm-od__summary>div{display:grid;align-content:center;gap:8px;padding:18px 22px;min-width:0;border-right:1px solid #eeeaf2}
+.lm-od__summary>div:last-child{border-right:0}
+.lm-od__summary-total strong{font-size:25px;letter-spacing:-.045em}
+.lm-od__summary-sellers strong{font-size:18px}
+.lm-od__label{font-size:10px;font-weight:750;letter-spacing:.09em;color:#858092}
+.lm-od__seller{margin:0;border-radius:15px;box-shadow:0 3px 14px rgba(35,27,54,.025)}
+.lm-od__seller>.lm-sub__top{padding-bottom:12px;border-bottom:1px solid #efedf2}
+.lm-od__seller .lm-tl{padding:8px 4px 4px}
+.lm-od__grid{gap:16px;align-items:stretch}
+.lm-od__info-card{padding:0;border-radius:15px;box-shadow:0 3px 14px rgba(35,27,54,.025)}
+.lm-od__card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #efedf2}
+.lm-od__card-head h3{margin:0;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.lm-od__card-head>span{font-size:10px;color:#898596;background:#f7f6f9;border-radius:999px;padding:5px 9px}
+.lm-od__delivery>p{padding:15px 18px 4px;font-size:13px;line-height:1.7;color:#504b5c}
+.lm-od__delivery>p strong{color:#252234;font-size:14px}
+.lm-od__delivery>.lm-order__meta{padding:0 18px 14px}
+.lm-od__payment .lm-od__row{padding:10px 18px;font-size:12px}
+.lm-od__payment .lm-od__row span{color:#858092}
+.lm-od__payment .lm-od__row strong{max-width:65%;text-align:right;overflow-wrap:anywhere;color:#302c3b}
+.lm-od__payment-state{display:inline-flex;padding:4px 9px;border-radius:999px;background:#f3f1f6;color:#625b70;font-size:11px;font-weight:700}
+.lm-od__payment-state--paid{background:#eaf6ef;color:#23764e}
+.lm-od__payment-state--pending{background:#fff5e5;color:#986718}
+.lm-od__payment-state--failed,.lm-od__payment-state--refunded{background:#fff0ef;color:#b7443c}
+.lm-od__reference{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px}
+.lm-od__payment .lm-od__hr{margin:8px 18px}
+.lm-od__payment .lm-od__row--total{padding-top:13px;padding-bottom:16px}
+@media(max-width:640px){.lm-od__summary{grid-template-columns:1fr 1fr}.lm-od__summary>div{padding:14px 15px}.lm-od__summary-status{grid-column:1/-1;border-right:0!important;border-bottom:1px solid #eeeaf2}.lm-od__summary-total{border-right:1px solid #eeeaf2!important}.lm-od__summary-sellers{border-right:0!important}.lm-od__summary-total strong{font-size:21px}.lm-od__card-head{padding:14px}.lm-od__delivery>p{padding-left:14px;padding-right:14px}}
