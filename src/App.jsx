@@ -37,6 +37,7 @@ import Sellers from "./pages/dashboard/sellers";
 import Disputes from "./pages/dashboard/disputes";
 import Deletions from "./pages/dashboard/deletions";
 import AuditLog from "./pages/dashboard/auditLog";
+import Payments from "./pages/dashboard/payments";
 
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -163,6 +164,14 @@ export default function App() {
                       element={
                         <ProtectedRoute allowedRoles={["admin"]}>
                           <Disputes />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="payments"
+                      element={
+                        <ProtectedRoute allowedRoles={["admin"]}>
+                          <Payments />
                         </ProtectedRoute>
                       }
                     />
