@@ -67,3 +67,15 @@
 .lm-pay-activity .lm-ao-pager{padding:0 18px 18px}
 @media(max-width:760px){.lm-pay-controls{grid-template-columns:1fr 1fr;padding:13px}.lm-pay-controls>input{grid-column:1/-1}.lm-pay-controls>button{grid-column:1/-1;justify-self:start}}
 @media(max-width:420px){.lm-pay-controls{grid-template-columns:1fr}.lm-pay-controls>input,.lm-pay-controls>button{grid-column:auto}}
+
+/* Seller settlement workspace */
+.lm-pay-settlements{margin-bottom:22px}
+.lm-pay-settlements .lm-pay-activity__head>label{display:grid;gap:5px;min-width:150px}
+.lm-pay-settlements .lm-pay-activity__head>label>span{font-size:10px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--pay-muted)}
+.lm-pay-settlements .lm-ao-table{min-width:900px}
+.lm-pay-settlements .lm-ao-table td{vertical-align:middle}
+.lm-pay-settlements .lm-ao-table td:first-child strong,.lm-pay-settlements .lm-ao-table td:first-child span{display:block}
+.lm-pay-settle-action{display:flex;gap:7px;align-items:center;min-width:250px}
+.lm-pay-settle-action .lm-input{width:150px;min-width:0;height:36px;font-size:11px}
+.lm-pay-settle-action .lm-btn{white-space:nowrap}
+@media(max-width:600px){.lm-pay-settlements .lm-pay-activity__head>label{width:100%}.lm-pay-settle-action{min-width:235px}}
