@@ -63,3 +63,9 @@ export async function resolveDeletionRequest(id, { action, adminNote }) {
   const { data } = await axiosPrivate.patch(`/admin/deletion-requests/${id}`, { action, adminNote });
   return data;
 }
+
+/* Read-only payment and seller-balance oversight. */
+export async function getPaymentOversight(params) {
+  const { data } = await axiosPrivate.get("/admin/payments", { params: clean(params) });
+  return data;
+}
