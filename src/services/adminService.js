@@ -83,3 +83,8 @@ export async function recordSellerPayoutPaid(id, { transferReference, note = "" 
   const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/paid`, { transferReference, note });
   return data;
 }
+
+export async function initiateOrderRefund(orderId, { amount, reason, adminNote = "" }) {
+  const { data } = await axiosPrivate.post(`/admin/orders/${orderId}/refunds`, { amount, reason, adminNote });
+  return data;
+}
