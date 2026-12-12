@@ -73,7 +73,19 @@ export default function SellerPayoutSettings() {
     } finally { setVerifying(false); }
   }
 
-  async function registerMobileMoney() {\n    if (verifying) return;\n    setVerifying(true);\n    try { const { data } = await axiosPrivate.post("/users/me/payout-destination/register-mobile-money"); await loadDestination(); notify.success(data.message || "Paystack recipient registered; review is still required."); }\n    catch (error) { notify.error(error?.response?.data?.message || "Could not register Mobile Money recipient."); }\n    finally { setVerifying(false); }\n  }\n\n  async function confirmBank() {
+  async function registerMobileMoney() {
+    if (verifying) return;
+    setVerifying(true);
+    try {
+      const { data } = await axiosPrivate.post("/users/me/payout-destination/register-mobile-money");
+      await loadDestination();
+      notify.success(data.message || "Paystack recipient registered; review is still required.");
+    } catch (error) {
+      notify.error(error?.response?.data?.message || "Could not register Mobile Money recipient.");
+    } finally { setVerifying(false); }
+  }
+
+  async function confirmBank() {
     if (confirming) return;
     setConfirming(true);
     try {
