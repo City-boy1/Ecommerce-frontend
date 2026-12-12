@@ -94,3 +94,61 @@
 .lm-refund-balance strong{color:#292437;font-size:16px}
 .lm-refund-dialog__actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--pay-line)}
 .lm-refund-error{margin:0;color:#b42318;font-size:12px}
+
+
+/* Paystack readiness: compact operational diagnostics */
+.lm-pay-readiness {
+  margin: 18px 0 22px;
+  padding: 22px;
+  border: 1px solid var(--lm-border, #e9e7ef);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(111, 91, 220, .055), rgba(255,255,255,.96) 58%);
+}
+.lm-pay-readiness__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.lm-pay-readiness__grid > div {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--lm-border, #e9e7ef);
+  border-radius: 11px;
+  background: #fff;
+}
+.lm-pay-readiness__grid span,
+.lm-pay-readiness__grid strong {
+  display: block;
+}
+.lm-pay-readiness__grid span {
+  color: #777487;
+  font-size: 12px;
+}
+.lm-pay-readiness__grid strong {
+  margin-top: 5px;
+  color: #242232;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.lm-pay-readiness__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  margin: 12px 0;
+}
+.lm-pay-readiness__checks span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.lm-pay-readiness__checks .is-ok { color: #16764a; }
+.lm-pay-readiness__checks .is-warn { color: #946313; }
+@media (max-width: 760px) {
+  .lm-pay-readiness { padding: 16px; }
+  .lm-pay-readiness__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .lm-pay-readiness__grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .lm-pay-readiness__grid > div { padding: 10px; }
+  .lm-pay-readiness__grid strong { font-size: 15px; }
+}
