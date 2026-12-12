@@ -181,6 +181,7 @@ export default function Payments() {
             <div><span>Transfers needing review</span><strong>{readiness.transfersNeedingReview}</strong></div>
           </div>
           <div className="lm-pay-readiness__checks">
+            <span className={readiness.sellerPayoutEncryptionConfigured ? "is-ok" : "is-warn"}>{readiness.sellerPayoutEncryptionConfigured ? "✓" : "!"} Seller payout secure storage {readiness.sellerPayoutEncryptionConfigured ? "configured" : "missing or invalid — check Render environment"}</span>
             <span className={readiness.modeMatches ? "is-ok" : "is-warn"}>{readiness.modeMatches ? "✓" : "!"} Paystack key and selected mode {readiness.modeMatches ? "match" : "do not match"}</span>
             <span className={readiness.businessRegistered ? "is-ok" : "is-warn"}>{readiness.businessRegistered ? "✓ Paystack business registration confirmed" : "! Paystack business registration not confirmed"}</span>
             <span className={readiness.emailConfigured ? "is-ok" : "is-warn"}>{readiness.emailConfigured ? "✓ Email provider configured" : "! Email provider not configured — in-app notifications still work"}</span>
