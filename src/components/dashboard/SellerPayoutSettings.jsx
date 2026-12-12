@@ -7,10 +7,23 @@ export default function SellerPayoutSettings() {
   const [saved, setSaved] = useState(null);
   const [method, setMethod] = useState("mobile_money");
   const [providerName, setProviderName] = useState("");
+  const [providers, setProviders] = useState([]);
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
+  const [resolved, setResolved] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  async function loadDestination() {
+    const { data } = await axiosPrivate.get("/users/me/payout-destination");
+    setSaved(data.destination || null);
+    if (data.destination) {
+      setMethod(data.destination.method || "mobile_money");
+      setProviderName(data.destination.providerName || "");
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -26,62 +39,89 @@ export default function SellerPayoutSettings() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    if (method !== "bank") { setProviders([]); return () => { active = false; }; }
+    axiosPrivate.get("/users/me/payout-providers", { params: { method: "bank" } })
+      .then(({ data }) => { if (active) setProviders(data.providers || []); })
+      .catch(() => { if (active) setProviders([]); });
+    return () => { active = false; };
+  }, [method]);
+
   async function submit(event) {
     event.preventDefault();
     if (saving) return;
-    setSaving(true);
+    setSaving(true); setResolved(null);
     try {
-      const { data } = await axiosPrivate.put("/users/me/payout-destination", {
-        method, providerName, accountName, accountNumber
-      });
-      setSaved(data.destination);
-      setAccountName("");
-      setAccountNumber("");
-      notify.success("Payout destination saved. Verification is still required.");
+      const { data } = await axiosPrivate.put("/users/me/payout-destination", { method, providerName, accountName, accountNumber });
+      setSaved(data.destination); setAccountName(""); setAccountNumber("");
+      notify.success("Payout destination saved securely. Complete the verification step below.");
     } catch (error) {
       notify.error(error?.response?.data?.message || "Could not save payout destination.");
     } finally { setSaving(false); }
   }
 
+  async function verifyBank() {
+    if (verifying) return;
+    setVerifying(true); setResolved(null);
+    try {
+      const { data } = await axiosPrivate.post("/users/me/payout-destination/verify");
+      setResolved(data);
+    } catch (error) {
+      notify.error(error?.response?.data?.message || "Paystack could not resolve this bank account.");
+    } finally { setVerifying(false); }
+  }
+
+  async function confirmBank() {
+    if (confirming) return;
+    setConfirming(true);
+    try {
+      const { data } = await axiosPrivate.post("/users/me/payout-destination/confirm", { confirm: true });
+      setResolved(null); await loadDestination();
+      notify.success(data.message || "Paystack recipient registered.");
+    } catch (error) {
+      notify.error(error?.response?.data?.message || "Recipient registration could not be completed.");
+    } finally { setConfirming(false); }
+  }
+
+  const statusText = saved?.verificationMethod === "paystack_bank_resolve" ? "Paystack bank details matched" :
+    saved?.manualReviewStatus === "approved" ? "Manually reviewed · not Paystack-verified" :
+    saved?.status === "rejected" ? "Needs attention" : "Verification required";
+
   return (
     <section className="profile-card lm-payout-settings" aria-labelledby="lm-payout-title">
-      <div className="profile-card-heading">
-        <div>
-          <span className="lm-payout-eyebrow">SELLER SETTLEMENT</span>
-          <h2 id="lm-payout-title">Payout destination</h2>
-          <p>Add the bank or Mobile Money account where you want future seller settlements sent.</p>
-        </div>
-      </div>
-      {loading ? <p className="lm-payout-muted">Loading saved payout details…</p> : (
-        <>
-          {saved && (
-            <div className="lm-payout-saved">
-              <span className="lm-payout-saved__icon">✓</span>
-              <div><strong>{saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
-              <span className={`lm-payout-status is-${saved.status}`}>{saved.status === "verified" ? "Manually reviewed" : saved.status === "rejected" ? "Needs attention" : "Pending review"}</span>{saved.status === "verified" && <small className="lm-payout-review-note">Reviewed by LUMORA. Paystack account ownership verification is not yet connected.</small>}
-            </div>
-          )}
-          <form className="lm-payout-form" onSubmit={submit}>
-            <label>Payment method
-              <select value={method} onChange={e => setMethod(e.target.value)}>
-                <option value="mobile_money">Mobile Money</option>
-                <option value="bank">Bank account</option>
-              </select>
-            </label>
-            <label>{method === "bank" ? "Bank name" : "Mobile Money network"}
-              <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Enter your bank name" : "e.g. MTN, Telecel or AT"} />
-            </label>
-            <label>Account holder name
-              <input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account" />
-            </label>
-            <label>{method === "bank" ? "Account number" : "Mobile Money number"}
-              <input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "+233…"} />
-            </label>
-            <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted before storage. Only the last four digits are displayed. Saving a destination does not trigger a payout.</p></div>
-            <button className="profile-button profile-button-dark" type="submit" disabled={saving}>{saving ? "Saving securely…" : saved ? "Update payout destination" : "Save payout destination"}</button>
-          </form>
-        </>
-      )}
+      <div className="profile-card-heading"><div>
+        <span className="lm-payout-eyebrow">SELLER SETTLEMENT</span>
+        <h2 id="lm-payout-title">Payout destination</h2>
+        <p>Add the bank or Mobile Money account where future seller settlements may be sent. This does not enable transfers.</p>
+      </div></div>
+      {loading ? <p className="lm-payout-muted">Loading saved payout details…</p> : <>
+        {saved && <div className="lm-payout-saved">
+          <span className="lm-payout-saved__icon">✓</span>
+          <div><strong>{saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
+          <span className={`lm-payout-status is-${saved.status}`}>{statusText}</span>
+        </div>}
+        <form className="lm-payout-form" onSubmit={submit}>
+          <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); setResolved(null); }}>
+            <option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option>
+          </select></label>
+          <label>{method === "bank" ? "Bank name" : "Mobile Money network"}
+            {method === "bank" && providers.length > 0 ? <select value={providerName} onChange={e => setProviderName(e.target.value)} required>
+              <option value="">Select your bank</option>{providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
+            </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Paystack bank name" : "e.g. MTN, Telecel or AT"} />}
+          </label>
+          <label>Account holder name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account"/></label>
+          <label>{method === "bank" ? "Account number" : "Mobile Money number"}<input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "+233…"} /></label>
+          <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted before storage. Only the last four digits are displayed. Saving a destination never triggers a payout.</p></div>
+          <button className="profile-button profile-button-dark" type="submit" disabled={saving}>{saving ? "Saving securely…" : saved ? "Save / update destination" : "Save payout destination"}</button>
+        </form>
+        {saved?.method === "bank" && saved.status !== "rejected" && <div className="lm-payout-verify">
+          <div><strong>Verify your bank account with Paystack</strong><p>Paystack will retrieve the registered account name. You must confirm that the returned details belong to you before a recipient is created.</p></div>
+          <button type="button" onClick={verifyBank} disabled={verifying}>{verifying ? "Checking with Paystack…" : "Verify bank account"}</button>
+          {resolved && <div className="lm-payout-resolved" role="status"><span>Paystack account name</span><strong>{resolved.resolvedAccountName}</strong><small>Account ending {resolved.accountLast4}</small><p>Only continue if this is your bank account and the name is correct.</p><button type="button" onClick={confirmBank} disabled={confirming}>{confirming ? "Registering recipient…" : "Yes, this is my account"}</button><button type="button" className="lm-payout-cancel" onClick={() => setResolved(null)} disabled={confirming}>Cancel</button></div>}
+        </div>}
+        {saved?.method === "mobile_money" && <p className="lm-payout-momo-note">Mobile Money ownership verification is not connected yet. This destination cannot be used for automated payouts.</p>}
+      </>}
     </section>
   );
 }
