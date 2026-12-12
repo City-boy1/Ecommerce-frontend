@@ -6,7 +6,6 @@ import { useMyStore } from "../../context/myStoreContext";
 import { useNotify } from "../../hooks/useNotify";
 import { getImageUrl } from "../../utils/productHelpers";
 import "../../css/profile.css";
-import "../../css/sellerPayoutSettings.css";
 
 // Safely read a value from common user-property names.
 function readValue(object, ...keys) {
