@@ -156,7 +156,7 @@ export default function OrderDetail() {
               <strong>Refund for this seller</strong>
               {(so.refundRecords || []).map((refund) => (
                 <div className="lm-od__row" key={refund.reference}>
-                  <span>{formatPrice(refund.sellerAmount)} · {String(refund.status || "pending").replace(/_/g, " ")}</span>
+                  <span>{formatPrice(refund.buyerRefundAmount)} · {String(refund.status || "pending").replace(/_/g, " ")}</span>
                   <small>{refund.status === "processed" ? "Money returned and confirmed." : refund.status === "failed" ? "Refund could not be completed. LUMORA will follow up." : "Your refund is being processed. You do not need to place another request."}</small>
                 </div>
               ))}
