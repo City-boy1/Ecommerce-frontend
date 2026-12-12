@@ -113,3 +113,8 @@ export async function getPayoutReadiness() {
   const { data } = await axiosPrivate.get("/admin/payout-readiness");
   return data;
 }
+
+export async function retrySellerTransfer(id) {
+  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/retry`);
+  return data;
+}
