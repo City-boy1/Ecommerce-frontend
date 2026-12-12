@@ -153,7 +153,7 @@ useEffect(() => {
                   ))}
                 </div>
                 <section className="lm-seller-finance" aria-label="Your earnings for this order">
-                  <div className="lm-seller-finance__head"><strong>Your earnings</strong><span>{o.finance?.payoutStatus === "paid" ? "Paid" : o.finance?.payoutStatus === "eligible" ? "Eligible for settlement" : o.finance?.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</span></div>
+                  <div className="lm-seller-finance__head"><strong>Your earnings</strong><span>{o.finance?.payoutStatus === "paid" ? "Paid" : o.finance?.payoutStatus === "test_completed" ? "Test transfer completed · no real money" : o.finance?.payoutStatus === "eligible" ? "Eligible for settlement" : o.finance?.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</span></div>
                   <div className="lm-seller-finance__grid">
                     <div><small>Product subtotal</small><strong>{formatPrice(o.subtotal)}</strong></div>
                     <div><small>LUMORA fee ({(Number(o.finance?.commissionRateBps ?? 1500) / 100).toString()}%)</small><strong>{formatPrice(o.finance?.platformFee || 0)}</strong></div>
@@ -161,8 +161,8 @@ useEffect(() => {
                     <div><small>Refunds deducted from your share</small><strong>{formatPrice(o.finance?.refundedSellerAmount || 0)}</strong></div>
                     <div className="lm-seller-finance__net"><small>Remaining seller allocation</small><strong>{formatPrice(o.finance?.sellerNetAfterRefunds ?? o.finance?.sellerAmount ?? 0)}</strong></div>
                   </div>
-                  {o.finance?.payoutPaidAt && <p className="lm-seller-finance__paid">Paid on {formatDate(o.finance.payoutPaidAt)}{o.finance.payoutTransferReference ? ` · Reference ${o.finance.payoutTransferReference}` : ""}</p>}
-                  <p className="lm-seller-finance__note"><span aria-hidden="true">i</span><span>Payment received by LUMORA does not mean your payout has been sent. Your settlement status changes to <strong>Paid</strong> only after an external transfer is completed and its reference is recorded.</span></p>
+                  {o.finance?.payoutTransferStatus && o.finance.payoutTransferStatus !== "not_started" && <p className="lm-seller-finance__paid">Transfer status: {o.finance.payoutTransferStatus.replace(/_/g, " ")}{o.finance.payoutTransferUpdatedAt ? ` · Updated ${formatDate(o.finance.payoutTransferUpdatedAt)}` : ""}{o.finance.payoutTransferReference ? ` · Reference ${o.finance.payoutTransferReference}` : ""}</p>}{o.finance?.payoutTransferFailureReason && <p className="lm-seller-finance__note">{o.finance.payoutTransferFailureReason}</p>}{o.finance?.payoutPaidAt && <p className="lm-seller-finance__paid">Paid on {formatDate(o.finance.payoutPaidAt)}</p>}
+                  <p className="lm-seller-finance__note"><span aria-hidden="true">i</span><span>Payment received by LUMORA is separate from your seller payout. Test transfers are labelled as test-completed and do not represent real money. Live payouts are marked Paid only after Paystack confirms success.</span></p>
                 </section>
                 <div className="lm-buyer">
                   <strong>{o.buyer?.name || addr.fullName || "Buyer"}</strong>
