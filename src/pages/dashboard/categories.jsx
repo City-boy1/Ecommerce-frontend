@@ -3,6 +3,7 @@ import { axiosPrivate } from "../../api/axios";
 import { useToast } from "../../context/ToastContext";
 import "../../css/inventory.css";
 import "../../css/categoryPayoutPolish.css";
+import { categoryImageUrl } from "../../utils/categoryImage";
 
 export default function Categories() {
   const toast = useToast();
@@ -12,12 +13,10 @@ export default function Categories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
-  const [editImageUrl, setEditImageUrl] = useState("");
   const [editImageFile, setEditImageFile] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
@@ -46,11 +45,9 @@ export default function Categories() {
     try {
       const payload = new FormData();
       payload.append("name", name.trim());
-      payload.append("imageUrl", imageUrl.trim());
       if (imageFile) payload.append("image", imageFile);
       await axiosPrivate.post("/admin/categories", payload);
       setName("");
-      setImageUrl("");
       setImageFile(null);
       toastRef.current?.success?.("Category created. Sellers can now choose it.");
       await load();
@@ -68,7 +65,6 @@ export default function Categories() {
     try {
       const payload = new FormData();
       payload.append("name", editName.trim());
-      payload.append("imageUrl", editImageUrl.trim());
       if (editImageFile) payload.append("image", editImageFile);
       await axiosPrivate.put(`/admin/categories/${id}`, payload);
       setEditingId(null);
@@ -124,9 +120,9 @@ export default function Categories() {
               maxLength={2000}
               aria-label="Category image URL"
             />
-            <label className="lm-category-upload">Or upload an image from your device<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
+            <label className="lm-category-upload">Upload category image from your device<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
             {imageFile && <small>Selected: {imageFile.name}</small>}
-            {imageUrl.trim() && <div className="lm-category-image-preview"><img src={imageUrl.trim()} alt="Category preview" onError={(e) => { e.currentTarget.style.display = "none"; }} onLoad={(e) => { e.currentTarget.style.display = "block"; }} /></div>}
+            {imageFile && <div className="lm-category-image-preview"><img src={URL.createObjectURL(imageFile)} alt="Selected category preview" /></div>}
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>
             {adding ? "Adding…" : "Add category"}
@@ -157,10 +153,10 @@ export default function Categories() {
                       {editingId === c._id ? (
                         <div className="lm-category-edit-fields">
                           <input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={40} aria-label="Category name" autoFocus />
-                          <input type="url" value={editImageUrl} onChange={(e) => setEditImageUrl(e.target.value)} maxLength={2000} placeholder="Image URL (leave blank to remove)" aria-label="Category image URL" /><label className="lm-category-upload">Replace with uploaded image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setEditImageFile(e.target.files?.[0] || null)} /></label>
+                          <label className="lm-category-upload">Replace category image from your device<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setEditImageFile(e.target.files?.[0] || null)} /></label>{editImageFile && <div className="lm-category-image-preview"><img src={URL.createObjectURL(editImageFile)} alt="Replacement category preview" /></div>}
                         </div>
                       ) : (
-                        <div className="lm-category-name-cell">{c.imageUrl && <img src={c.imageUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<strong>{c.name}</strong></div>
+                        <div className="lm-category-name-cell">{c.imageUrl && <img src={categoryImageUrl(c.imageUrl, 180)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<strong>{c.name}</strong></div>
                       )}
                     </td>
                     <td>{c.productCount}</td>
@@ -182,7 +178,6 @@ export default function Categories() {
                             onClick={() => {
                               setEditingId(c._id);
                               setEditName(c.name);
-                              setEditImageUrl(c.imageUrl || "");
                               setEditImageFile(null);
                             }}
                           >
