@@ -1460,3 +1460,47 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Category image management */
+.lm-category-image-preview {
+  width: 112px;
+  height: 82px;
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid var(--inv-border);
+  border-radius: 8px;
+  background: #f5f3ef;
+}
+.lm-category-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lm-category-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+.lm-category-name-cell img {
+  width: 58px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  border: 1px solid var(--inv-border);
+  background: #f5f3ef;
+  object-fit: cover;
+}
+.lm-category-edit-fields {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+}
+@media (max-width: 640px) {
+  .seller-inventory .inventory-list-header:has(.lm-category-image-preview) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .lm-category-edit-fields { min-width: 190px; }
+}
