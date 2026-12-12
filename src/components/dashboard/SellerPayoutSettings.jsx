@@ -9,7 +9,6 @@ export default function SellerPayoutSettings() {
   const [method, setMethod] = useState("mobile_money");
   const [providerName, setProviderName] = useState("");
   const [providers, setProviders] = useState([]);
-  const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -55,11 +54,10 @@ export default function SellerPayoutSettings() {
     setVerificationMessage("");
     try {
       await axiosPrivate.put("/users/me/payout-destination", {
-        method, providerName, accountName, accountNumber,
+        method, providerName, accountNumber,
       });
       const { data } = await axiosPrivate.post("/users/me/payout-destination/verify");
       await loadDestination();
-      setAccountName("");
       setAccountNumber("");
       setVerificationMessage(data.message || "Your account name matches the provider record.");
       notify.success("Payout account saved and verified.");
@@ -113,7 +111,7 @@ export default function SellerPayoutSettings() {
           <label>Name registered to the account<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Enter the account holder's registered name" disabled={saving}/></label>
           <label>{method === "bank" ? "Bank account number" : "Mobile Money number"}<input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "0XXXXXXXXX or +233XXXXXXXXX"} disabled={saving}/></label>
           <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted. LUMORA checks the registered name with the provider and only displays the last four digits. No money is sent during verification.</p></div>
-          <button className="profile-button profile-button-dark" type="submit" disabled={saving || !providerName.trim() || !accountName.trim() || !accountNumber.trim()}>{saving ? "Saving & checking account…" : saved ? "Save & verify account" : "Save & verify payout account"}</button>
+          <button className="profile-button profile-button-dark" type="submit" disabled={saving || !providerName.trim() || !accountNumber.trim()}>{saving ? "Saving & checking account…" : saved ? "Save & verify account" : "Save & verify payout account"}</button>
         </form>
         {verificationMessage && <p className="lm-payout-verify-message" role="status">{verificationMessage}</p>}
         {saved?.verificationFailureReason && <p className="lm-payout-verify-message" role="alert">{saved.verificationFailureReason}</p>}
