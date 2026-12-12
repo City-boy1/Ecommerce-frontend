@@ -108,3 +108,8 @@ export async function reconcileSellerTransfer(id) {
   const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/reconcile`);
   return data;
 }
+
+export async function getPayoutReadiness() {
+  const { data } = await axiosPrivate.get("/admin/payout-readiness");
+  return data;
+}
