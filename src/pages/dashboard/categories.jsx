@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { axiosPrivate } from "../../api/axios";
 import { useToast } from "../../context/ToastContext";
 import "../../css/inventory.css";
+import "../../css/categoryPayoutPolish.css";
 
 export default function Categories() {
   const toast = useToast();
