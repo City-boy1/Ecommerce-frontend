@@ -58,7 +58,7 @@ export default function SellerPayoutSettings() {
             <div className="lm-payout-saved">
               <span className="lm-payout-saved__icon">✓</span>
               <div><strong>{saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
-              <span className={`lm-payout-status is-${saved.status}`}>{saved.status === "verified" ? "Manually reviewed" : saved.status === "rejected" ? "Needs attention" : "Pending review"}</span>
+              <span className={`lm-payout-status is-${saved.status}`}>{saved.status === "verified" ? "Manually reviewed" : saved.status === "rejected" ? "Needs attention" : "Pending review"}</span>{saved.status === "verified" && <small className="lm-payout-review-note">Reviewed by LUMORA. Paystack account ownership verification is not yet connected.</small>}
             </div>
           )}
           <form className="lm-payout-form" onSubmit={submit}>
