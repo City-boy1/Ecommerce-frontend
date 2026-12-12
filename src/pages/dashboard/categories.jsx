@@ -121,7 +121,7 @@ export default function Categories() {
               aria-label="Category image URL"
             />
             <label className="lm-category-upload">Upload category image from your device<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
-            {imageFile && <small>Selected: {imageFile.name}</small>}
+            {imageFile && <><small>Selected: {imageFile.name}</small><div className="lm-category-image-preview"><img src={URL.createObjectURL(imageFile)} alt="Selected category preview" /></div></>}
             {imageFile && <div className="lm-category-image-preview"><img src={URL.createObjectURL(imageFile)} alt="Selected category preview" /></div>}
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>
