@@ -108,7 +108,7 @@ export default function SellerPayoutSettings() {
               {providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
             </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Choose your bank" : "e.g. MTN, Telecel or AT"} disabled={saving} />}
           </label>
-          <label>Name registered to the account<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Enter the account holder's registered name" disabled={saving}/></label>
+          <div className="lm-payout-profile-name"><span>Account holder name</span><strong>Your LUMORA profile name</strong><small>We automatically compare this with the name returned by your bank or Mobile Money provider.</small></div>
           <label>{method === "bank" ? "Bank account number" : "Mobile Money number"}<input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "0XXXXXXXXX or +233XXXXXXXXX"} disabled={saving}/></label>
           <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted. LUMORA checks the registered name with the provider and only displays the last four digits. No money is sent during verification.</p></div>
           <button className="profile-button profile-button-dark" type="submit" disabled={saving || !providerName.trim() || !accountNumber.trim()}>{saving ? "Saving & checking account…" : saved ? "Save & verify account" : "Save & verify payout account"}</button>
