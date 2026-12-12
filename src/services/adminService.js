@@ -98,3 +98,8 @@ export async function retryOrderRefund(orderId, refundReference, { accountNumber
   const { data } = await axiosPrivate.post(`/admin/orders/${orderId}/refunds/${encodeURIComponent(refundReference)}/retry`, { accountNumber, bankId });
   return data;
 }
+
+export async function returnSellerPayoutToEligible(id) {
+  const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/return-to-eligible`, { confirmNotSent: true });
+  return data;
+}
