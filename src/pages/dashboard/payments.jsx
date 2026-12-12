@@ -93,7 +93,9 @@ export default function Payments() {
     } finally {
       setPayoutBusy("");
     }
-  };\n\n  const handleReturnPayout = async (row) => {
+  };
+
+  const handleReturnPayout = async (row) => {
     const confirmed = window.confirm("Only continue if no bank or Mobile Money transfer has actually been sent. Return this payout to Eligible?");
     if (!confirmed) return;
     setPayoutBusy(row._id);
