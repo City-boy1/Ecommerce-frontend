@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { axiosPrivate } from "../../api/axios";
 import { useToast } from "../../context/ToastContext";
-import { getImageUrl, formatPrice } from "../../utils/productHelpers";\nimport SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
+import { getImageUrl, formatPrice } from "../../utils/productHelpers";
+import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
 import "../../css/inventory.css";
 
 const emptyVariant = () => ({ color: "", size: "", price: "", stock: "" });
