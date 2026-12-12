@@ -70,6 +70,11 @@ export async function getPaymentOversight(params) {
   return data;
 }
 
+export async function getPaymentDetail(id) {
+  const { data } = await axiosPrivate.get(`/admin/payments/${id}`);
+  return data;
+}
+
 /* Seller-by-seller payout settlement. "Paid" is only recorded after an external transfer. */
 export async function getSellerPayouts(params) {
   const { data } = await axiosPrivate.get("/admin/payouts", { params: clean(params) });
