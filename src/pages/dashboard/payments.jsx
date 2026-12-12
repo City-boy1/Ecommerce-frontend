@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, returnSellerPayoutToEligible, reconcileSellerTransfer } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, returnSellerPayoutToEligible, reconcileSellerTransfer, getPayoutReadiness } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -69,6 +69,8 @@ export default function Payments() {
     { interval: 45000 }
   );
   const payoutData = useAdminFetch(() => getSellerPayouts({ status: payoutStatus, page: payoutPage }), [payoutStatus, payoutPage], { interval: 45000 });
+  const readinessData = useAdminFetch(getPayoutReadiness, [], { interval: 45000 });
+  const readiness = readinessData.data;
   const summary = data?.summary || {};
   const rows = data?.transactions || [];
   const payout = summary.payouts || {};
@@ -157,6 +159,35 @@ export default function Payments() {
         subtitle="A clear view of money collected, seller balances and payment activity."
         actions={<button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={reload}>Refresh data</button>}
       />
+
+      <section className="lm-pay-readiness" aria-label="Paystack test readiness">
+        <div className="lm-pay-section-head">
+          <div>
+            <span className="lm-pay-eyebrow">Pre-live checks</span>
+            <h2>Paystack transfer readiness</h2>
+            <p>Live status from LUMORA's backend configuration. This panel does not expose secret keys.</p>
+          </div>
+          <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={readinessData.reload}>Refresh checks</button>
+        </div>
+        {readinessData.loading && !readiness && <p className="lm-pay-disclaimer">Checking payment configuration…</p>}
+        {readinessData.error && !readiness && <p className="lm-pay-disclaimer">Readiness check unavailable. Try refreshing.</p>}
+        {readiness && <>
+          <div className="lm-pay-readiness__grid">
+            <div><span>Paystack key mode</span><strong>{label(readiness.keyMode)}</strong></div>
+            <div><span>Requested transfer mode</span><strong>{label(readiness.requestedMode)}</strong></div>
+            <div><span>Approved seller recipients</span><strong>{readiness.approvedRecipients}</strong></div>
+            <div><span>Eligible seller orders</span><strong>{readiness.eligibleSellerOrders}</strong></div>
+            <div><span>Transfers processing</span><strong>{readiness.transfersProcessing}</strong></div>
+            <div><span>Transfers needing review</span><strong>{readiness.transfersNeedingReview}</strong></div>
+          </div>
+          <div className="lm-pay-readiness__checks">
+            <span className={readiness.modeMatches ? "is-ok" : "is-warn"}>{readiness.modeMatches ? "✓" : "!"} Paystack key and selected mode {readiness.modeMatches ? "match" : "do not match"}</span>
+            <span className={readiness.emailConfigured ? "is-ok" : "is-warn"}>{readiness.emailConfigured ? "✓ Email provider configured" : "! Email provider not configured — in-app notifications still work"}</span>
+            <span className={readiness.canAttemptTransfers ? "is-ok" : "is-warn"}>{readiness.canAttemptTransfers ? "✓ Transfers enabled in this mode" : "! Automated transfers are locked"}</span>
+          </div>
+          <p className="lm-pay-disclaimer">{readiness.note}</p>
+        </>}
+      </section>
 
       <section className="lm-pay-summary" aria-label="Payment overview">
         <SummaryItem title="Gross captured" value={money(summary.paid?.amount)} detail={`${summary.paid?.count || 0} successful orders`} tone="success" />
