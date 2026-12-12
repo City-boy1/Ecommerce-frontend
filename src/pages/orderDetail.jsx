@@ -147,6 +147,10 @@ export default function OrderDetail() {
               ))}
           </div>
 
+          <div className="lm-od__row">
+            <span>Seller settlement</span>
+            <strong>{so.payoutStatus === "test_completed" ? "Test transfer completed (no real money)" : so.payoutStatus === "paid" ? "Paid" : so.payoutStatus === "eligible" ? "Eligible after receipt confirmation" : so.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</strong>
+          </div>
           <DeliveryConfirm orderId={order._id} subOrder={so} onChanged={reload} />
         </section>
       ))}
