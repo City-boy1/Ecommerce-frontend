@@ -103,3 +103,8 @@ export async function returnSellerPayoutToEligible(id) {
   const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/return-to-eligible`, { confirmNotSent: true });
   return data;
 }
+
+export async function reconcileSellerTransfer(id) {
+  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/reconcile`);
+  return data;
+}
