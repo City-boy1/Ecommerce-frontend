@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
 import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, returnSellerPayoutToEligible, reconcileSellerTransfer, getPayoutReadiness } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
@@ -313,7 +314,7 @@ export default function Payments() {
                     <td>{label(row.payment.method || row.payment.channel || "—")}</td>
                     <td className="lm-pay-ref">{row.payment.reference || "—"}</td>
                     <td>{row.payment.paidAt ? formatDate(row.payment.paidAt) : formatDate(row.createdAt)}</td>
-                    <td>{row.payment.status === "paid" && row.payment.refundableAmount > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => { setRefundOrder(row); setRefundAmount(String(row.payment.refundableAmount)); setRefundReason(""); setRefundNote(""); setRefundMessage(""); }}>Refund</button>}</td>
+                    <td><div className="lm-pay-row-actions"><Link className="lm-btn lm-btn--ghost lm-btn--sm" to={`/dashboard/payments/${row._id}`}>View details</Link>{row.payment.status === "paid" && row.payment.refundableAmount > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => { setRefundOrder(row); setRefundAmount(String(row.payment.refundableAmount)); setRefundReason(""); setRefundNote(""); setRefundMessage(""); }}>Refund</button>}</div></td>
                   </tr>
                 ))}
               </tbody>
