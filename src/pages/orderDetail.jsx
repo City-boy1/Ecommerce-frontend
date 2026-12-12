@@ -151,6 +151,20 @@ export default function OrderDetail() {
             <span>Seller settlement</span>
             <strong>{so.payoutStatus === "test_completed" ? "Test transfer completed (no real money)" : so.payoutStatus === "paid" ? "Paid" : so.payoutStatus === "eligible" ? "Eligible after receipt confirmation" : so.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</strong>
           </div>
+          {so.status === "cancelled" && (so.refundRecords || []).length > 0 && (
+            <div className="lm-od__refund-seller">
+              <strong>Refund for this seller</strong>
+              {(so.refundRecords || []).map((refund) => (
+                <div className="lm-od__row" key={refund.reference}>
+                  <span>{formatPrice(refund.sellerAmount)} · {String(refund.status || "pending").replace(/_/g, " ")}</span>
+                  <small>{refund.status === "processed" ? "Money returned and confirmed." : refund.status === "failed" ? "Refund could not be completed. LUMORA will follow up." : "Your refund is being processed. You do not need to place another request."}</small>
+                </div>
+              ))}
+            </div>
+          )}
+          {so.status === "cancelled" && !(so.refundRecords || []).length && pay.status === "paid" && (
+            <p className="lm-order__meta">This seller order was cancelled. Your refund is awaiting review. Other seller orders in this purchase will continue normally.</p>
+          )}
           <DeliveryConfirm orderId={order._id} subOrder={so} onChanged={reload} />
         </section>
       ))}
