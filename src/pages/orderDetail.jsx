@@ -151,6 +151,27 @@ export default function OrderDetail() {
         </section>
       ))}
 
+      {(order.refunds || []).length > 0 && (
+        <section className="lm-d-card lm-od__info-card lm-od__refunds" aria-label="Refund history">
+          <div className="lm-od__card-head"><h3>Refund updates</h3><span>{order.refunds.length} {order.refunds.length === 1 ? "record" : "records"}</span></div>
+          <div className="lm-od__refund-body">
+            <div className="lm-od__row"><span>Total refunded</span><strong>{formatPrice(pay.refundedAmount || 0)}</strong></div>
+            {(order.refunds || []).map((refund) => (
+              <article className="lm-od__refund-row" key={refund.reference}>
+                <div><strong>{formatPrice(refund.amount)}</strong><span className={`lm-od__refund-state lm-od__refund-state--${refund.status}`}>{String(refund.status || "pending").replace(/_/g, " ")}</span></div>
+                <p>{refund.reason || "Refund update"}</p>
+                {refund.initiatedAt && <small>Requested {formatDate(refund.initiatedAt)}</small>}
+                {refund.processedAt && <small>Confirmed by Paystack {formatDate(refund.processedAt)}</small>}
+                {(refund.sellerAllocations || []).map((allocation, index) => (
+                  <small key={index}>{allocation.storeName}: {formatPrice(allocation.amount)} of product value</small>
+                ))}
+                {Number(refund.deliveryAmount || 0) > 0 && <small>Delivery refund: {formatPrice(refund.deliveryAmount)}</small>}
+              </article>
+            ))}
+            <p className="lm-order__meta">A refund is complete only when Paystack confirms it. Pending or processing refunds are not yet counted as money returned.</p>
+          </div>
+        </section>
+      )}
       <div className="lm-od__grid">
         <section className="lm-d-card lm-od__info-card lm-od__delivery">
           <div className="lm-od__card-head"><h3>Delivery details</h3><span>Shipping address</span></div>
