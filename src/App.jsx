@@ -40,6 +40,7 @@ import Disputes from "./pages/dashboard/disputes";
 import Deletions from "./pages/dashboard/deletions";
 import AuditLog from "./pages/dashboard/auditLog";
 import Payments from "./pages/dashboard/payments";
+import PaymentDetail from "./pages/dashboard/paymentDetail";
 import SellerFinances from "./pages/dashboard/finances";
 
 import { AuthProvider } from "./context/AuthContext";
@@ -199,6 +200,14 @@ export default function App() {
                       element={
                         <ProtectedRoute allowedRoles={["admin"]}>
                           <Payments />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="payments/:id"
+                      element={
+                        <ProtectedRoute allowedRoles={["admin"]}>
+                          <PaymentDetail />
                         </ProtectedRoute>
                       }
                     />
