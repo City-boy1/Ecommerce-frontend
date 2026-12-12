@@ -24,21 +24,6 @@ function SummaryItem({ title, value, detail, tone = "" }) {
   );
 }
 
-function PayoutStage({ title, amount, count, detail, tone = "" }) {
-  return (
-    <div className={`lm-pay-stage ${tone ? `is-${tone}` : ""}`}>
-      <span className="lm-pay-stage__dot" />
-      <div className="lm-pay-stage__copy">
-        <strong>{title}</strong>
-        <small>{detail}</small>
-      </div>
-      <div className="lm-pay-stage__value">
-        <strong>{money(amount)}</strong>
-        <small>{count || 0} seller orders</small>
-      </div>
-    </div>
-  );
-}
 
 export default function Payments() {
   const [status, setStatus] = useState("");
