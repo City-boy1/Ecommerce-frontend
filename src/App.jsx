@@ -154,6 +154,22 @@ export default function App() {
                       }
                     />
                     <Route
+                      path="users"
+                      element={
+                        <ProtectedRoute allowedRoles={["admin"]}>
+                          <Users />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="users/:id"
+                      element={
+                        <ProtectedRoute allowedRoles={["admin"]}>
+                          <UserDetail />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
                       path="sellers"
                       element={
                         <ProtectedRoute allowedRoles={["admin"]}>
