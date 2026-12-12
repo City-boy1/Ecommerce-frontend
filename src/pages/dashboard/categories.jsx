@@ -112,17 +112,15 @@ export default function Categories() {
               maxLength={40}
               aria-label="New category name"
             />
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="Category image URL (Unsplash or any public image URL)"
-              maxLength={2000}
-              aria-label="Category image URL"
-            />
             <label className="lm-category-upload">Upload category image from your device<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
-            {imageFile && <><small>Selected: {imageFile.name}</small><div className="lm-category-image-preview"><img src={URL.createObjectURL(imageFile)} alt="Selected category preview" /></div></>}
-            {imageFile && <div className="lm-category-image-preview"><img src={URL.createObjectURL(imageFile)} alt="Selected category preview" /></div>}
+            {imageFile && (
+              <>
+                <small>Selected: {imageFile.name}</small>
+                <div className="lm-category-image-preview">
+                  <img src={URL.createObjectURL(imageFile)} alt="Selected category preview" />
+                </div>
+              </>
+            )}
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>
             {adding ? "Adding…" : "Add category"}
