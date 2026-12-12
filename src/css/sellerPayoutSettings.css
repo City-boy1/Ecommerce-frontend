@@ -1,0 +1,21 @@
+.lm-payout-settings{border:1px solid #e8e4ef!important;background:linear-gradient(145deg,#fff 0%,#fbfaff 100%);box-shadow:0 12px 32px rgba(35,26,54,.05)}
+.lm-payout-eyebrow{display:block;margin-bottom:7px;color:#7864ae;font-size:10px;font-weight:800;letter-spacing:.13em}
+.lm-payout-settings .profile-card-heading h2{margin:0 0 6px;color:#242033;font-size:19px;letter-spacing:-.025em}
+.lm-payout-settings .profile-card-heading p,.lm-payout-muted{max-width:620px;color:#777286;font-size:13px;line-height:1.6}
+.lm-payout-saved{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 15px;border:1px solid #e9e5f0;border-radius:13px;background:#fff}
+.lm-payout-saved__icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:#edf7f0;color:#26724d;font-weight:800}
+.lm-payout-saved>div{display:grid;gap:4px;min-width:0}
+.lm-payout-saved>div strong{font-size:13px;color:#29243a}
+.lm-payout-saved>div small{font-size:11px;color:#777286}
+.lm-payout-status{margin-left:auto;padding:6px 9px;border-radius:999px;background:#f0edfa;color:#6350a0;font-size:10px;font-weight:750;white-space:nowrap}
+.lm-payout-status.is-verified{background:#edf7f0;color:#26724d}
+.lm-payout-status.is-rejected{background:#fff1ef;color:#a33d35}
+.lm-payout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:16px}
+.lm-payout-form label{display:grid;gap:7px;color:#514968;font-size:12px;font-weight:700}
+.lm-payout-form input,.lm-payout-form select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #e4e0ea;border-radius:10px;background:#fff;color:#29243a;font:inherit;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s}
+.lm-payout-form input:focus,.lm-payout-form select:focus{border-color:#8065b8;box-shadow:0 0 0 3px rgba(128,101,184,.12)}
+.lm-payout-security{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:11px;background:#f4f1fa}
+.lm-payout-security>span{font-size:15px}
+.lm-payout-security p{margin:0;color:#665e77;font-size:11px;line-height:1.6}
+.lm-payout-form button{justify-self:start;min-height:42px}
+@media(max-width:600px){.lm-payout-form{grid-template-columns:1fr}.lm-payout-security{grid-column:auto}.lm-payout-saved{flex-wrap:wrap}.lm-payout-status{margin-left:46px}}
