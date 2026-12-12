@@ -254,10 +254,17 @@ export default function Payments() {
           <div className="lm-refund-dialog__head"><div><span className="lm-pay-eyebrow">SELLER ORDER REFUND</span><h2 id="lm-refund-title">Refund {refundSubOrder?.store || refundOrder.orderNumber}</h2><p>{refundOrder.orderNumber} · Cancelled seller portion only.</p></div><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Close</button></div>
           <div className="lm-refund-dialog__body">
             <div className="lm-refund-balance"><span>Remaining buyer refund for this seller</span><strong>{money(refundSubOrder?.refundableAmount || 0)}</strong></div>
+            <div className="lm-refund-breakdown">
+              <p><span>Original gross amount</span><strong>{money(refundSubOrder?.subtotal || 0)}</strong></p>
+              <p><span>Already refunded</span><strong>{money(refundSubOrder?.refundedSubtotal || 0)}</strong></p>
+              <p><span>Refund currently processing</span><strong>{money(refundSubOrder?.reservedRefundAmount || 0)}</strong></p>
+              <p><span>LUMORA fee (accounting)</span><strong>{money(refundSubOrder?.platformFee || 0)}</strong></p>
+              <p><span>Seller net before refund</span><strong>{money(refundSubOrder?.sellerAmount || 0)}</strong></p>
+            </div>
             <label>Refund amount (GHS)<input className="lm-input" type="number" min="0.01" max={refundSubOrder?.refundableAmount || 0} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} /></label>
             <label>Reason for buyer<textarea className="lm-input" rows="3" maxLength="300" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="Explain why this refund is being issued." /></label>
             <label>Internal admin note (optional)<textarea className="lm-input" rows="2" maxLength="500" value={refundNote} onChange={(e) => setRefundNote(e.target.value)} placeholder="Internal reference or context." /></label>
-            <p className="lm-pay-disclaimer">This sends a real refund request to Paystack. The order is not marked refunded until Paystack confirms processing. Only this cancelled seller allocation is adjusted. Other sellers fulfilled orders continue normally.</p>
+            <p className="lm-pay-disclaimer">This sends a real refund request to Paystack. The order is not marked refunded until Paystack confirms processing. Only this cancelled seller portion is adjusted; other sellers continue normally.</p>
             {refundMessage && <p role="alert" className="lm-refund-error">{refundMessage}</p>}
           </div>
           <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={!!refundBusy || !refundAmount || Number(refundAmount) <= 0 || refundReason.trim().length < 3} onClick={handleRefund}>{refundBusy ? "Submitting…" : "Send refund to Paystack"}</button></div>
