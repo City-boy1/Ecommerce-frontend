@@ -223,7 +223,9 @@ export default function Payments() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row._id}>
-                    <td><strong>{row.orderNumber}</strong><span className="lm-ao-sub">{row.buyer?.name || "Buyer"} · {row.buyer?.email || "No email"}</span></td>
+                    <td><strong>{row.orderNumber}</strong><span className="lm-ao-sub">{row.buyer?.name || "Buyer"} · {row.buyer?.email || "No email"}</span>
+                      {(row.sellerBreakdown || []).map((seller, index) => <span className="lm-ao-sub lm-pay-seller-breakdown" key={index}>{seller.store}: {money(seller.subtotal)} · Fee {money(seller.platformFee)} · Seller net {money(seller.sellerNetAfterRefunds ?? seller.sellerAmount)}{Number(seller.refundedSellerAmount || 0) > 0 ? ` · Seller refund ${money(seller.refundedSellerAmount)}` : ""}</span>)}
+                    </td>
                     <td><strong>{money(row.grandTotal)}</strong></td>
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.status}`}>{label(row.payment.status)}</span></td>
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.refundStatus}`}>{label(row.payment.refundStatus)}</span>
