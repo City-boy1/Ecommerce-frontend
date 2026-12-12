@@ -14,7 +14,8 @@ export default function AdminPayoutDestinationReview() {
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
   const [review, setReview] = useState(null);
-  const [reason, setReason] = useState("");\n  const [reconcileNotice, setReconcileNotice] = useState("");
+  const [reason, setReason] = useState("");
+  const [reconcileNotice, setReconcileNotice] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
