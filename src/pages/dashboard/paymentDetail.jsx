@@ -77,7 +77,7 @@ export default function PaymentDetail() {
           <Field label="Remaining refundable" value={money(payment.refundableAmount)} />
         </DetailCard>
         <DetailCard title="Delivery address">
-          <p className="lm-pay-detail-address">{[data.address?.fullName, data.address?.addressLine, data.address?.apartment, data.address?.city, data.address?.region, data.address?.country].filter(Boolean).join(", ") || "No delivery address recorded."}</p>
+          <p className="lm-pay-detail-address">{[data.address?.fullName, data.address?.line1, data.address?.apartment, data.address?.city, data.address?.region, data.address?.notes].filter(Boolean).join(", ") || "No delivery address recorded."}</p>
           <Field label="Contact phone" value={data.phone || buyer?.phone} />
         </DetailCard>
       </div>
