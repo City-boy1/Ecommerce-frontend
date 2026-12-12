@@ -99,7 +99,7 @@ export default function SellerPayoutSettings() {
           {method === "mobile_money" && providerChoice === "Other" && <label>Network name<input value={otherProvider} onChange={e => setOtherProvider(e.target.value)} required maxLength={100} placeholder="Enter network name" disabled={busy || !canEdit}/></label>}
           <label>Account holder's full name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account" disabled={busy || !canEdit}/></label>
           <label>{method === "bank" ? "Bank account number" : "Mobile Money number"}
-            <input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required={!canKeepNumber} maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "e.g. 024XXXXXXX"} disabled={busy}/>
+            <input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required={!canKeepNumber} maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "e.g. 024XXXXXXX"} disabled={busy || !canEdit}/>
           </label>
           {canKeepNumber && <p className="lm-payout-muted">Leave the account number blank to keep the saved number. Enter a new number to change it.</p>}
           {saved && !canEdit && <p className="lm-payout-edit-lock" role="status">For security, payout details are locked for seven days after each update. You can make your next change on <strong>{nextEditableAt}</strong>.</p>}
