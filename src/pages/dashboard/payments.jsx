@@ -46,6 +46,7 @@ export default function Payments() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [payoutStatus, setPayoutStatus] = useState("eligible");
+  const [payoutPage, setPayoutPage] = useState(1);
   const [transferRefs, setTransferRefs] = useState({});
   const [payoutBusy, setPayoutBusy] = useState("");
   const [payoutMessage, setPayoutMessage] = useState("");
@@ -66,7 +67,7 @@ export default function Payments() {
     [status, refundStatus, search, page],
     { interval: 45000 }
   );
-  const payoutData = useAdminFetch(() => getSellerPayouts({ status: payoutStatus }), [payoutStatus], { interval: 45000 });
+  const payoutData = useAdminFetch(() => getSellerPayouts({ status: payoutStatus, page: payoutPage }), [payoutStatus, payoutPage], { interval: 45000 });
   const summary = data?.summary || {};
   const rows = data?.transactions || [];
   const payout = summary.payouts || {};
@@ -160,7 +161,7 @@ export default function Payments() {
 
       <section className="lm-pay-activity lm-pay-settlements">
         <div className="lm-pay-activity__head"><div><span className="lm-pay-eyebrow">Seller settlement</span><h2>Settlement queue</h2><p>Review each seller\'s 85% payable amount. Record payment only after the external transfer is complete.</p></div>
-        <label><span>Settlement stage</span><select className="lm-select" value={payoutStatus} onChange={(e) => setPayoutStatus(e.target.value)}><option value="eligible">Eligible</option><option value="queued">Queued</option><option value="held">Held</option><option value="paid">Paid</option></select></label></div>
+        <label><span>Settlement stage</span><select className="lm-select" value={payoutStatus} onChange={(e) => { setPayoutStatus(e.target.value); setPayoutPage(1); }}><option value="eligible">Eligible</option><option value="queued">Queued</option><option value="held">Held</option><option value="paid">Paid</option></select></label></div>
         {payoutMessage && <p role="status" className="lm-pay-disclaimer">{payoutMessage}</p>}
         {payoutData.loading && !payoutData.data && <RowSkeleton rows={3} height={68} />}{payoutData.error && !payoutData.data && <ErrorState onRetry={payoutData.reload} text="We couldn\'t load seller settlements." />}
         {payoutData.data?.payouts?.length > 0 && <div className="lm-ao-tablewrap"><table className="lm-ao-table"><thead><tr><th>Seller / order</th><th>Subtotal</th><th>LUMORA 15%</th><th>Seller 85%</th><th>Payment / delivery</th><th>Action</th></tr></thead><tbody>
@@ -168,6 +169,7 @@ export default function Payments() {
         <td><span className="lm-ao-sub">{label(row.paymentStatus)} · {label(row.orderStatus)}</span>{row.hasOpenDispute && <span className="lm-ao-sub">Open dispute — blocked</span>}{row.paidAt && <span className="lm-ao-sub">Paid {formatDate(row.paidAt)}</span>}</td>
         <td>{payoutStatus === "eligible" ? <button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || row.hasOpenDispute || row.paymentStatus !== "paid"} onClick={() => handleQueuePayout(row._id)}>{payoutBusy === row._id ? "Working…" : "Queue payout"}</button> : payoutStatus === "queued" ? <div className="lm-pay-settle-action"><input className="lm-input" value={transferRefs[row._id] || ""} onChange={(e) => setTransferRefs((v) => ({ ...v, [row._id]: e.target.value }))} placeholder="Actual transfer reference" aria-label="Actual transfer reference" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || row.hasOpenDispute} onClick={() => handleMarkPaid(row)}>{payoutBusy === row._id ? "Saving…" : "Record paid"}</button></div> : row.transferReference || "—"}</td></tr>)}</tbody></table></div>}
         {!payoutData.loading && payoutData.data?.payouts?.length === 0 && <EmptyState title="No seller payouts here" text="There are no seller orders at this settlement stage." />}
+        {payoutData.data?.pages > 1 && <div className="lm-pay-controls" aria-label="Settlement pages"><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={payoutPage <= 1} onClick={() => setPayoutPage((p) => Math.max(1, p - 1))}>Previous</button><span>Page {payoutData.data.page} of {payoutData.data.pages}</span><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={payoutPage >= payoutData.data.pages} onClick={() => setPayoutPage((p) => Math.min(payoutData.data.pages, p + 1))}>Next</button></div>}
         <p className="lm-pay-disclaimer">Queued means approved for manual settlement, not transferred. “Record paid” requires the real external transfer reference; LUMORA does not initiate the transfer.</p></section>
       <section className="lm-pay-activity">
         <div className="lm-pay-activity__head">
