@@ -15,7 +15,7 @@ export default function SellerPayoutSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(false);\n  const [verificationMessage, setVerificationMessage] = useState("");
 
   async function loadDestination() {
     const { data } = await axiosPrivate.get("/users/me/payout-destination");
@@ -110,7 +110,7 @@ export default function SellerPayoutSettings() {
       <div className="profile-card-heading"><div>
         <span className="lm-payout-eyebrow">SELLER SETTLEMENT</span>
         <h2 id="lm-payout-title">Payout destination</h2>
-        <p>Add the bank or Mobile Money account where future seller settlements may be sent. This does not enable transfers.</p>
+        <p>Add the account you want LUMORA to pay. We automatically check its registered name with the bank or Mobile Money provider. You only need to do this once, and you can update it later.</p>
       </div></div>
       {loading ? <p className="lm-payout-muted">Loading saved payout details…</p> : <>
         {saved && <div className="lm-payout-saved">
@@ -127,17 +127,17 @@ export default function SellerPayoutSettings() {
               <option value="">Select {method === "bank" ? "your bank" : "your network"}</option>{providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
             </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Paystack bank name" : "e.g. MTN, Telecel or AT"} />}
           </label>
-          <label>Account holder name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account"/></label>
+          <label>Account holder name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Enter the name registered to the account"/></label>
           <label>{method === "bank" ? "Account number" : "Mobile Money number"}<input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "+233…"} /></label>
-          <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted before storage. Only the last four digits are displayed. Saving a destination never triggers a payout.</p></div>
-          <button className="profile-button profile-button-dark" type="button" onClick={() => submit()} disabled={saving}>{saving ? "Saving securely…" : saved ? "Save / update destination" : "Save payout destination"}</button>
+          <div className="lm-payout-security"><span>🔒</span><p>Your details are encrypted. LUMORA checks that the name you enter matches the name registered to this account. Only the last four digits are shown in your dashboard.</p></div>
+          <button className="profile-button profile-button-dark" type="button" onClick={() => submit()} disabled={saving}>{saving ? "Saving & verifying…" : saved ? "Save & verify account" : "Save & verify payout account"}</button>
         </div>
-        {saved?.method === "bank" && saved.status !== "rejected" && <div className="lm-payout-verify">
-          <div><strong>Verify your bank account with Paystack</strong><p>Paystack will retrieve the registered account name. You must confirm that the returned details belong to you before a recipient is created.</p></div>
+        {verificationMessage && <p className="lm-payout-verify-message" role="status">{verificationMessage}</p>}\n        {saved?.method === "bank" && saved.status !== "rejected" && <div className="lm-payout-verify">
+          <div><strong>Bank account name check</strong><p>We compare the name you entered with the name returned by Paystack. No second confirmation or routine admin approval is needed when they match.</p></div>
           <button type="button" onClick={verifyBank} disabled={verifying}>{verifying ? "Checking with Paystack…" : "Verify bank account"}</button>
-          {resolved && <div className="lm-payout-resolved" role="status"><span>Paystack account name</span><strong>{resolved.resolvedAccountName}</strong><small>Account ending {resolved.accountLast4}</small><p>Only continue if this is your bank account and the name is correct.</p><button type="button" onClick={confirmBank} disabled={confirming}>{confirming ? "Registering recipient…" : "Yes, this is my account"}</button><button type="button" className="lm-payout-cancel" onClick={() => setResolved(null)} disabled={confirming}>Cancel</button></div>}
+          {resolved && <div className="lm-payout-resolved" role="status"><span>Paystack account name</span><strong>{resolved.resolvedAccountName}</strong><small>Account ending {resolved.accountLast4}</small><p>Only continue if this is your bank account and the name is correct.</p><button type="button" onClick={confirmBank} disabled={confirming}>{confirming ? "Registering recipient…" : "Confirm account name"}</button><button type="button" className="lm-payout-cancel" onClick={() => setResolved(null)} disabled={confirming}>Cancel</button></div>}
         </div>}
-        {saved?.method === "mobile_money" && <div className="lm-payout-verify"><div><strong>Register your Mobile Money recipient with Paystack</strong><p>Registration prepares the recipient record only. It does not prove the number belongs to you. LUMORA manual review is still required and transfers remain disabled.</p></div><button type="button" onClick={registerMobileMoney} disabled={verifying || saved.recipientRegistrationStatus === "created" || saved.recipientRegistrationStatus === "needs_review" || saved.status === "rejected"}>{saved.recipientRegistrationStatus === "created" ? "Recipient registered" : saved.recipientRegistrationStatus === "needs_review" ? "Under support review" : verifying ? "Registering…" : "Register with Paystack"}</button></div>}
+        {saved?.method === "mobile_money" && <div className="lm-payout-verify"><div><strong>Mobile Money account name check</strong><p>We check the registered wallet name with the supported Mobile Money verification provider, then create the Paystack payout recipient only when the names match.</p></div><button type="button" onClick={registerMobileMoney} disabled={verifying || saved.recipientRegistrationStatus === "created" || saved.recipientRegistrationStatus === "needs_review" || saved.status === "rejected"}>{saved.recipientRegistrationStatus === "created" ? "Recipient registered" : saved.recipientRegistrationStatus === "needs_review" ? "Under support review" : verifying ? "Registering…" : "Verify Mobile Money account"}</button></div>}
       </>}
     </section>
   );
