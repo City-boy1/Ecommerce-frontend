@@ -42,8 +42,8 @@ export default function SellerPayoutSettings() {
 
   useEffect(() => {
     let active = true;
-    if (method !== "bank") { setProviders([]); return () => { active = false; }; }
-    axiosPrivate.get("/users/me/payout-providers", { params: { method: "bank" } })
+    
+    axiosPrivate.get("/users/me/payout-providers", { params: { method } })
       .then(({ data }) => { if (active) setProviders(data.providers || []); })
       .catch(() => { if (active) setProviders([]); });
     return () => { active = false; };
@@ -73,7 +73,7 @@ export default function SellerPayoutSettings() {
     } finally { setVerifying(false); }
   }
 
-  async function confirmBank() {
+  async function registerMobileMoney() {\n    if (verifying) return;\n    setVerifying(true);\n    try { const { data } = await axiosPrivate.post("/users/me/payout-destination/register-mobile-money"); await loadDestination(); notify.success(data.message || "Paystack recipient registered; review is still required."); }\n    catch (error) { notify.error(error?.response?.data?.message || "Could not register Mobile Money recipient."); }\n    finally { setVerifying(false); }\n  }\n\n  async function confirmBank() {
     if (confirming) return;
     setConfirming(true);
     try {
@@ -87,7 +87,8 @@ export default function SellerPayoutSettings() {
 
   const statusText = saved?.verificationMethod === "paystack_bank_resolve" ? "Paystack bank details matched" :
     saved?.manualReviewStatus === "approved" ? "Manually reviewed · not Paystack-verified" :
-    saved?.status === "rejected" ? "Needs attention" : "Verification required";
+    saved?.status === "rejected" ? "Needs attention" :
+    saved?.recipientRegistrationStatus === "created" ? "Paystack recipient registered · review required" : "Verification required";
 
   return (
     <section className="profile-card lm-payout-settings" aria-labelledby="lm-payout-title">
@@ -107,7 +108,7 @@ export default function SellerPayoutSettings() {
             <option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option>
           </select></label>
           <label>{method === "bank" ? "Bank name" : "Mobile Money network"}
-            {method === "bank" && providers.length > 0 ? <select value={providerName} onChange={e => setProviderName(e.target.value)} required>
+            {providers.length > 0 ? <select value={providerName} onChange={e => setProviderName(e.target.value)} required>
               <option value="">Select your bank</option>{providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
             </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Paystack bank name" : "e.g. MTN, Telecel or AT"} />}
           </label>
@@ -121,7 +122,7 @@ export default function SellerPayoutSettings() {
           <button type="button" onClick={verifyBank} disabled={verifying}>{verifying ? "Checking with Paystack…" : "Verify bank account"}</button>
           {resolved && <div className="lm-payout-resolved" role="status"><span>Paystack account name</span><strong>{resolved.resolvedAccountName}</strong><small>Account ending {resolved.accountLast4}</small><p>Only continue if this is your bank account and the name is correct.</p><button type="button" onClick={confirmBank} disabled={confirming}>{confirming ? "Registering recipient…" : "Yes, this is my account"}</button><button type="button" className="lm-payout-cancel" onClick={() => setResolved(null)} disabled={confirming}>Cancel</button></div>}
         </div>}
-        {saved?.method === "mobile_money" && <p className="lm-payout-momo-note">Mobile Money ownership verification is not connected yet. This destination cannot be used for automated payouts.</p>}
+        {saved?.method === "mobile_money" && <div className="lm-payout-verify"><div><strong>Register your Mobile Money recipient with Paystack</strong><p>Registration prepares the recipient record only. It does not prove the number belongs to you. LUMORA manual review is still required and transfers remain disabled.</p></div><button type="button" onClick={registerMobileMoney} disabled={verifying || saved.recipientRegistrationStatus === "created"}>{saved.recipientRegistrationStatus === "created" ? "Recipient registered" : verifying ? "Registering…" : "Register with Paystack"}</button></div>}
       </>}
     </section>
   );
