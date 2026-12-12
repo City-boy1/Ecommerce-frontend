@@ -39,3 +39,8 @@
 .lm-admin-payout-review__dialog>div button:last-child{border-color:#d9eade;background:#edf7f0;color:#26724d}
 @media(max-width:680px){.lm-admin-payout-review{padding:16px}.lm-admin-payout-review__head{flex-direction:column}.lm-admin-payout-review__row{grid-template-columns:1fr 1fr}.lm-admin-payout-review__meta{grid-column:1/-1}.lm-admin-payout-review__actions{grid-column:1/-1}.lm-admin-payout-review__toolbar{flex-wrap:wrap}.lm-admin-payout-review__toolbar select{flex:1;min-width:150px}}
 @media(max-width:420px){.lm-admin-payout-review__row{grid-template-columns:1fr}.lm-admin-payout-review__meta,.lm-admin-payout-review__actions{grid-column:auto}.lm-admin-payout-review__actions{justify-content:flex-start;flex-wrap:wrap}}
+
+.lm-admin-payout-review__dialog input,.lm-admin-payout-review__dialog select{width:100%;min-height:40px;padding:9px 11px;border:1px solid #e4e0ea;border-radius:9px;background:#fff;color:#29243a;font:inherit;font-size:12px}
+.lm-admin-payout-review__resolved-name{display:block;margin-top:6px;padding:10px 12px;border-radius:9px;background:#f5f2fa;color:#29243a;font-size:13px}
+.lm-admin-payout-review__blocked{padding:10px;border-radius:9px;background:#fff1ef;color:#a33d35;font-size:11px}
+.lm-admin-payout-review__reason.is-warning{color:#a33d35;background:#fff6f4;padding:9px;border-radius:8px}
