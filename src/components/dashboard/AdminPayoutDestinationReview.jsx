@@ -38,7 +38,9 @@ export default function AdminPayoutDestinationReview() {
     } finally {
       setBusy("");
     }
-  }\n  async function submitReview() {
+  }
+
+  async function submitReview() {
     if (!review || busy || reason.trim().length < 5) return;
     setBusy(review.id); setNotice("");
     try {
