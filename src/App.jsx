@@ -34,6 +34,8 @@ import Settings from "./pages/dashboard/settings";
 import Profile from "./pages/dashboard/profile";
 import Categories from "./pages/dashboard/categories";
 import Sellers from "./pages/dashboard/sellers";
+import Users from "./pages/dashboard/users";
+import UserDetail from "./pages/dashboard/userDetail";
 import Disputes from "./pages/dashboard/disputes";
 import Deletions from "./pages/dashboard/deletions";
 import AuditLog from "./pages/dashboard/auditLog";
