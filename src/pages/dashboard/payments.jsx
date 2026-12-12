@@ -79,7 +79,21 @@ export default function Payments() {
   const handleQueuePayout = async (id) => { setPayoutBusy(id); setPayoutMessage(""); try { await queueSellerPayout(id); setPayoutMessage("Payout added to the settlement queue."); payoutData.reload(); reload(); } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not queue this payout."); } finally { setPayoutBusy(""); } };
   const handleMarkPaid = async (row) => { const transferReference = String(transferRefs[row._id] || "").trim(); if (transferReference.length < 4) { setPayoutMessage("Enter the actual bank or transfer reference first."); return; } setPayoutBusy(row._id); setPayoutMessage(""); try { await recordSellerPayoutPaid(row._id, { transferReference }); setPayoutMessage("External payout recorded."); payoutData.reload(); reload(); } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not record this payout."); } finally { setPayoutBusy(""); } };
 
-  const handleReconcileTransfer = async (row) => {\n    if (payoutBusy) return;\n    setPayoutBusy(row._id); setPayoutMessage("");\n    try { const result = await reconcileSellerTransfer(row._id); setPayoutMessage(result.message || "Paystack transfer status refreshed."); payoutData.reload(); reload(); }\n    catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not reconcile this transfer."); }\n    finally { setPayoutBusy(""); }\n  };\n\n  const handleReturnPayout = async (row) => {
+  const handleReconcileTransfer = async (row) => {
+    if (payoutBusy) return;
+    setPayoutBusy(row._id);
+    setPayoutMessage("");
+    try {
+      const result = await reconcileSellerTransfer(row._id);
+      setPayoutMessage(result.message || "Paystack transfer status refreshed.");
+      payoutData.reload();
+      reload();
+    } catch (err) {
+      setPayoutMessage(err?.response?.data?.message || "Could not reconcile this transfer.");
+    } finally {
+      setPayoutBusy("");
+    }
+  };\n\n  const handleReturnPayout = async (row) => {
     const confirmed = window.confirm("Only continue if no bank or Mobile Money transfer has actually been sent. Return this payout to Eligible?");
     if (!confirmed) return;
     setPayoutBusy(row._id);
