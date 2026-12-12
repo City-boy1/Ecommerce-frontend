@@ -34,7 +34,7 @@ export default function SellerSettlementHistory() {
   return (
     <section className="profile-card lm-settlement-history" aria-labelledby="lm-settlement-title">
       <header className="lm-settlement-head">
-        <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>Follow each order's seller allocation, refunds and payout progress.</p></div>
+        <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>See your seller earnings and payout records.</p></div>
         <button type="button" className="lm-settlement-refresh" onClick={load} disabled={loading}>↻ Refresh</button>
       </header>
       <div className="lm-settlement-metrics">
@@ -62,15 +62,12 @@ export default function SellerSettlementHistory() {
               <span>Order: {statusLabel(row.orderStatus)} · Payment: {statusLabel(row.paymentStatus)}</span>
               {row.receivedBy === "system" && <span>Auto-accepted {dateLabel(row.autoReceivedAt || row.receivedAt)}</span>}
               {row.payoutStatus === "paid" && <span>Paid {dateLabel(row.payoutPaidAt)}{row.transferReference ? ` · Ref ${row.transferReference}` : ""}</span>}
-              {["processing", "initiating", "awaiting_approval", "needs_review"].includes(row.transferStatus) && <span>Transfer: {statusLabel(row.transferStatus)}. LUMORA is checking the provider status.</span>}
-              {row.transferStatus === "failed" && <span role="alert">Transfer failed. {row.transferFailureReason || "LUMORA will review the payout before retrying."}</span>}
-              {row.transferStatus === "needs_review" && <span role="status">Transfer needs review. Do not resend payment or create another transfer reference.</span>}
             </div>
           </article>)}
         </div>
       )}
       <footer className="lm-settlement-pagination"><span>{pagination.total || 0} settlement records</span><div><button type="button" disabled={loading || page <= 1} onClick={() => setPage((v) => Math.max(1, v - 1))}>Previous</button><span>Page {pagination.page || page} of {pagination.pages || 1}</span><button type="button" disabled={loading || page >= (pagination.pages || 1)} onClick={() => setPage((v) => v + 1)}>Next</button></div></footer>
-      <p className="lm-settlement-disclaimer">Settlement history is an accounting record. “Eligible” and “Queued” do not mean a bank or Mobile Money transfer has been completed. A payout is shown as paid only when LUMORA records the completed external payment.</p>
+      <p className="lm-settlement-disclaimer">LUMORA records a payout as paid after the external payment has been completed.</p>
     </section>
   );
 }
