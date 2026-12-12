@@ -150,6 +150,17 @@ useEffect(() => {
                     </div>
                   ))}
                 </div>
+                <section className="lm-seller-finance" aria-label="Your earnings for this order">
+                  <div className="lm-seller-finance__head"><strong>Your earnings</strong><span>{o.finance?.payoutStatus === "paid" ? "Paid" : o.finance?.payoutStatus === "eligible" ? "Eligible for settlement" : o.finance?.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</span></div>
+                  <div className="lm-seller-finance__grid">
+                    <div><small>Product subtotal</small><strong>{formatPrice(o.subtotal)}</strong></div>
+                    <div><small>LUMORA fee (15%)</small><strong>{formatPrice(o.finance?.platformFee || 0)}</strong></div>
+                    <div><small>Your share (85%)</small><strong>{formatPrice(o.finance?.sellerAmount || 0)}</strong></div>
+                    <div><small>Refunds deducted from your share</small><strong>{formatPrice(o.finance?.refundedSellerAmount || 0)}</strong></div>
+                    <div className="lm-seller-finance__net"><small>Remaining seller allocation</small><strong>{formatPrice(o.finance?.sellerNetAfterRefunds ?? o.finance?.sellerAmount ?? 0)}</strong></div>
+                  </div>
+                  <p>Payment received by LUMORA does not mean your payout has been sent. A payout is recorded as paid only after an external transfer is completed and its reference is recorded.</p>
+                </section>
                 <div className="lm-buyer">
                   <strong>{o.buyer?.name || addr.fullName || "Buyer"}</strong>
                   {o.phone && <> · <a href={`tel:${o.phone}`}>{o.phone}</a></>}
