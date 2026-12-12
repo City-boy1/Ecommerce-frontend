@@ -226,7 +226,7 @@ export default function Payments() {
 
       <section className="lm-pay-activity lm-pay-settlements">
         <div className="lm-pay-activity__head"><div><span className="lm-pay-eyebrow">Seller settlement</span><h2>Settlement queue</h2><p>Review each seller\'s 85% payable amount. Record payment only after the external transfer is complete.</p></div>
-        <label><span>Settlement stage</span><select className="lm-select" value={payoutStatus} onChange={(e) => { setPayoutStatus(e.target.value); setPayoutPage(1); }}><option value="eligible">Eligible</option><option value="queued">Queued</option><option value="held">Held</option><option value="paid">Paid</option></select></label></div>
+        <label><span>Settlement stage</span><select className="lm-select" value={payoutStatus} onChange={(e) => { setPayoutStatus(e.target.value); setPayoutPage(1); }}><option value="eligible">Eligible</option><option value="queued">Queued</option><option value="held">Held</option><option value="paid">Paid</option><option value="test_completed">Test completed</option></select></label></div>
         {payoutMessage && <p role="status" className="lm-pay-disclaimer">{payoutMessage}</p>}
         {payoutData.loading && !payoutData.data && <RowSkeleton rows={3} height={68} />}{payoutData.error && !payoutData.data && <ErrorState onRetry={payoutData.reload} text="We couldn\'t load seller settlements." />}
         {payoutData.data?.payouts?.length > 0 && <div className="lm-ao-tablewrap"><table className="lm-ao-table"><thead><tr><th>Seller / order</th><th>Product subtotal</th><th>LUMORA fee</th><th>Refunded from seller</th><th>Net seller amount</th><th>Payment / delivery</th><th>Action</th></tr></thead><tbody>
