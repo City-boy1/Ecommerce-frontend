@@ -225,7 +225,19 @@ export default function Payments() {
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.status}`}>{label(row.payment.status)}</span></td>
                     <td><span className={`lm-ao-badge lm-pay-state--${row.payment.refundStatus}`}>{label(row.payment.refundStatus)}</span>
                       {Number(row.payment.refundedAmount || 0) > 0 && <span className="lm-ao-sub">Refunded {money(row.payment.refundedAmount)}</span>}
-                      {(row.payment.refunds || []).map((refund) => <span className="lm-ao-sub" key={refund.reference}>{money(refund.amount)} · {label(refund.status)}{refund.reference ? ` · ${refund.reference}` : ""}{refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => openRefundRetry(row, refund)}>Retry with bank details</button>}</span>)}
+                      {(row.payment.refunds || []).map((refund) => (
+                        <span className="lm-ao-sub" key={refund.reference}>
+                          {money(refund.amount)} · {label(refund.status)}{refund.reference ? ` · ${refund.reference}` : ""}
+                          {(refund.sellerAllocations || []).map((allocation, index) => (
+                            <small key={index} className="lm-pay-refund-allocation">
+                              {allocation.storeName}: {money(allocation.amount)} total
+                              (seller {money(allocation.sellerAmount)}, LUMORA fee {money(allocation.platformFee)})
+                            </small>
+                          ))}
+                          {Number(refund.deliveryAmount || 0) > 0 && <small className="lm-pay-refund-allocation">Delivery: {money(refund.deliveryAmount)}</small>}
+                          {refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => openRefundRetry(row, refund)}>Retry with bank details</button>}
+                        </span>
+                      ))}
                     </td>
                     <td>{label(row.payment.method || row.payment.channel || "—")}</td>
                     <td className="lm-pay-ref">{row.payment.reference || "—"}</td>
