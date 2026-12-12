@@ -62,6 +62,9 @@ export default function SellerSettlementHistory() {
               <span>Order: {statusLabel(row.orderStatus)} · Payment: {statusLabel(row.paymentStatus)}</span>
               {row.receivedBy === "system" && <span>Auto-accepted {dateLabel(row.autoReceivedAt || row.receivedAt)}</span>}
               {row.payoutStatus === "paid" && <span>Paid {dateLabel(row.payoutPaidAt)}{row.transferReference ? ` · Ref ${row.transferReference}` : ""}</span>}
+              {["processing", "initiating", "awaiting_approval", "needs_review"].includes(row.transferStatus) && <span>Transfer: {statusLabel(row.transferStatus)}. LUMORA is checking the provider status.</span>}
+              {row.transferStatus === "failed" && <span role="alert">Transfer failed. {row.transferFailureReason || "LUMORA will review the payout before retrying."}</span>}
+              {row.transferStatus === "needs_review" && <span role="status">Transfer needs review. Do not resend payment or create another transfer reference.</span>}
             </div>
           </article>)}
         </div>
