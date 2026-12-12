@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, queueSellerPayout, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, returnSellerPayoutToEligible } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -77,6 +77,23 @@ export default function Payments() {
 
   const handleQueuePayout = async (id) => { setPayoutBusy(id); setPayoutMessage(""); try { await queueSellerPayout(id); setPayoutMessage("Payout added to the settlement queue."); payoutData.reload(); reload(); } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not queue this payout."); } finally { setPayoutBusy(""); } };
   const handleMarkPaid = async (row) => { const transferReference = String(transferRefs[row._id] || "").trim(); if (transferReference.length < 4) { setPayoutMessage("Enter the actual bank or transfer reference first."); return; } setPayoutBusy(row._id); setPayoutMessage(""); try { await recordSellerPayoutPaid(row._id, { transferReference }); setPayoutMessage("External payout recorded."); payoutData.reload(); reload(); } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not record this payout."); } finally { setPayoutBusy(""); } };
+
+  const handleReturnPayout = async (row) => {
+    const confirmed = window.confirm("Only continue if no bank or Mobile Money transfer has actually been sent. Return this payout to Eligible?");
+    if (!confirmed) return;
+    setPayoutBusy(row._id);
+    setPayoutMessage("");
+    try {
+      await returnSellerPayoutToEligible(row._id);
+      setPayoutMessage("Unsent payout returned to Eligible.");
+      payoutData.reload();
+      reload();
+    } catch (err) {
+      setPayoutMessage(err?.response?.data?.message || "Could not return this payout.");
+    } finally {
+      setPayoutBusy("");
+    }
+  };
 
   const handleRefund = async () => {
     if (!refundOrder || refundBusy) return;
@@ -170,7 +187,7 @@ export default function Payments() {
         <td>{money(row.refundedSellerAmount || 0)}</td>
         <td><strong>{money(row.sellerAmount)}</strong></td>
         <td><span className="lm-ao-sub">{label(row.paymentStatus)} · {label(row.orderStatus)}</span>{row.hasOpenDispute && <span className="lm-ao-sub">Open dispute — blocked</span>}{row.paidAt && <span className="lm-ao-sub">Paid {formatDate(row.paidAt)}</span>}</td>
-        <td>{payoutStatus === "eligible" ? <button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || row.hasOpenDispute || row.paymentStatus !== "paid"} onClick={() => handleQueuePayout(row._id)}>{payoutBusy === row._id ? "Working…" : "Queue payout"}</button> : payoutStatus === "queued" ? <div className="lm-pay-settle-action"><input className="lm-input" value={transferRefs[row._id] || ""} onChange={(e) => setTransferRefs((v) => ({ ...v, [row._id]: e.target.value }))} placeholder="Actual transfer reference" aria-label="Actual transfer reference" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || row.hasOpenDispute} onClick={() => handleMarkPaid(row)}>{payoutBusy === row._id ? "Saving…" : "Record paid"}</button></div> : row.transferReference || "—"}</td></tr>)}</tbody></table></div>}
+        <td>{payoutStatus === "eligible" ? <button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || row.hasOpenDispute || row.paymentStatus !== "paid"} onClick={() => handleQueuePayout(row._id)}>{payoutBusy === row._id ? "Working…" : "Queue payout"}</button> : payoutStatus === "queued" ? <div className="lm-pay-settle-action"><input className="lm-input" value={transferRefs[row._id] || ""} onChange={(e) => setTransferRefs((v) => ({ ...v, [row._id]: e.target.value }))} placeholder="Actual transfer reference" aria-label="Actual transfer reference" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || row.hasOpenDispute} onClick={() => handleMarkPaid(row)}>{payoutBusy === row._id ? "Saving…" : "Record paid"}</button><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!payoutBusy} onClick={() => handleReturnPayout(row)}>Return to eligible</button></div> : row.transferReference || "—"}</td></tr>)}</tbody></table></div>}
         {!payoutData.loading && payoutData.data?.payouts?.length === 0 && <EmptyState title="No seller payouts here" text="There are no seller orders at this settlement stage." />}
         {payoutData.data?.pages > 1 && <div className="lm-pay-controls" aria-label="Settlement pages"><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={payoutPage <= 1} onClick={() => setPayoutPage((p) => Math.max(1, p - 1))}>Previous</button><span>Page {payoutData.data.page} of {payoutData.data.pages}</span><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={payoutPage >= payoutData.data.pages} onClick={() => setPayoutPage((p) => Math.min(payoutData.data.pages, p + 1))}>Next</button></div>}
         <p className="lm-pay-disclaimer">Queued means approved for manual settlement, not transferred. “Record paid” requires the real external transfer reference; LUMORA does not initiate the transfer.</p></section>
