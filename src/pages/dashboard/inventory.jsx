@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { axiosPrivate } from "../../api/axios";
 import { useToast } from "../../context/ToastContext";
 import { getImageUrl, formatPrice } from "../../utils/productHelpers";
+import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
 import "../../css/inventory.css";
 
 const emptyVariant = () => ({ color: "", size: "", price: "", stock: "" });
@@ -94,6 +95,7 @@ export default function Inventory() {
   const [pageError, setPageError] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [filePreview, setFilePreview] = useState("");
+  const [showPayoutPrompt, setShowPayoutPrompt] = useState(false);
 
   const setField = (field, value) => setForm((cur) => ({ ...cur, [field]: value }));
 
@@ -307,11 +309,13 @@ export default function Inventory() {
     setSaving(true);
     try {
       if (editing) {
-        await axiosPrivate.put(`/products/${editing._id}`, payload);
+        const { data } = await axiosPrivate.put(`/products/${editing._id}`, payload);
         notify("success", "Product updated and sent for approval again.");
+        if (data?.payoutSetupRequired) setShowPayoutPrompt(true);
       } else {
-        await axiosPrivate.post("/products", payload);
+        const { data } = await axiosPrivate.post("/products", payload);
         notify("success", "Product submitted and is awaiting approval.");
+        if (data?.payoutSetupRequired) setShowPayoutPrompt(true);
         // lets the store-setup banner come back if the store isn't finished yet
         window.dispatchEvent(new Event("lumora:product-added"));
       }
@@ -345,6 +349,17 @@ export default function Inventory() {
 
   return (
     <div className="seller-inventory">
+      {showPayoutPrompt && (
+        <section className="inventory-payout-prompt" aria-labelledby="inventory-payout-prompt-title">
+          <div className="inventory-payout-prompt-copy">
+            <p className="inventory-eyebrow">ONE MORE STEP FOR APPROVAL</p>
+            <h2 id="inventory-payout-prompt-title">Your product has been submitted</h2>
+            <p>Your product is safely in the review queue. To help the admin approve it and make it live, please add your payout details below. Approval will remain pending until you confirm them.</p>
+            <button type="button" className="inventory-secondary-btn" onClick={() => setShowPayoutPrompt(false)}>I will do this later</button>
+          </div>
+          <SellerPayoutSettings />
+        </section>
+      )}
       <header className="inventory-heading">
         <div>
           <p className="inventory-eyebrow">SELLER WORKSPACE / CATALOG</p>
