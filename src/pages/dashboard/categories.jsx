@@ -12,10 +12,12 @@ export default function Categories() {
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState(null);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
+  const [editImageFile, setEditImageFile] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   const load = useCallback(async () => {
@@ -41,9 +43,14 @@ export default function Categories() {
 
     setAdding(true);
     try {
-      await axiosPrivate.post("/admin/categories", { name: name.trim(), imageUrl: imageUrl.trim() });
+      const payload = new FormData();
+      payload.append("name", name.trim());
+      payload.append("imageUrl", imageUrl.trim());
+      if (imageFile) payload.append("image", imageFile);
+      await axiosPrivate.post("/admin/categories", payload);
       setName("");
       setImageUrl("");
+      setImageFile(null);
       toastRef.current?.success?.("Category created. Sellers can now choose it.");
       await load();
     } catch (err) {
@@ -58,7 +65,11 @@ export default function Categories() {
 
     setBusyId(id);
     try {
-      await axiosPrivate.put(`/admin/categories/${id}`, { name: editName.trim(), imageUrl: editImageUrl.trim() });
+      const payload = new FormData();
+      payload.append("name", editName.trim());
+      payload.append("imageUrl", editImageUrl.trim());
+      if (editImageFile) payload.append("image", editImageFile);
+      await axiosPrivate.put(`/admin/categories/${id}`, payload);
       setEditingId(null);
       toastRef.current?.success?.("Category updated.");
       await load();
@@ -112,6 +123,8 @@ export default function Categories() {
               maxLength={2000}
               aria-label="Category image URL"
             />
+            <label className="lm-category-upload">Or upload an image from your device<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
+            {imageFile && <small>Selected: {imageFile.name}</small>}
             {imageUrl.trim() && <div className="lm-category-image-preview"><img src={imageUrl.trim()} alt="Category preview" onError={(e) => { e.currentTarget.style.display = "none"; }} onLoad={(e) => { e.currentTarget.style.display = "block"; }} /></div>}
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>
@@ -143,7 +156,7 @@ export default function Categories() {
                       {editingId === c._id ? (
                         <div className="lm-category-edit-fields">
                           <input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={40} aria-label="Category name" autoFocus />
-                          <input type="url" value={editImageUrl} onChange={(e) => setEditImageUrl(e.target.value)} maxLength={2000} placeholder="Image URL (leave blank to remove)" aria-label="Category image URL" />
+                          <input type="url" value={editImageUrl} onChange={(e) => setEditImageUrl(e.target.value)} maxLength={2000} placeholder="Image URL (leave blank to remove)" aria-label="Category image URL" /><label className="lm-category-upload">Replace with uploaded image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setEditImageFile(e.target.files?.[0] || null)} /></label>
                         </div>
                       ) : (
                         <div className="lm-category-name-cell">{c.imageUrl && <img src={c.imageUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<strong>{c.name}</strong></div>
@@ -169,6 +182,7 @@ export default function Categories() {
                               setEditingId(c._id);
                               setEditName(c.name);
                               setEditImageUrl(c.imageUrl || "");
+                              setEditImageFile(null);
                             }}
                           >
                             Rename
