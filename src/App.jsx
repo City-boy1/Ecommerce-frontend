@@ -40,6 +40,7 @@ import Disputes from "./pages/dashboard/disputes";
 import Deletions from "./pages/dashboard/deletions";
 import AuditLog from "./pages/dashboard/auditLog";
 import Payments from "./pages/dashboard/payments";
+import SellerFinances from "./pages/dashboard/finances";
 
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -132,6 +133,14 @@ export default function App() {
                       element={
                         <ProtectedRoute allowedRoles={["seller"]}>
                           <StorePage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="finances"
+                      element={
+                        <ProtectedRoute allowedRoles={["seller"]}>
+                          <SellerFinances />
                         </ProtectedRoute>
                       }
                     />
