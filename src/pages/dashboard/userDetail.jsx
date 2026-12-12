@@ -14,6 +14,7 @@ export default function UserDetail() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
     setLoading(true); setError("");
@@ -21,9 +22,9 @@ export default function UserDetail() {
       .catch((e) => { if (active) setError(e?.response?.data?.message || "We couldn't load this profile."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id]);
+  }, [id, attempt]);
   if (loading) return <RowSkeleton rows={5} height={70} />;
-  if (error) return <ErrorState text={error} onRetry={() => setData(null)} />;
+  if (error) return <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />;
   if (!data?.user) return <EmptyState title="User not found" text="This account may have been deleted." />;
   const { user, store, purchases = [], sales = [], payoutDestination } = data;
   return <div>
