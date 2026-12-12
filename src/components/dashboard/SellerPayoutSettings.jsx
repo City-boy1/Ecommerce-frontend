@@ -8,8 +8,9 @@ export default function SellerPayoutSettings() {
   const [saved, setSaved] = useState(null);
   const [method, setMethod] = useState("mobile_money");
   const [providerName, setProviderName] = useState("");
-  const [providerChoice, setProviderChoice] = useState("");
-  const [otherProvider, setOtherProvider] = useState("");
+  const [providerCode, setProviderCode] = useState("");
+  const [providerOptions, setProviderOptions] = useState([]);
+  const [providersLoading, setProvidersLoading] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [confirmResponsibility, setConfirmResponsibility] = useState(false);
@@ -27,9 +28,7 @@ export default function SellerPayoutSettings() {
         if (destination) {
           setMethod(destination.method || "mobile_money");
           setProviderName(destination.providerName || "");
-          const networks = ["MTN", "Telecel", "AT"];
-          setProviderChoice(networks.includes(destination.providerName) ? destination.providerName : "Other");
-          setOtherProvider(networks.includes(destination.providerName) ? "" : destination.providerName);
+          setProviderCode(destination.providerCode || "");
           setAccountName(destination.enteredAccountName || "");
         }
       })
@@ -38,22 +37,31 @@ export default function SellerPayoutSettings() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    setProvidersLoading(true);
+    axiosPrivate.get("/users/me/payout-providers", { params: { method } })
+      .then(({ data }) => { if (active) setProviderOptions(data.providers || []); })
+      .catch((error) => { if (active) setMessage(error?.response?.data?.message || "Could not load payout providers."); })
+      .finally(() => { if (active) setProvidersLoading(false); });
+    return () => { active = false; };
+  }, [method]);
+
   async function save(event) {
     event.preventDefault();
     if (busy || !confirmResponsibility || (saved && saved.canEdit === false)) return;
-    const selectedProvider = method === "mobile_money" ? (providerChoice === "Other" ? otherProvider.trim() : providerChoice) : providerName.trim();
-    if (!selectedProvider) { setMessage("Choose your Mobile Money network."); return; }
+    const selectedProvider = providerName.trim();
+    if (!selectedProvider) { setMessage(method === "bank" ? "Choose a bank." : "Choose a Mobile Money network."); return; }
+    if (method === "bank" && !providerCode) { setMessage("Choose a bank from the list."); return; }
     setBusy(true);
     setMessage("");
     try {
       const { data } = await axiosPrivate.put("/users/me/payout-destination", {
-        method, providerName: selectedProvider, accountName, accountNumber,
+        method, providerName: selectedProvider, providerCode, accountName, accountNumber,
         confirmResponsibility: true,
       });
       setSaved(data.destination || null);
       setProviderName(selectedProvider);
-      setProviderChoice(["MTN", "Telecel", "AT"].includes(selectedProvider) ? selectedProvider : "Other");
-      setOtherProvider(["MTN", "Telecel", "AT"].includes(selectedProvider) ? "" : selectedProvider);
       setAccountNumber("");
       setConfirmResponsibility(false);
       setMessage(data.message || "Payout details saved.");
@@ -66,7 +74,7 @@ export default function SellerPayoutSettings() {
   }
 
   const confirmed = saved?.status === "confirmed" && !!saved?.sellerConfirmedAt;
-  const canKeepNumber = saved && method === saved.method && (method === "mobile_money" ? (providerChoice === "Other" ? otherProvider === saved.providerName : providerChoice === saved.providerName) : providerName === saved.providerName);
+  const canKeepNumber = saved && method === saved.method && providerName === saved.providerName && (method !== "bank" || providerCode === saved.providerCode);
   const canEdit = !saved || saved.canEdit !== false;
   const nextEditableAt = saved?.nextEditableAt ? new Date(saved.nextEditableAt).toLocaleString() : "";
 
@@ -84,19 +92,15 @@ export default function SellerPayoutSettings() {
           <span className={`lm-payout-status ${confirmed ? "is-verified" : ""}`}>{confirmed ? "Details confirmed" : "Setup required"}</span>
         </div>}
         <form className="lm-payout-form" onSubmit={save}>
-          <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); setProviderChoice(""); setOtherProvider(""); setConfirmResponsibility(false); }} disabled={busy || !canEdit}>
+          <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); setProviderCode(""); setConfirmResponsibility(false); }} disabled={busy || !canEdit}>
             <option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option>
           </select></label>
-          {method === "bank" ? (
-            <label>Bank name<input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder="e.g. GCB Bank" disabled={busy || !canEdit}/></label>
-          ) : (
-            <label>Mobile Money network
-              <select value={providerChoice} onChange={e => { setProviderChoice(e.target.value); setConfirmResponsibility(false); }} required disabled={busy || !canEdit}>
-                <option value="">Choose network</option><option value="MTN">MTN</option><option value="Telecel">Telecel</option><option value="AT">AT</option><option value="Other">Other</option>
-              </select>
-            </label>
-          )}
-          {method === "mobile_money" && providerChoice === "Other" && <label>Network name<input value={otherProvider} onChange={e => setOtherProvider(e.target.value)} required maxLength={100} placeholder="Enter network name" disabled={busy || !canEdit}/></label>}
+          <label>{method === "bank" ? "Bank" : "Mobile Money network"}
+            <select value={providerName} onChange={e => { const selected = providerOptions.find(option => option.name === e.target.value); setProviderName(selected?.name || ""); setProviderCode(selected?.code || ""); setConfirmResponsibility(false); }} required disabled={busy || !canEdit || providersLoading}>
+              <option value="">{providersLoading ? "Loading options..." : method === "bank" ? "Choose your bank" : "Choose your network"}</option>
+              {providerOptions.map(option => <option key={option.name + "-" + option.code} value={option.name}>{option.name}</option>)}
+            </select>
+          </label>
           <label>Account holder's full name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account" disabled={busy || !canEdit}/></label>
           <label>{method === "bank" ? "Bank account number" : "Mobile Money number"}
             <input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required={!canKeepNumber} maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "e.g. 024XXXXXXX"} disabled={busy || !canEdit}/>
@@ -108,7 +112,7 @@ export default function SellerPayoutSettings() {
             <span>I confirm that the account holder's name, bank or network, and account number are correct. LUMORA will pay the details I provide, and I accept responsibility for errors in them.</span>
           </label>
           <div className="lm-payout-security"><span>🔒</span><p>Your payout details are stored securely and shown to admins only for processing your payments.</p></div>
-          <button className="profile-button profile-button-dark" type="submit" disabled={busy || !canEdit || !(method === "mobile_money" ? (providerChoice === "Other" ? otherProvider.trim() : providerChoice) : providerName.trim()) || !accountName.trim() || (!accountNumber.trim() && !canKeepNumber) || !confirmResponsibility}>
+          <button className="profile-button profile-button-dark" type="submit" disabled={busy || !canEdit || !providerName.trim() || (method === "bank" && !providerCode) || !accountName.trim() || (!accountNumber.trim() && !canKeepNumber) || !confirmResponsibility}>
             {busy ? "Saving…" : confirmed ? "Save payout details" : "Confirm payout details"}
           </button>
         </form>
