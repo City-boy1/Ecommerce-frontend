@@ -50,13 +50,14 @@ export default function SellerPayoutSettings() {
   }, [method]);
 
   async function submit(event) {
-    event.preventDefault();
+    event?.preventDefault?.();
     if (saving) return;
     setSaving(true); setResolved(null);
     try {
       const { data } = await axiosPrivate.put("/users/me/payout-destination", { method, providerName, accountName, accountNumber });
-      setSaved(data.destination); setAccountName(""); setAccountNumber("");
-      notify.success("Payout destination saved securely. Complete the verification step below.");
+      setSaved(data.destination || null); setAccountName(""); setAccountNumber("");
+      await loadDestination();
+      notify.success("Payout destination saved securely. Your saved account is now shown below.");
     } catch (error) {
       notify.error(error?.response?.data?.message || "Could not save payout destination.");
     } finally { setSaving(false); }
@@ -115,7 +116,7 @@ export default function SellerPayoutSettings() {
           <div><strong>{saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
           <span className={`lm-payout-status is-${saved.status}`}>{statusText}</span>
         </div>}
-        <form className="lm-payout-form" onSubmit={submit}>
+        <div className="lm-payout-form">
           <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); setResolved(null); }}>
             <option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option>
           </select></label>
@@ -127,8 +128,8 @@ export default function SellerPayoutSettings() {
           <label>Account holder name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account"/></label>
           <label>{method === "bank" ? "Account number" : "Mobile Money number"}<input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "+233…"} /></label>
           <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted before storage. Only the last four digits are displayed. Saving a destination never triggers a payout.</p></div>
-          <button className="profile-button profile-button-dark" type="submit" disabled={saving}>{saving ? "Saving securely…" : saved ? "Save / update destination" : "Save payout destination"}</button>
-        </form>
+          <button className="profile-button profile-button-dark" type="button" onClick={() => submit()} disabled={saving}>{saving ? "Saving securely…" : saved ? "Save / update destination" : "Save payout destination"}</button>
+        </div>
         {saved?.method === "bank" && saved.status !== "rejected" && <div className="lm-payout-verify">
           <div><strong>Verify your bank account with Paystack</strong><p>Paystack will retrieve the registered account name. You must confirm that the returned details belong to you before a recipient is created.</p></div>
           <button type="button" onClick={verifyBank} disabled={verifying}>{verifying ? "Checking with Paystack…" : "Verify bank account"}</button>
