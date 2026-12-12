@@ -80,10 +80,6 @@ export async function getSellerPayouts(params) {
   const { data } = await axiosPrivate.get("/admin/payouts", { params: clean(params) });
   return data;
 }
-export async function queueSellerPayout(id) {
-  const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/queue`);
-  return data;
-}
 export async function recordSellerPayoutPaid(id, { transferReference, note = "" }) {
   const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/paid`, { transferReference, note });
   return data;
@@ -104,27 +100,3 @@ export async function retryOrderRefund(orderId, refundReference, { accountNumber
   return data;
 }
 
-export async function returnSellerPayoutToEligible(id) {
-  const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/return-to-eligible`, { confirmNotSent: true });
-  return data;
-}
-
-export async function reconcileSellerTransfer(id) {
-  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/reconcile`);
-  return data;
-}
-
-export async function getPayoutReadiness() {
-  const { data } = await axiosPrivate.get("/admin/payout-readiness");
-  return data;
-}
-
-export async function initiateSellerPayout(id) {
-  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/initiate`);
-  return data;
-}
-
-export async function retrySellerTransfer(id) {
-  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/retry`);
-  return data;
-}
