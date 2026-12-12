@@ -59,7 +59,9 @@ export default function SellerPayoutSettings() {
       await loadDestination();
       notify.success("Payout destination saved securely. Your saved account is now shown below.");
     } catch (error) {
-      notify.error(error?.response?.data?.message || "Could not save payout destination.");
+      const status = error?.response?.status;
+      const message = error?.response?.data?.message;
+      notify.error(status === 503 ? (message || "Secure payout storage is not configured on the server. Contact LUMORA support.") : message || "Could not save payout destination. Check the provider and account details.");
     } finally { setSaving(false); }
   }
 
@@ -122,7 +124,7 @@ export default function SellerPayoutSettings() {
           </select></label>
           <label>{method === "bank" ? "Bank name" : "Mobile Money network"}
             {providers.length > 0 ? <select value={providerName} onChange={e => setProviderName(e.target.value)} required>
-              <option value="">Select your bank</option>{providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
+              <option value="">Select {method === "bank" ? "your bank" : "your network"}</option>{providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
             </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Paystack bank name" : "e.g. MTN, Telecel or AT"} />}
           </label>
           <label>Account holder name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account"/></label>
