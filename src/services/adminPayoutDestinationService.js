@@ -4,8 +4,8 @@ export async function getPayoutDestinationsForReview(params = {}) {
   const { data } = await axiosPrivate.get("/admin/payout-destinations", { params });
   return data;
 }
-export async function reviewPayoutDestination(id, { action, reason }) {
-  const { data } = await axiosPrivate.patch(`/admin/payout-destinations/${id}/review`, { action, reason });
+export async function reviewPayoutDestination(id, payload) {
+  const { data } = await axiosPrivate.patch(`/admin/payout-destinations/${id}/review`, payload);
   return data;
 }
 
