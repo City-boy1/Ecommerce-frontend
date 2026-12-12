@@ -84,7 +84,7 @@ export default function SellerPayoutSettings() {
           <span className={`lm-payout-status ${confirmed ? "is-verified" : ""}`}>{confirmed ? "Details confirmed" : "Setup required"}</span>
         </div>}
         <form className="lm-payout-form" onSubmit={save}>
-          <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setConfirmResponsibility(false); }} disabled={busy || !canEdit}>
+          <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); setProviderChoice(""); setOtherProvider(""); setConfirmResponsibility(false); }} disabled={busy || !canEdit}>
             <option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option>
           </select></label>
           {method === "bank" ? (
