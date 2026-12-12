@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PageHeader, Tabs, EmptyState, RowSkeleton, ErrorState, ConfirmDialog } from "../../components/dashboard/ui";
 import OpenOrdersDialog from "../../components/dashboard/OpenOrdersDialog";
+import AdminPayoutDestinationReview from "../../components/dashboard/AdminPayoutDestinationReview";
 import useAdminFetch from "../../hooks/useAdminFetch";
 import { useNotify } from "../../hooks/useNotify";
 import { getSellers, suspendSeller, reinstateSeller } from "../../services/adminService";
@@ -205,6 +206,8 @@ export default function Sellers() {
           )}
         </>
       )}
+
+      <AdminPayoutDestinationReview />
 
       <ConfirmDialog
         open={!!suspendTarget}
