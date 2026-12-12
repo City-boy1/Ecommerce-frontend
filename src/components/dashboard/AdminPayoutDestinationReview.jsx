@@ -25,7 +25,20 @@ export default function AdminPayoutDestinationReview() {
   }, [status, page]);
   useEffect(() => { load(); }, [load]);
 
-  async function reconcile(row) {\n    if (busy) return;\n    setBusy(row.id); setReconcileNotice("");\n    try { const result = await reconcilePayoutRecipient(row.id); setReconcileNotice(result.message || "Reconciliation completed."); await load(); }\n    catch (err) { setReconcileNotice(err?.response?.data?.message || "Could not reconcile recipient."); }\n    finally { setBusy(""); }\n  }\n\n  async function submitReview() {
+  async function reconcile(row) {
+    if (busy) return;
+    setBusy(row.id);
+    setReconcileNotice("");
+    try {
+      const result = await reconcilePayoutRecipient(row.id);
+      setReconcileNotice(result.message || "Reconciliation completed.");
+      await load();
+    } catch (err) {
+      setReconcileNotice(err?.response?.data?.message || "Could not reconcile recipient.");
+    } finally {
+      setBusy("");
+    }
+  }\n  async function submitReview() {
     if (!review || busy || reason.trim().length < 5) return;
     setBusy(review.id); setNotice("");
     try {
@@ -61,7 +74,7 @@ export default function AdminPayoutDestinationReview() {
             <div className="lm-admin-payout-review__destination"><strong>{row.providerName}</strong><small>{row.method === "bank" ? "Bank account" : "Mobile Money"} · ending {row.accountLast4}</small></div>
             <div className="lm-admin-payout-review__meta"><span className={`lm-admin-payout-review__status is-${row.status}`}>{label(row.status)}</span><small>Submitted {formatDate(row.submittedAt)}</small>{row.reviewedAt && <small>Reviewed {formatDate(row.reviewedAt)}</small>}</div>
             {row.reviewReason && <p className="lm-admin-payout-review__reason">{row.reviewReason}</p>}{["creating", "needs_review"].includes(row.recipientRegistrationStatus) && <div className="lm-admin-payout-review__actions"><small className="lm-admin-payout-review__manual">Recipient registration: {label(row.recipientRegistrationStatus)}</small><button type="button" disabled={!!busy} onClick={() => reconcile(row)}>{busy === row.id ? "Checking Paystack…" : "Reconcile recipient"}</button></div>}
-            {row.status === "pending_verification" && row.manualReviewStatus !== "approved" && <div className="lm-admin-payout-review__actions"><button type="button" className="is-reject" onClick={() => { setReview({ id: row.id, action: "reject", title: "Reject destination" }); setReason(""); }}>Reject</button><button type="button" className="is-approve" onClick={() => { setReview({ id: row.id, action: "approve", title: "Approve after verification" }); setReason(""); }}>Approve after verification</button></div>}
+            {["pending_verification", "verified"].includes(row.status) && row.recipientRegistrationStatus === "created" && row.manualReviewStatus !== "approved" && <div className="lm-admin-payout-review__actions"><button type="button" className="is-reject" onClick={() => { setReview({ id: row.id, action: "reject", title: "Reject destination" }); setReason(""); }}>Reject</button><button type="button" className="is-approve" onClick={() => { setReview({ id: row.id, action: "approve", title: "Approve after verification" }); setReason(""); }}>Approve after verification</button></div>}
             {row.manualReviewStatus === "approved" && <small className="lm-admin-payout-review__manual">Manual review approved · Not Paystack-verified</small>}{row.verificationMethod === "paystack_bank_resolve" && <small className="lm-admin-payout-review__manual">Paystack bank account resolved and recipient registered</small>}
           </article>)}
         </div>
