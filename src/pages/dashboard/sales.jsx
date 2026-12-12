@@ -14,6 +14,7 @@ import { SELLER_REASONS } from "../../utils/cancelReasons";
 import "../../css/tokens.css";
 import "../../css/shop.css";
 import "../../css/dashboardUi.css";
+import "../../css/sellerFinance.css";
 
 const TABS = ["placed", "confirmed", "packed", "shipped", "delivered", "cancelled"];
 const TAB_NAME = { placed: "New", confirmed: "Confirmed", packed: "Packed", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
@@ -161,7 +162,7 @@ useEffect(() => {
                     <div className="lm-seller-finance__net"><small>Remaining seller allocation</small><strong>{formatPrice(o.finance?.sellerNetAfterRefunds ?? o.finance?.sellerAmount ?? 0)}</strong></div>
                   </div>
                   {o.finance?.payoutPaidAt && <p className="lm-seller-finance__paid">Paid on {formatDate(o.finance.payoutPaidAt)}{o.finance.payoutTransferReference ? ` · Reference ${o.finance.payoutTransferReference}` : ""}</p>}
-                  <p>Payment received by LUMORA does not mean your payout has been sent. A payout is recorded as paid only after an external transfer is completed and its reference is recorded.</p>
+                  <p className="lm-seller-finance__note"><span aria-hidden="true">i</span><span>Payment received by LUMORA does not mean your payout has been sent. Your settlement status changes to <strong>Paid</strong> only after an external transfer is completed and its reference is recorded.</span></p>
                 </section>
                 <div className="lm-buyer">
                   <strong>{o.buyer?.name || addr.fullName || "Buyer"}</strong>
