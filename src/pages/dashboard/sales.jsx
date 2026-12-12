@@ -69,16 +69,17 @@ useEffect(() => {
   const target = data.find((o) => o._id === focusId);
   if (!target) return;
   handled.current = focusId;
-  setTab(target.status); // open the tab this order is actually in
-  setHighlight(focusId);
-  const scroll = setTimeout(() => {
+  // Defer the UI transition until after the effect commits.
+  const reveal = setTimeout(() => {
+    setTab(target.status);
+    setHighlight(focusId);
     document.getElementById(`order-${focusId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, 150);
-  const fade = setTimeout(() => setHighlight(""), 4000);
-  return () => { clearTimeout(scroll); clearTimeout(fade); };
+  const fade = setTimeout(() => setHighlight(""), 4150);
+  return () => { clearTimeout(reveal); clearTimeout(fade); };
 }, [focusId, data]);
 
-  const orders = data || [];
+  const orders = useMemo(() => data || [], [data]);
   const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t, orders.filter((o) => o.status === t).length])), [orders]);
   const shown = orders.filter((o) => o.status === tab);
 
