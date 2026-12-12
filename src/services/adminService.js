@@ -85,8 +85,8 @@ export async function recordSellerPayoutPaid(id, { transferReference, note = "" 
   return data;
 }
 
-export async function initiateOrderRefund(orderId, { amount, reason, adminNote = "" }) {
-  const { data } = await axiosPrivate.post(`/admin/orders/${orderId}/refunds`, { amount, reason, adminNote });
+export async function initiateOrderRefund(orderId, { subOrderId, amount, reason, adminNote = "" }) {
+  const { data } = await axiosPrivate.post(`/admin/orders/${orderId}/refunds`, { subOrderId, amount, reason, adminNote });
   return data;
 }
 
