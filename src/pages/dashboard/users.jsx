@@ -17,6 +17,7 @@ export default function Users() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const timer = setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 300);
@@ -32,7 +33,7 @@ export default function Users() {
       .catch((e) => { if (active) setError(e?.response?.data?.message || "We couldn't load users. Please try again."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [role, search, page]);
+  }, [role, search, page, attempt]);
 
   const counts = data?.counts || {};
   const users = data?.users || [];
@@ -48,16 +49,16 @@ export default function Users() {
       </select>
     </div>
     {loading && <RowSkeleton rows={5} height={58} />}
-    {!loading && error && <ErrorState text={error} onRetry={() => setPage((p) => p)} />}
+    {!loading && error && <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />}
     {!loading && !error && users.length === 0 && <EmptyState title="No users found" text="Try another search or user type." />}
     {!loading && !error && users.length > 0 && <>
       <div className="lm-ao-tablewrap"><table className="lm-ao-table">
         <thead><tr><th>User</th><th>Type</th><th>Shop</th><th>Orders</th><th>Joined</th><th>Status</th></tr></thead>
         <tbody>{users.map((user) => <tr key={user._id} onClick={() => navigate(`/dashboard/users/${user._id}`)} style={{ cursor: "pointer" }}>
           <td><strong>{user.name}</strong><span className="lm-ao-sub">{user.email}{user.phone ? ` · ${user.phone}` : ""}</span></td>
-          <td>{moneyRole(user.role)}</td><td>{user.store?.name || (user.role === "seller" ? "Shop not created" : "—")}</td>
+          <td>{moneyRole(user.role)}</td><td>{user.store?.name || (user.role === "seller" ? "Shop not created" : "—")}{user.store?.status === "suspended" && <span className="lm-ao-sub">Shop suspended</span>}</td>
           <td>{user.orderCount || 0}</td><td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}</td>
-          <td><span className="lm-ao-badge lm-ao-badge--active">Active</span></td>
+          <td><span className={`lm-ao-badge lm-ao-badge--${user.accountStatus || "active"}`}>{user.accountStatus || "Active"}</span></td>
         </tr>)}</tbody>
       </table></div>
       {(data?.pages || 1) > 1 && <div className="lm-ao-pager"><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button><span>Page {page} of {data.pages}</span><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>Next</button></div>}
