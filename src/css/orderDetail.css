@@ -46,3 +46,29 @@
 .lm-od__payment .lm-od__hr{margin:8px 18px}
 .lm-od__payment .lm-od__row--total{padding-top:13px;padding-bottom:16px}
 @media(max-width:640px){.lm-od__summary{grid-template-columns:1fr 1fr}.lm-od__summary>div{padding:14px 15px}.lm-od__summary-status{grid-column:1/-1;border-right:0!important;border-bottom:1px solid #eeeaf2}.lm-od__summary-total{border-right:1px solid #eeeaf2!important}.lm-od__summary-sellers{border-right:0!important}.lm-od__summary-total strong{font-size:21px}.lm-od__card-head{padding:14px}.lm-od__delivery>p{padding-left:14px;padding-right:14px}}
+
+
+/* Seller earnings and buyer refund transparency */
+.lm-seller-finance{margin:14px 0;padding:14px 16px;border:1px solid #e8e4ef;border-radius:13px;background:#fbfaff}
+.lm-seller-finance__head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.lm-seller-finance__head strong{font-size:14px;color:#282338}
+.lm-seller-finance__head span{font-size:11px;font-weight:700;color:#6554a4;background:#f0edfb;padding:5px 9px;border-radius:999px}
+.lm-seller-finance__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lm-seller-finance__grid>div{display:grid;gap:4px;min-width:0}
+.lm-seller-finance__grid small{font-size:11px;color:#777184}
+.lm-seller-finance__grid strong{font-size:14px;color:#2c2938;overflow-wrap:anywhere}
+.lm-seller-finance__grid .lm-seller-finance__net{grid-column:1/-1;padding-top:10px;border-top:1px solid #e8e4ef}
+.lm-seller-finance__net strong{font-size:19px;color:#24734f}
+.lm-seller-finance>p{margin:12px 0 0;font-size:11px;line-height:1.55;color:#777184}
+.lm-od__refund-body{padding:12px 18px 16px}
+.lm-od__refund-row{padding:12px 0;border-top:1px solid #efedf2;display:grid;gap:5px}
+.lm-od__refund-row>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lm-od__refund-row>div>strong{font-size:14px}
+.lm-od__refund-row p{margin:0;color:#615c6d;font-size:12px}
+.lm-od__refund-row small{display:block;color:#777184;font-size:11px;overflow-wrap:anywhere}
+.lm-od__refund-state{font-size:10px;font-weight:700;text-transform:capitalize;padding:4px 8px;border-radius:999px;background:#f1eff5;color:#635b70}
+.lm-od__refund-state--processed{background:#eaf6ef;color:#23764e}
+.lm-od__refund-state--failed{background:#fff0ef;color:#b7443c}
+.lm-od__refund-state--needs_attention{background:#fff5e5;color:#986718}
+.lm-od__refund-state--pending,.lm-od__refund-state--processing{background:#fff5e5;color:#986718}
+@media(max-width:520px){.lm-seller-finance__grid{grid-template-columns:1fr}.lm-seller-finance__grid .lm-seller-finance__net{grid-column:auto}.lm-seller-finance{padding:12px}}
