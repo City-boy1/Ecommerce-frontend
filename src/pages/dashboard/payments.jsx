@@ -9,7 +9,6 @@ import "../../css/shop.css";
 import "../../css/dashboardUi.css";
 import "../../css/adminOversight.css";
 import "../../css/paymentOversight.css";
-import AdminPayoutDestinationReview from "../../components/dashboard/AdminPayoutDestinationReview";
 
 const money = (n) => formatPrice(Number(n) || 0);
 const label = (s) => String(s || "unknown").replaceAll("_", " ").replace(/\b\w/g, (m) => m.toUpperCase());
@@ -356,7 +355,6 @@ export default function Payments() {
           <div className="lm-refund-dialog__actions"><button className="lm-btn lm-btn--ghost" disabled={!!refundBusy} onClick={() => setRefundOrder(null)}>Cancel</button><button className="lm-btn lm-btn--primary" disabled={!!refundBusy || !refundAmount || Number(refundAmount) <= 0 || refundReason.trim().length < 3} onClick={handleRefund}>{refundBusy ? "Submitting…" : "Send refund to Paystack"}</button></div>
         </section>
       </div>}
-      <AdminPayoutDestinationReview />
     </div>
   );
 }
