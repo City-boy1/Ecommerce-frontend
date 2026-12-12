@@ -7,8 +7,6 @@ import { useNotify } from "../../hooks/useNotify";
 import { getImageUrl } from "../../utils/productHelpers";
 import "../../css/profile.css";
 import "../../css/sellerPayoutSettings.css";
-import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
-import SellerSettlementHistory from "../../components/dashboard/SellerSettlementHistory";
 
 // Safely read a value from common user-property names.
 function readValue(object, ...keys) {
@@ -506,7 +504,7 @@ if (updated) {
         </section>
 
         {/* SELLER: link to the My store page (store details are edited only there) */}
-        {isSeller && <><StoreLinkCard /><SellerPayoutSettings /><SellerSettlementHistory /></>}
+        {isSeller && <StoreLinkCard />}
 
         {/* ADMIN INFORMATION */}
         {isAdmin && (
