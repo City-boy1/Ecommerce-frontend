@@ -9,10 +9,12 @@ export default function SellerPayoutSettings() {
   const [method, setMethod] = useState("mobile_money");
   const [providerName, setProviderName] = useState("");
   const [providers, setProviders] = useState([]);
+  const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
+  const [resolvedName, setResolvedName] = useState("");
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [verificationMessage, setVerificationMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
 
   async function loadDestination() {
     const { data } = await axiosPrivate.get("/users/me/payout-destination");
@@ -20,6 +22,8 @@ export default function SellerPayoutSettings() {
     if (data.destination) {
       setMethod(data.destination.method || "mobile_money");
       setProviderName(data.destination.providerName || "");
+      setAccountName(data.destination.enteredAccountName || "");
+      setResolvedName(data.destination.providerResolvedAccountName || "");
     }
   }
 
@@ -28,10 +32,13 @@ export default function SellerPayoutSettings() {
     axiosPrivate.get("/users/me/payout-destination")
       .then(({ data }) => {
         if (!active) return;
-        setSaved(data.destination || null);
-        if (data.destination) {
-          setMethod(data.destination.method || "mobile_money");
-          setProviderName(data.destination.providerName || "");
+        const destination = data.destination || null;
+        setSaved(destination);
+        if (destination) {
+          setMethod(destination.method || "mobile_money");
+          setProviderName(destination.providerName || "");
+          setAccountName(destination.enteredAccountName || "");
+          setResolvedName(destination.providerResolvedAccountName || "");
         }
       })
       .catch(() => { if (active) notify.error("Could not load payout details."); })
@@ -47,73 +54,83 @@ export default function SellerPayoutSettings() {
     return () => { active = false; };
   }, [method]);
 
-  async function submit(event) {
+  async function verify(event) {
     event.preventDefault();
-    if (saving) return;
-    setSaving(true);
-    setVerificationMessage("");
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    setResolvedName("");
     try {
-      await axiosPrivate.put("/users/me/payout-destination", {
-        method, providerName, accountNumber,
-      });
+      await axiosPrivate.put("/users/me/payout-destination", { method, providerName, accountName, accountNumber });
       const { data } = await axiosPrivate.post("/users/me/payout-destination/verify");
+      setResolvedName(data.resolvedAccountName || "");
+      setMessage(data.message || "Check the registered account name below.");
       await loadDestination();
-      setAccountNumber("");
-      setVerificationMessage(data.message || "Your account name matches the provider record.");
-      notify.success("Payout account saved and verified.");
+      notify.success("Account details checked. Please confirm the registered name.");
     } catch (error) {
       const data = error?.response?.data || {};
-      setVerificationMessage(data.message || "We could not verify this account yet. Check the details and try again.");
-      if (data.resolvedAccountName) {
-        setVerificationMessage(`The provider returned “${data.resolvedAccountName}”. Please use this exact registered account name.`);
-      }
-      try { await loadDestination(); } catch { /* retain the current screen */ }
-      notify.error(data.message || "Payout account verification could not be completed.");
+      setResolvedName(data.resolvedAccountName || "");
+      setMessage(data.message || "We could not verify these details. Please check and try again.");
+      try { await loadDestination(); } catch { /* keep current form values */ }
+      notify.error(data.message || "Account verification failed.");
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   }
 
-  const verified = saved?.status === "verified" &&
-    saved?.ownershipMatchStatus === "matched" &&
-    saved?.manualReviewStatus === "approved" &&
-    saved?.recipientRegistrationStatus === "created";
+  async function confirmAccount() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const { data } = await axiosPrivate.post("/users/me/payout-destination/confirm", { confirm: true });
+      await loadDestination();
+      setAccountNumber("");
+      setMessage(data.message || "Your payout account is ready.");
+      setResolvedName("");
+      notify.success("Payout account confirmed and saved.");
+    } catch (error) {
+      const data = error?.response?.data || {};
+      setMessage(data.message || "We could not complete payout setup.");
+      notify.error(data.message || "Payout setup could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-  const statusText = verified ? "Verified · ready for settlements"
-    : saved?.ownershipMatchStatus === "mismatch" ? "Name mismatch · action needed"
-    : saved?.recipientRegistrationStatus === "needs_review" ? "Provider setup needs review"
-    : saved?.status === "rejected" ? "Rejected · update details"
-    : saved ? "Verification required" : "Not set up";
+  const verified = saved?.status === "verified" && saved?.ownershipMatchStatus === "matched" &&
+    saved?.manualReviewStatus === "approved" && saved?.recipientRegistrationStatus === "created";
+  const needsConfirmation = !!resolvedName && saved?.ownershipMatchStatus === "matched" && !verified;
 
   return (
     <section className="profile-card lm-payout-settings" aria-labelledby="lm-payout-title">
       <div className="profile-card-heading"><div>
         <span className="lm-payout-eyebrow">SELLER SETTLEMENT</span>
-        <h2 id="lm-payout-title">Where should we pay you?</h2>
-        <p>Set this up before your first product goes live. We automatically check that the name you enter matches the name registered to the bank account or Mobile Money wallet. It only needs to be done once unless you change your account.</p>
+        <h2 id="lm-payout-title">Payout account</h2>
+        <p>Set this up before publishing your first product. Enter the name and number registered to your bank account or Mobile Money wallet. We check the name with the provider, then ask you to confirm it.</p>
       </div></div>
-      {loading ? <p className="lm-payout-muted">Loading saved payout details…</p> : <>
+      {loading ? <p className="lm-payout-muted">Loading payout details…</p> : <>
         {saved && <div className="lm-payout-saved">
           <span className="lm-payout-saved__icon">{verified ? "✓" : "!"}</span>
           <div><strong>{saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
-          <span className={`lm-payout-status ${verified ? "is-verified" : saved.status === "rejected" ? "is-rejected" : ""}`}>{statusText}</span>
+          <span className={`lm-payout-status ${verified ? "is-verified" : ""}`}>{verified ? "Verified · ready for payouts" : saved.ownershipMatchStatus === "mismatch" ? "Name does not match" : "Verification needed"}</span>
         </div>}
-        <form className="lm-payout-form" onSubmit={submit}>
-          <label>Payment method<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); }} disabled={saving}>
+        <form className="lm-payout-form" onSubmit={verify}>
+          <label>Account type<select value={method} onChange={e => { setMethod(e.target.value); setProviderName(""); setResolvedName(""); }} disabled={busy}>
             <option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option>
           </select></label>
-          <label>{method === "bank" ? "Bank name" : "Mobile Money network"}
-            {providers.length > 0 ? <select value={providerName} onChange={e => setProviderName(e.target.value)} required disabled={saving}>
+          <label>{method === "bank" ? "Bank" : "Mobile Money network"}
+            {providers.length > 0 ? <select value={providerName} onChange={e => setProviderName(e.target.value)} required disabled={busy}>
               <option value="">Select {method === "bank" ? "your bank" : "your network"}</option>
               {providers.map(item => <option key={item.code} value={item.name}>{item.name}</option>)}
-            </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder={method === "bank" ? "Choose your bank" : "e.g. MTN, Telecel or AT"} disabled={saving} />}
+            </select> : <input value={providerName} onChange={e => setProviderName(e.target.value)} required maxLength={100} placeholder="Choose your provider" disabled={busy}/>}
           </label>
-          <div className="lm-payout-profile-name"><span>Account holder name</span><strong>Your LUMORA profile name</strong><small>We automatically compare this with the name returned by your bank or Mobile Money provider.</small></div>
-          <label>{method === "bank" ? "Bank account number" : "Mobile Money number"}<input value={accountNumber} onChange={e => setAccountNumber(e.target.value)} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "0XXXXXXXXX or +233XXXXXXXXX"} disabled={saving}/></label>
-          <div className="lm-payout-security"><span>🔒</span><p>Your full account details are encrypted. LUMORA checks the registered name with the provider and only displays the last four digits. No money is sent during verification.</p></div>
-          <button className="profile-button profile-button-dark" type="submit" disabled={saving || !providerName.trim() || !accountNumber.trim()}>{saving ? "Saving & checking account…" : saved ? "Save & verify account" : "Save & verify payout account"}</button>
+          <label>Name on the account<input value={accountName} onChange={e => { setAccountName(e.target.value); setResolvedName(""); }} required maxLength={100} autoComplete="name" placeholder="Enter the registered account name" disabled={busy}/></label>
+          <label>{method === "bank" ? "Bank account number" : "SIM / Mobile Money number"}<input value={accountNumber} onChange={e => { setAccountNumber(e.target.value); setResolvedName(""); }} required maxLength={30} inputMode="numeric" autoComplete="off" placeholder={method === "bank" ? "Enter bank account number" : "0XXXXXXXXX or +233XXXXXXXXX"} disabled={busy}/></label>
+          <div className="lm-payout-security"><span>🔒</span><p>Your account details are encrypted. LUMORA checks the registered account name and shows only the last four digits in your dashboard. No money is sent during this check.</p></div>
+          <button className="profile-button profile-button-dark" type="submit" disabled={busy || verified || !providerName.trim() || !accountName.trim() || !accountNumber.trim()}>{busy ? "Checking account…" : "Check account name"}</button>
         </form>
-        {verificationMessage && <p className="lm-payout-verify-message" role="status">{verificationMessage}</p>}
+        {resolvedName && <div className="lm-payout-name-confirm"><span>NAME RETURNED BY YOUR PROVIDER</span><strong>{resolvedName}</strong><p>Does this exactly match the name on the account you want LUMORA to pay?</p><button className="profile-button profile-button-dark" type="button" disabled={busy || !needsConfirmation} onClick={confirmAccount}>{busy ? "Saving…" : "Yes, this is the correct account"}</button></div>}
+        {message && <p className="lm-payout-verify-message" role="status">{message}</p>}
         {saved?.verificationFailureReason && <p className="lm-payout-verify-message" role="alert">{saved.verificationFailureReason}</p>}
       </>}
     </section>
