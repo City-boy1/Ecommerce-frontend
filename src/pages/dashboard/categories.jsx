@@ -11,9 +11,11 @@ export default function Categories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
+  const [editImageUrl, setEditImageUrl] = useState("");
   const [busyId, setBusyId] = useState(null);
 
   const load = useCallback(async () => {
@@ -39,8 +41,9 @@ export default function Categories() {
 
     setAdding(true);
     try {
-      await axiosPrivate.post("/admin/categories", { name: name.trim() });
+      await axiosPrivate.post("/admin/categories", { name: name.trim(), imageUrl: imageUrl.trim() });
       setName("");
+      setImageUrl("");
       toastRef.current?.success?.("Category created. Sellers can now choose it.");
       await load();
     } catch (err) {
@@ -55,7 +58,7 @@ export default function Categories() {
 
     setBusyId(id);
     try {
-      await axiosPrivate.put(`/admin/categories/${id}`, { name: editName.trim() });
+      await axiosPrivate.put(`/admin/categories/${id}`, { name: editName.trim(), imageUrl: editImageUrl.trim() });
       setEditingId(null);
       toastRef.current?.success?.("Category updated.");
       await load();
@@ -101,6 +104,15 @@ export default function Categories() {
               maxLength={40}
               aria-label="New category name"
             />
+            <input
+              type="url"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="Category image URL (Unsplash or any public image URL)"
+              maxLength={2000}
+              aria-label="Category image URL"
+            />
+            {imageUrl.trim() && <div className="lm-category-image-preview"><img src={imageUrl.trim()} alt="Category preview" onError={(e) => { e.currentTarget.style.display = "none"; }} onLoad={(e) => { e.currentTarget.style.display = "block"; }} /></div>}
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>
             {adding ? "Adding…" : "Add category"}
@@ -119,7 +131,7 @@ export default function Categories() {
             <table className="inventory-table">
               <thead>
                 <tr>
-                  <th>Name</th>
+                  <th>Category</th>
                   <th>Products</th>
                   <th>Actions</th>
                 </tr>
@@ -129,15 +141,12 @@ export default function Categories() {
                   <tr key={c._id}>
                     <td>
                       {editingId === c._id ? (
-                        <input
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          maxLength={40}
-                          aria-label="Category name"
-                          autoFocus
-                        />
+                        <div className="lm-category-edit-fields">
+                          <input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={40} aria-label="Category name" autoFocus />
+                          <input type="url" value={editImageUrl} onChange={(e) => setEditImageUrl(e.target.value)} maxLength={2000} placeholder="Image URL (leave blank to remove)" aria-label="Category image URL" />
+                        </div>
                       ) : (
-                        <strong>{c.name}</strong>
+                        <div className="lm-category-name-cell">{c.imageUrl && <img src={c.imageUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<strong>{c.name}</strong></div>
                       )}
                     </td>
                     <td>{c.productCount}</td>
@@ -159,6 +168,7 @@ export default function Categories() {
                             onClick={() => {
                               setEditingId(c._id);
                               setEditName(c.name);
+                              setEditImageUrl(c.imageUrl || "");
                             }}
                           >
                             Rename
