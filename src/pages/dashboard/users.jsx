@@ -1,0 +1,66 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getAdminUsers } from "../../services/adminUsersService";
+import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
+import "../../css/tokens.css";
+import "../../css/dashboardUi.css";
+import "../../css/adminOversight.css";
+
+const moneyRole = (role) => role ? role[0].toUpperCase() + role.slice(1) : "User";
+
+export default function Users() {
+  const navigate = useNavigate();
+  const [role, setRole] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    getAdminUsers({ role, search, page })
+      .then((result) => { if (active) setData(result); })
+      .catch((e) => { if (active) setError(e?.response?.data?.message || "We couldn't load users. Please try again."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [role, search, page]);
+
+  const counts = data?.counts || {};
+  const users = data?.users || [];
+  return <div>
+    <PageHeader title="Users" subtitle="Manage everyone using LUMORA — buyers, sellers and administrators." />
+    <div className="lm-pay-summary" style={{ marginBottom: 20 }}>
+      {["buyer", "seller", "admin"].map((key) => <div className="lm-pay-summary__item" key={key}><span>{moneyRole(key)}s</span><strong>{counts[key] || 0}</strong></div>)}
+    </div>
+    <div className="lm-ao-toolbar">
+      <input className="lm-input lm-ao-search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search name, email or phone" aria-label="Search users" />
+      <select className="lm-select" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} aria-label="Filter by user type">
+        <option value="">All users</option><option value="buyer">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option>
+      </select>
+    </div>
+    {loading && <RowSkeleton rows={5} height={58} />}
+    {!loading && error && <ErrorState text={error} onRetry={() => setPage((p) => p)} />}
+    {!loading && !error && users.length === 0 && <EmptyState title="No users found" text="Try another search or user type." />}
+    {!loading && !error && users.length > 0 && <>
+      <div className="lm-ao-tablewrap"><table className="lm-ao-table">
+        <thead><tr><th>User</th><th>Type</th><th>Shop</th><th>Orders</th><th>Joined</th><th>Status</th></tr></thead>
+        <tbody>{users.map((user) => <tr key={user._id} onClick={() => navigate(`/dashboard/users/${user._id}`)} style={{ cursor: "pointer" }}>
+          <td><strong>{user.name}</strong><span className="lm-ao-sub">{user.email}{user.phone ? ` · ${user.phone}` : ""}</span></td>
+          <td>{moneyRole(user.role)}</td><td>{user.store?.name || (user.role === "seller" ? "Shop not created" : "—")}</td>
+          <td>{user.orderCount || 0}</td><td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}</td>
+          <td><span className="lm-ao-badge lm-ao-badge--active">Active</span></td>
+        </tr>)}</tbody>
+      </table></div>
+      {(data?.pages || 1) > 1 && <div className="lm-ao-pager"><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button><span>Page {page} of {data.pages}</span><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>Next</button></div>}
+    </>}
+  </div>;
+}
