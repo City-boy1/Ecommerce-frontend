@@ -48,7 +48,7 @@ export default function AdminPayoutDestinationReview() {
       <div className="lm-admin-payout-review__toolbar">
         <label htmlFor="lm-admin-destination-status">Review status</label>
         <select id="lm-admin-destination-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-          <option value="pending_verification">Awaiting review</option><option value="verified">Approved manually</option><option value="rejected">Rejected</option>
+          <option value="pending_verification">Awaiting review</option><option value="manual_review_approved">Approved manually</option><option value="verified">Paystack verified</option><option value="manual_review_rejected">Rejected on review</option><option value="rejected">Rejected destination</option>
         </select>
         <span>{pagination.total || 0} records</span>
       </div>
@@ -60,8 +60,8 @@ export default function AdminPayoutDestinationReview() {
             <div className="lm-admin-payout-review__destination"><strong>{row.providerName}</strong><small>{row.method === "bank" ? "Bank account" : "Mobile Money"} · ending {row.accountLast4}</small></div>
             <div className="lm-admin-payout-review__meta"><span className={`lm-admin-payout-review__status is-${row.status}`}>{label(row.status)}</span><small>Submitted {formatDate(row.submittedAt)}</small>{row.reviewedAt && <small>Reviewed {formatDate(row.reviewedAt)}</small>}</div>
             {row.reviewReason && <p className="lm-admin-payout-review__reason">{row.reviewReason}</p>}
-            {row.status === "pending_verification" && <div className="lm-admin-payout-review__actions"><button type="button" className="is-reject" onClick={() => { setReview({ id: row.id, action: "reject", title: "Reject destination" }); setReason(""); }}>Reject</button><button type="button" className="is-approve" onClick={() => { setReview({ id: row.id, action: "approve", title: "Approve after verification" }); setReason(""); }}>Approve after verification</button></div>}
-            {row.status === "verified" && <small className="lm-admin-payout-review__manual">Manual admin review · Not Paystack-verified</small>}
+            {row.status === "pending_verification" && row.manualReviewStatus !== "approved" && <div className="lm-admin-payout-review__actions"><button type="button" className="is-reject" onClick={() => { setReview({ id: row.id, action: "reject", title: "Reject destination" }); setReason(""); }}>Reject</button><button type="button" className="is-approve" onClick={() => { setReview({ id: row.id, action: "approve", title: "Approve after verification" }); setReason(""); }}>Approve after verification</button></div>}
+            {row.manualReviewStatus === "approved" && <small className="lm-admin-payout-review__manual">Manual review approved · Not Paystack-verified</small>}{row.verificationMethod === "paystack_bank_resolve" && <small className="lm-admin-payout-review__manual">Paystack bank account resolved and recipient registered</small>}
           </article>)}
         </div>
       )}
