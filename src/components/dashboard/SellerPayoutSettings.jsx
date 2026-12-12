@@ -88,7 +88,7 @@ export default function SellerPayoutSettings() {
       {loading ? <p className="lm-payout-muted">Loading payout details…</p> : <>
         {saved && <div className="lm-payout-saved">
           <span className="lm-payout-saved__icon">{confirmed ? "✓" : "!"}</span>
-          <div><strong>{saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
+          <div><strong>{saved.method === "mobile_money" ? ({ MTN: "MTN Mobile Money", Telecel: "Telecel Cash", AT: "AT Money" }[saved.providerName] || saved.providerName) : saved.providerName}</strong><small>{saved.method === "bank" ? "Bank account" : "Mobile Money"} · •••• {saved.accountLast4}</small></div>
           <span className={`lm-payout-status ${confirmed ? "is-verified" : ""}`}>{confirmed ? "Details confirmed" : "Setup required"}</span>
         </div>}
         <form className="lm-payout-form" onSubmit={save}>
@@ -98,7 +98,7 @@ export default function SellerPayoutSettings() {
           <label>{method === "bank" ? "Bank" : "Mobile Money network"}
             <select value={providerName} onChange={e => { const selected = providerOptions.find(option => option.name === e.target.value); setProviderName(selected?.name || ""); setProviderCode(selected?.code || ""); setConfirmResponsibility(false); }} required disabled={busy || !canEdit || providersLoading}>
               <option value="">{providersLoading ? "Loading options..." : method === "bank" ? "Choose your bank" : "Choose your network"}</option>
-              {providerOptions.map(option => <option key={option.name + "-" + option.code} value={option.name}>{option.name}</option>)}
+              {providerOptions.map(option => <option key={option.name + "-" + option.code} value={option.name}>{option.label || option.name}</option>)}
             </select>
           </label>
           <label>Account holder's full name<input value={accountName} onChange={e => setAccountName(e.target.value)} required maxLength={100} autoComplete="name" placeholder="Name registered to the account" disabled={busy || !canEdit}/></label>
