@@ -1504,3 +1504,11 @@
   }
   .lm-category-edit-fields { min-width: 190px; }
 }
+
+.inventory-payout-prompt{display:grid;gap:18px;margin:0 0 24px;padding:22px;border:1px solid #e6e1ed;border-radius:16px;background:#fbfaff}
+.inventory-payout-prompt-copy h2{margin:4px 0 8px;font-size:20px;color:#242033}
+.inventory-payout-prompt-copy>p:not(.inventory-eyebrow){max-width:720px;color:#6e6878;font-size:13px;line-height:1.65}
+.inventory-payout-prompt .lm-payout-settings{margin:0;box-shadow:none}
+.inventory-payout-prompt .inventory-secondary-btn{margin-top:6px}
+.lm-payout-edit-lock{grid-column:1/-1;padding:12px 14px;border:1px solid #f0dfbd;border-radius:10px;background:#fff9ec;color:#77551b;font-size:12px;line-height:1.55}
+@media(max-width:600px){.lm-payout-edit-lock{grid-column:auto}}
