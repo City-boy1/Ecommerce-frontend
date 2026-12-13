@@ -88,7 +88,7 @@ export default function HomePage() {
   const [newest, setNewest] = useState([]);
   const [bestSelling, setBestSelling] = useState([]);
   const [topRated, setTopRated] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [newestLoading, setNewestLoading] = useState(true);
 
   const role = user?.role;
   const isGuest = !user;
@@ -98,24 +98,47 @@ export default function HomePage() {
   useEffect(() => {
     let cancelled = false;
 
-    // Each request fails on its own, so one bad call never blanks the page.
-    Promise.all([
-      getCategories().catch(() => []),
-      getProducts({ sort: "newest", page: 1, limit: 8, inStock: true }).catch(() => ({ products: [] })),
-      getProducts({ sort: "rating", minRating: 4, page: 1, limit: 8, inStock: true }).catch(() => ({ products: [] })),
-      getBestSellingProducts().catch(() => []),
-    ]).then(([cats, fresh, rated, best]) => {
-      if (cancelled) return;
-      // Featured categories first when any exist, then by `order` from the server.
-      const departments = cats.filter((category) => !category.parent)
-        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name));
-      const featured = departments.filter((category) => category.featured);
-      setCategories((featured.length ? featured : departments).slice(0, 4));
-      setNewest(fresh.products);
-      setBestSelling(best);
-      setTopRated(rated.products);
-      setLoading(false);
-    });
+    // Keep homepage sections independent: a slow featured-products request
+    // must not leave the New Arrivals skeleton visible.
+    getCategories()
+      .then((cats) => {
+        if (cancelled) return;
+        const departments = (Array.isArray(cats) ? cats : [])
+          .filter((category) => !category.parent)
+          .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name));
+        const featured = departments.filter((category) => category.featured);
+        setCategories((featured.length ? featured : departments).slice(0, 4));
+      })
+      .catch(() => {
+        if (!cancelled) setCategories([]);
+      });
+
+    getProducts({ sort: "newest", page: 1, limit: 8, inStock: true })
+      .then((fresh) => {
+        if (!cancelled) setNewest(Array.isArray(fresh?.products) ? fresh.products : []);
+      })
+      .catch(() => {
+        if (!cancelled) setNewest([]);
+      })
+      .finally(() => {
+        if (!cancelled) setNewestLoading(false);
+      });
+
+    getProducts({ sort: "rating", minRating: 4, page: 1, limit: 8, inStock: true })
+      .then((rated) => {
+        if (!cancelled) setTopRated(Array.isArray(rated?.products) ? rated.products : []);
+      })
+      .catch(() => {
+        if (!cancelled) setTopRated([]);
+      });
+
+    getBestSellingProducts()
+      .then((best) => {
+        if (!cancelled) setBestSelling(Array.isArray(best) ? best : []);
+      })
+      .catch(() => {
+        if (!cancelled) setBestSelling([]);
+      });
 
     return () => {
       cancelled = true;
@@ -212,7 +235,7 @@ export default function HomePage() {
         to="/shop?sort=newest"
         linkLabel="Shop new arrivals"
         products={newest}
-        loading={loading}
+        loading={newestLoading}
       />
 
       <ProductRow
