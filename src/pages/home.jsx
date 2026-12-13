@@ -242,8 +242,8 @@ export default function HomePage() {
               <span className="home-eyebrow">FIND YOUR SOMETHING</span>
               <h2>Explore by category<span>.</span></h2>
             </div>
-            <Link to="/shop" className="home-underlined-link">
-              View everything <span aria-hidden="true">↗</span>
+            <Link to="/categories" className="home-underlined-link">
+              All categories <span aria-hidden="true">↗</span>
             </Link>
           </div>
 
