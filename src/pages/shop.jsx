@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getProducts, getCategories } from "../services/shopService";
 import ProductCard from "../components/shop/ProductCard";
-import { categoryImageFor } from "../utils/categoryImage";
 import "../css/tokens.css";
 import "../css/shop.css";
 
@@ -12,18 +11,6 @@ const SORTS = [
   { value: "price_desc", label: "Price: high to low" },
   { value: "rating", label: "Top rated" },
 ];
-
-function CategoryTile({ category, selected, onClick }) {
-  const image = categoryImageFor(category, 360);
-  return (
-    <button type="button" className={"lm-category-tile" + (selected ? " is-selected" : "")} onClick={onClick} aria-pressed={selected}>
-      <span className="lm-category-tile__image">
-        {image ? <img src={image} alt="" loading="lazy" /> : <span>{category.name.slice(0, 1)}</span>}
-      </span>
-      <span className="lm-category-tile__name">{category.name}</span>
-    </button>
-  );
-}
 
 export default function Shop() {
   const [params, setParams] = useSearchParams();
@@ -36,13 +23,7 @@ export default function Shop() {
   const page = Number(params.get("page")) || 1;
   const selectedValue = params.get("category") || "";
   const selectedCategory = categories.find((item) => item.slug === selectedValue || String(item._id) === selectedValue);
-  const selectedParent = selectedCategory?.parent
-    ? categories.find((item) => String(item._id) === String(selectedCategory.parent))
-    : selectedCategory;
   const roots = categories.filter((item) => !item.parent);
-  const visibleChildren = selectedParent
-    ? categories.filter((item) => String(item.parent) === String(selectedParent._id))
-    : [];
   const categoryAttributes = selectedCategory?.variantAttributes || [];
 
   const update = (patch) => {
