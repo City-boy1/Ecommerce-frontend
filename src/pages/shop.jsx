@@ -81,6 +81,8 @@ export default function Shop() {
       minPrice: params.get("minPrice"),
       maxPrice: params.get("maxPrice"),
       inStock: params.get("inStock") === "1" ? true : "",
+      color: params.get("color"),
+      size: params.get("size"),
       page,
       limit: 12,
     };
@@ -99,7 +101,7 @@ export default function Shop() {
 
   const searchTerm = params.get("search");
   const hasFilters = Array.from(params.keys()).some((name) =>
-    ["search", "category", "minRating", "minPrice", "maxPrice", "inStock"].includes(name) || name.startsWith("attr_")
+    ["search", "category", "minRating", "minPrice", "maxPrice", "inStock", "color", "size"].includes(name) || name.startsWith("attr_")
   );
   const clearAll = () => setParams(new URLSearchParams());
   const categoryTitle = selectedCategory ? selectedCategory.name : "All departments";
@@ -110,33 +112,13 @@ export default function Shop() {
         <div className="lm-shop-head">
           <div>
             <p className="lm-eyebrow">THE LUMORA MARKETPLACE</p>
-            <h1 className="lm-h1">Shop by category</h1>
-            <p className="lm-sub">Explore products from independent sellers across Ghana.</p>
+            <h1 className="lm-h1">{params.get("search") ? `Search results for “${params.get("search")}”` : selectedCategory ? selectedCategory.name : "Shop all products"}</h1>
+            <p className="lm-sub">Discover products from independent sellers across Ghana. Refine by category, colour, size and price.</p>
           </div>
           <button className="lm-btn lm-btn--ghost lm-filter-toggle" onClick={() => setFiltersOpen((open) => !open)}>
             {filtersOpen ? "Hide filters" : "Filters"}
           </button>
         </div>
-
-        <section className="lm-category-browser" aria-label="Browse departments">
-          <div className="lm-category-browser__heading">
-            <div><p className="lm-eyebrow">DISCOVER LUMORA</p><h2>{selectedParent ? selectedParent.name : "Shop by department"}</h2><p>Browse the collections, then choose a category to find exactly what you need.</p></div>
-            {selectedCategory && <button type="button" className="lm-text-button" onClick={() => selectCategory("")}>View all departments</button>}
-          </div>
-          <div className="lm-category-circles" aria-label="Main departments">
-            <CategoryTile category={{ name: "All", slug: "", imageUrl: "" }} selected={!selectedCategory} onClick={() => selectCategory("")} />
-            {roots.map((item) => <CategoryTile key={item._id} category={item} selected={String(selectedParent?._id || selectedCategory?._id || "") === String(item._id)} onClick={() => selectCategory(item.slug || String(item._id))} />)}
-          </div>
-          {selectedParent && visibleChildren.length > 0 && (
-            <div className="lm-subcategory-strip">
-              <div className="lm-subcategory-strip__heading"><span>Explore {selectedParent.name}</span><button type="button" onClick={() => selectCategory(selectedParent.slug || String(selectedParent._id))}>All {selectedParent.name}</button></div>
-              <div className="lm-category-circles lm-category-circles--children">
-                {visibleChildren.map((item) => <CategoryTile key={item._id} category={{ ...item, parentSlug: selectedParent.slug }} selected={selectedValue === item.slug || selectedValue === String(item._id)} onClick={() => selectCategory(item.slug || String(item._id))} />)}
-              </div>
-            </div>
-          )}
-          {selectedCategory?.parent && <div className="lm-category-current"><span>{selectedParent?.name}</span><span aria-hidden="true">/</span><strong>{selectedCategory.name}</strong><button type="button" onClick={() => selectCategory(selectedParent?.slug || "")}>Back to {selectedParent?.name}</button></div>}
-        </section>
 
         <div className="lm-shop">
           <aside className={"lm-filters" + (filtersOpen ? " is-open" : "")} aria-label="Product filters">
@@ -174,6 +156,14 @@ export default function Shop() {
               </div>
             )}
 
+            <div>
+              <h3>Colour</h3>
+              <input className="lm-input" type="search" placeholder="e.g. Black, blue, red" defaultValue={params.get("color") || ""} key={"color-" + (params.get("color") || "")} maxLength={40} onBlur={(event) => update({ color: event.target.value.trim() })} />
+            </div>
+            <div>
+              <h3>Size</h3>
+              <input className="lm-input" type="search" placeholder="e.g. M, XL, 42, 128GB" defaultValue={params.get("size") || ""} key={"size-" + (params.get("size") || "")} maxLength={40} onBlur={(event) => update({ size: event.target.value.trim() })} />
+            </div>
             <div>
               <h3>Price (GH₵)</h3>
               <div className="lm-row">
