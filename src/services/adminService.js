@@ -40,8 +40,8 @@ export async function getDisputes(params) {
   return data; // { disputes, total, pages }
 }
 
-export async function resolveDispute(id, { status, adminNote }) {
-  const { data } = await axiosPrivate.patch(`/admin/disputes/${id}`, { status, adminNote });
+export async function resolveDispute(id, { status, adminNote, refundAmount = 0, returnRequired = false, returnDirection = "none", returnNote = "" }) {
+  const { data } = await axiosPrivate.patch(`/admin/disputes/${id}`, { status, adminNote, refundAmount, returnRequired, returnDirection, returnNote });
   return data;
 }
 
