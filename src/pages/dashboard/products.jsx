@@ -13,7 +13,7 @@ const TABS = [
 export default function Products() {
   const toast = useToast();
   const toastRef = useRef(toast);
-  toastRef.current = toast;
+  useEffect(() => { toastRef.current = toast; }, [toast]);
 
   const [status, setStatus] = useState("pending");
   const [products, setProducts] = useState([]);
@@ -36,6 +36,7 @@ export default function Products() {
   }, [status]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
