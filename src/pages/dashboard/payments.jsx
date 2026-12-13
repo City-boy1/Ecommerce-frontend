@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout, finalizeSellerPayout } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, getPayoutReadiness, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout, finalizeSellerPayout } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -37,6 +37,7 @@ export default function Payments() {
   const [payoutPage, setPayoutPage] = useState(1);
   const [payoutBusy, setPayoutBusy] = useState("");
   const [transferOtps, setTransferOtps] = useState({});
+  const [manualPayoutReferences, setManualPayoutReferences] = useState({});
   const [payoutMessage, setPayoutMessage] = useState("");
   const [refundOrder, setRefundOrder] = useState(null);
   const [refundSubOrder, setRefundSubOrder] = useState(null);
@@ -57,6 +58,7 @@ export default function Payments() {
     { interval: 45000 }
   );
   const payoutData = useAdminFetch(() => getSellerPayouts({ status: payoutStatus, page: payoutPage }), [payoutStatus, payoutPage], { interval: 45000 });
+  const payoutReadiness = useAdminFetch(() => getPayoutReadiness(), [], { interval: 45000 });
   const summary = data?.summary || {};
   const rows = data?.transactions || [];
 
@@ -76,6 +78,21 @@ export default function Payments() {
       payoutData.reload();
     } finally { setPayoutBusy(""); }
   };
+  const handleRecordManualPayout = async (row) => {
+    const transferReference = String(manualPayoutReferences[row._id] || "").trim();
+    if (transferReference.length < 4) { setPayoutMessage("Enter the MoMo or bank transaction reference after sending the payment."); return; }
+    if (payoutBusy) return;
+    if (!window.confirm(`Confirm that you have already sent ${money(row.sellerAmount)} to ${row.seller.name} using your MoMo or bank app. This records the external payment; it does not send money.`)) return;
+    setPayoutBusy(row._id); setPayoutMessage("Recording the manual seller payment…");
+    try {
+      await recordSellerPayoutPaid(row._id, { transferReference, note: "Manual Starter-mode MoMo/bank payout recorded by admin." });
+      setManualPayoutReferences((value) => ({ ...value, [row._id]: "" }));
+      setPayoutMessage("Manual seller payout recorded. The seller has been notified.");
+      payoutData.reload(); reload();
+    } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not record this manual seller payout."); }
+    finally { setPayoutBusy(""); }
+  };
+
   const handleFinalizeSellerPayout = async (row) => {
     const otp = String(transferOtps[row._id] || "").trim();
     if (!/^\d{6}$/.test(otp)) { setPayoutMessage("Enter the six-digit Paystack approval code."); return; }
@@ -166,12 +183,12 @@ export default function Payments() {
             <td>{row.payoutDestination?.confirmed ? <><strong>{row.payoutDestination.accountName}</strong><span className="lm-ao-sub">{row.payoutDestination.providerName} · {row.payoutDestination.method === "bank" ? "Bank" : "Mobile Money"}</span><strong>{row.payoutDestination.maskedAccountNumber}</strong></> : <span className="lm-ao-sub">Seller has not confirmed payout details</span>}</td>
             <td><strong>{money(row.sellerAmount)}</strong>{Number(row.refundedSellerAmount || 0) > 0 && <span className="lm-ao-sub">Refund deductions: {money(row.refundedSellerAmount)}</span>}</td>
             <td><span className="lm-ao-sub">{label(row.paymentStatus)} · {label(row.orderStatus)}</span>{row.hasOpenDispute && <span className="lm-ao-sub">Open dispute — on hold</span>}{row.paidAt && <span className="lm-ao-sub">Paid {formatDate(row.paidAt)}</span>}</td>
-            <td>{row.payoutStatus === "paid" || row.payoutStatus === "test_completed" ? <strong>{label(row.payoutStatus)}</strong> : row.transferStatus === "awaiting_approval" ? <div className="lm-pay-settle-action"><input className="lm-input" inputMode="numeric" maxLength={6} value={transferOtps[row._id] || ""} onChange={(e) => setTransferOtps((value) => ({ ...value, [row._id]: e.target.value.replace(/[^0-9]/g, "").slice(0, 6) }))} placeholder="6-digit Paystack code" aria-label="Paystack transfer approval code" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || (transferOtps[row._id] || "").length !== 6} onClick={() => handleFinalizeSellerPayout(row)}>{payoutBusy === row._id ? "Confirming..." : "Confirm transfer"}</button></div> : ["initiating", "processing", "needs_review"].includes(row.transferStatus) ? <div className="lm-pay-settle-action"><span className="lm-ao-sub">{label(row.transferStatus)}</span><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!payoutBusy} onClick={() => handleSellerPayout(row)}>{payoutBusy === row._id ? "Checking..." : "Refresh status"}</button></div> : row.payoutStatus === "eligible" && row.payoutDestination?.confirmed && !row.hasOpenDispute ? <button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy} onClick={() => handleSellerPayout(row)}>{payoutBusy === row._id ? "Sending..." : row.transferStatus === "failed" ? "Retry payout" : "Pay seller"}</button> : <span className="lm-ao-sub">{row.hasOpenDispute ? "Dispute - on hold" : row.sellerRefundStatus && row.sellerRefundStatus !== "none" ? "Refund: " + label(row.sellerRefundStatus) + " · " + money(row.sellerRefundAmount) : row.transferFailureReason || label(row.payoutStatus)}</span>}</td>
+            <td>{row.payoutStatus === "paid" || row.payoutStatus === "test_completed" ? <strong>{label(row.payoutStatus)}</strong> : row.transferStatus === "awaiting_approval" ? <div className="lm-pay-settle-action"><input className="lm-input" inputMode="numeric" maxLength={6} value={transferOtps[row._id] || ""} onChange={(e) => setTransferOtps((value) => ({ ...value, [row._id]: e.target.value.replace(/[^0-9]/g, "").slice(0, 6) }))} placeholder="6-digit Paystack code" aria-label="Paystack transfer approval code" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || (transferOtps[row._id] || "").length !== 6} onClick={() => handleFinalizeSellerPayout(row)}>{payoutBusy === row._id ? "Confirming..." : "Confirm transfer"}</button></div> : ["initiating", "processing", "needs_review"].includes(row.transferStatus) ? <div className="lm-pay-settle-action"><span className="lm-ao-sub">{label(row.transferStatus)}</span><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={!!payoutBusy} onClick={() => handleSellerPayout(row)}>{payoutBusy === row._id ? "Checking..." : "Refresh status"}</button></div> : row.payoutStatus === "eligible" && row.payoutDestination?.confirmed && !row.hasOpenDispute && payoutReadiness.data?.payoutMode === "STARTER_PIN" ? <div className="lm-pay-settle-action"><input className="lm-input" value={manualPayoutReferences[row._id] || ""} onChange={(e) => setManualPayoutReferences((value) => ({ ...value, [row._id]: e.target.value.slice(0, 120) }))} placeholder="MoMo / bank transaction reference" aria-label="Manual seller payout reference" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || (manualPayoutReferences[row._id] || "").trim().length < 4} onClick={() => handleRecordManualPayout(row)}>{payoutBusy === row._id ? "Recording..." : "Record paid"}</button></div> : row.payoutStatus === "eligible" && row.payoutDestination?.confirmed && !row.hasOpenDispute && payoutReadiness.data?.payoutMode === "REGISTERED_AUTO" ? <button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy} onClick={() => handleSellerPayout(row)}>{payoutBusy === row._id ? "Sending..." : row.transferStatus === "failed" ? "Retry payout" : "Pay seller"}</button> : <span className="lm-ao-sub">{row.hasOpenDispute ? "Dispute - on hold" : row.sellerRefundStatus && row.sellerRefundStatus !== "none" ? "Refund: " + label(row.sellerRefundStatus) + " · " + money(row.sellerRefundAmount) : row.transferFailureReason || label(row.payoutStatus)}</span>}</td>
           </tr>)}
         </tbody></table></div>}
         {!payoutData.loading && payoutData.data?.payouts?.length === 0 && <EmptyState title="No payouts here" text="There are no seller payouts at this stage." /> }
         {payoutData.data?.pages > 1 && <div className="lm-pay-controls"><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={payoutPage <= 1} onClick={() => setPayoutPage(p => Math.max(1,p-1))}>Previous</button><span>Page {payoutData.data.page} of {payoutData.data.pages}</span><button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={payoutPage >= payoutData.data.pages} onClick={() => setPayoutPage(p => Math.min(payoutData.data.pages,p+1))}>Next</button></div>}
-        <p className="lm-pay-disclaimer">Only confirmed buyer receipts with no open dispute or pending refund can be paid. LUMORA confirms the Paystack amount, currency and recipient before marking a seller paid.</p>
+        <p className="lm-pay-disclaimer">Only confirmed buyer receipts with no open dispute or pending seller refund can be paid. In STARTER_PIN mode, send the payout from your MoMo/bank app first, then record its reference here. In REGISTERED_AUTO mode, LUMORA sends and verifies the Paystack balance transfer.</p>
       </section>
       <section className="lm-pay-activity">
         <div className="lm-pay-activity__head">
