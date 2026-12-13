@@ -170,3 +170,64 @@
   .home-editorial { border-radius: 13px; }
   .home-newsletter-form input, .home-newsletter-form button { border-radius: 8px; }
 }
+
+
+/* Prominent search is central to a marketplace homepage. */
+.home-market-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: min(100%, 510px);
+  min-height: 56px;
+  margin: 0 0 23px;
+  padding: 6px 7px 6px 16px;
+  border: 1px solid #c8b49c;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(38,29,20,.08);
+}
+.home-market-search:focus-within {
+  border-color: #795735;
+  box-shadow: 0 0 0 3px rgba(121,87,53,.15);
+}
+.home-market-search > svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #795735;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.home-market-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #201b16;
+  font: inherit;
+  font-size: 14px;
+}
+.home-market-search input::placeholder { color: #77716a; opacity: 1; }
+.home-market-search button {
+  min-width: 88px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 7px;
+  background: #171411;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.home-market-search button:hover { background: #765333; }
+.home-market-search button:focus-visible { outline: 3px solid rgba(121,87,53,.35); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .home-market-search { min-height: 52px; gap: 8px; padding-left: 12px; }
+  .home-market-search button { min-width: 76px; padding-inline: 12px; }
+  .home-market-search input { font-size: 13px; }
+}
