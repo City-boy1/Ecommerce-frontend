@@ -13,7 +13,7 @@ import "../../css/adminOversight.css";
 
 // The three ways an admin can close a dispute (Part 3 §6.4).
 const OUTCOMES = [
-  { value: "resolved_refund", title: "Refund the buyer", text: "The buyer is right. Payment is marked refunded (simulated for now)." },
+  { value: "resolved_refund", title: "Refund the buyer", text: "Choose the exact amount to return. The remaining seller balance can be paid after the refund is confirmed." },
   { value: "resolved_no_action", title: "No action", text: "The seller did nothing wrong, or the claim can't be supported." },
   { value: "closed", title: "Close without a decision", text: "Duplicate, withdrawn or handled elsewhere." },
 ];
