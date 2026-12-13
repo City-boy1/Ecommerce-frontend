@@ -129,3 +129,8 @@ export async function retryOrderRefund(orderId, refundReference, { accountNumber
   return data;
 }
 
+
+export async function getPayoutReadiness() {
+  const { data } = await axiosPrivate.get("/admin/payouts/readiness");
+  return data;
+}
