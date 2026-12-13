@@ -130,7 +130,9 @@ export default function Categories() {
     setEditingId(item._id);
     setEditName(item.name);
     setEditParent(item.parent ? String(item.parent) : "");
-    const preset = presetFromAttributes(item.variantAttributes || []);\n    setEditOptionsPreset(preset);\n    setEditCustomOptions(preset === "custom" ? customTextFor(item.variantAttributes || []) : "");
+    const preset = presetFromAttributes(item.variantAttributes || []);
+    setEditOptionsPreset(preset);
+    setEditCustomOptions(preset === "custom" ? customTextFor(item.variantAttributes || []) : "");
     setEditImageFile(null);
   };
 
