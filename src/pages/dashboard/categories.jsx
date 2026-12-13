@@ -3,7 +3,7 @@ import { axiosPrivate } from "../../api/axios";
 import { useToast } from "../../context/ToastContext";
 import "../../css/inventory.css";
 import "../../css/categoryPayoutPolish.css";
-import { categoryImageUrl } from "../../utils/categoryImage";
+import { categoryImageFor } from "../../utils/categoryImage";
 
 const OPTION_PRESETS = {
   none: [],
@@ -167,9 +167,12 @@ export default function Categories() {
     } finally { setBusyId(null); }
   };
 
-  const renderImage = (url, alt) => url
-    ? <img src={categoryImageUrl(url, 180)} alt={alt} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
-    : <span className="lm-category-image-placeholder">No image</span>;
+  const renderImage = (item) => {
+    const src = categoryImageFor(item, 180);
+    return src
+      ? <img src={src} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
+      : <span className="lm-category-image-placeholder">{item.name?.charAt(0) || "L"}</span>;
+  };
 
 
   const renderOptions = (items) => items?.length
@@ -193,7 +196,7 @@ export default function Categories() {
             {children.length > 0 ? (
               <button type="button" className="lm-category-expand" aria-label={(expanded ? "Collapse " : "Expand ") + item.name} aria-expanded={expanded} onClick={() => toggleExpanded(item._id)}>{expanded ? "−" : "+"}</button>
             ) : <span className="lm-category-expand-spacer" />}
-            <div className="lm-category-tree-image">{renderImage(item.imageUrl, item.name)}</div>
+            <div className="lm-category-tree-image">{renderImage(item)}</div>
             <div className="lm-category-tree-copy">
               <strong>{item.name}</strong>
               <span>{depth ? "Subcategory" : "Department"} · {item.productCount || 0} products</span>
@@ -242,7 +245,7 @@ export default function Categories() {
 
       <section className="inventory-list-panel">
         <form className="inventory-list-header lm-category-create" onSubmit={add}>
-          <div className="inventory-field" style={{ flex: 1, minWidth: 240 }}>
+          <div className="inventory-field lm-category-create-fields">
             <label htmlFor="new-category-name">Category name</label>
             <input id="new-category-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Women's Clothing or Dresses" maxLength={40} required />
             <label htmlFor="new-category-parent">Parent department</label>
