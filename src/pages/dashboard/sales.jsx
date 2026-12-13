@@ -144,7 +144,7 @@ useEffect(() => {
 
               <div className="lm-sub">
                 <OrderTimeline status={o.status} timeline={o.timeline} />
-                {o.status === "cancelled" && <p className="lm-order__meta">Cancelled by {o.cancelledBy?.name || (o.cancelledByRole ? o.cancelledByRole[0].toUpperCase() + o.cancelledByRole.slice(1) : "Unknown")}{o.cancelledAt ? ` · ${formatDate(o.cancelledAt)}` : ""}{o.timeline?.at(-1)?.note ? ` · Reason: ${o.timeline.at(-1).note}` : ""}</p>}
+                {o.status === "cancelled" && <p className="lm-order__meta">Cancelled by {o.cancelledBy?.name || (o.cancelledByRole ? o.cancelledByRole[0].toUpperCase() + o.cancelledByRole.slice(1) : "Unknown")}{o.cancelledAt ? ` · ${formatDate(o.cancelledAt)}` : ""}{o.cancellationReason ? ` · Reason: ${o.cancellationReason}` : ""}</p>}
                 <div className="lm-items">
                   {(o.items || []).map((it, i) => (
                     <div key={i} className="lm-item">
