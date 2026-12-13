@@ -125,6 +125,7 @@ export default function Inventory() {
   const selectedCategory = useMemo(() => categories.find((item) => String(item._id || item.id) === String(form.category)), [categories, form.category]);
   const categoryAttributes = selectedCategory?.variantAttributes || [];
   const categoryHasVariants = categoryAttributes.length > 0;
+  const selectableCategories = categories.filter((item) => !categories.some((child) => String(child.parent) === String(item._id)) || String(item._id) === String(form.category));
   const categoryLabel = (category) => category.parent ? ((categories.find((item) => String(item._id) === String(category.parent))?.name || "Category") + " / " + category.name) : category.name;
 
   const loadCategories = useCallback(async () => {
@@ -658,10 +659,10 @@ export default function Inventory() {
                     <option value="">
                       {categoriesLoading ? "Loading categories…" : categories.length ? "Choose a category" : "No categories available"}
                     </option>
-                    {categories.filter((c) => c.parent).map((c) => (
+                    {selectableCategories.filter((c) => c.parent).map((c) => (
                       <option key={c._id || c.id} value={c._id || c.id}>{categoryLabel(c)}</option>
                     ))}
-                    {categories.filter((c) => !c.parent).map((c) => (
+                    {selectableCategories.filter((c) => !c.parent).map((c) => (
                       <option key={c._id || c.id} value={c._id || c.id}>{c.name}</option>
                     ))}
                   </select>
