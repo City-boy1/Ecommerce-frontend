@@ -39,3 +39,19 @@
   .lm-category-edit-fields label:last-child { grid-column: auto; }
   .lm-category-tree-summary button:first-of-type { margin-left: 0; }
 }
+
+/* Admin category management: focused, compact creation flow */
+.lm-category-create{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:16px;padding:20px!important}
+.lm-category-create-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;min-width:0}
+.lm-category-create-fields>label{margin:0}
+.lm-category-create-fields>input,.lm-category-create-fields>select{width:100%;min-width:0}
+.lm-category-create-fields>label[for="new-category-name"],.lm-category-create-fields>#new-category-name{grid-column:1/-1}
+.lm-category-create-fields>label[for="new-category-options"],.lm-category-create-fields>#new-category-options,.lm-category-custom-options{grid-column:1/-1}
+.lm-category-create-fields .inventory-help{grid-column:1/-1;margin:0}
+.lm-category-create-fields .lm-category-upload{grid-column:1/-1;margin-top:2px}
+.lm-category-create>button{min-height:44px;white-space:nowrap}
+.lm-category-custom-options{display:grid;gap:6px;color:var(--inv-muted);font-size:12px}
+.lm-category-custom-options textarea{width:100%;min-height:88px;padding:10px 12px;border:1px solid var(--inv-border);border-radius:9px;background:#fff;color:var(--inv-black);font:inherit;font-size:13px}
+.lm-category-custom-options small{color:var(--inv-muted);font-size:11px}
+.lm-category-tree-image img{display:block}
+@media(max-width:640px){.lm-category-create{grid-template-columns:1fr!important;padding:14px!important}.lm-category-create-fields{grid-template-columns:1fr}.lm-category-create>button{width:100%}.lm-category-create-fields>label[for="new-category-name"],.lm-category-create-fields>#new-category-name,.lm-category-create-fields>label[for="new-category-options"],.lm-category-create-fields>#new-category-options{grid-column:auto}}
