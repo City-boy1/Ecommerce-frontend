@@ -37,9 +37,9 @@ const presetFromAttributes = (attributes = []) => {
   return "custom";
 };
 
-const parseCustomOptions = (value) => value.split("\\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+const parseCustomOptions = (value) => value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
   const [rawLabel, rawValues = ""] = line.split(":");
-  const label = rawLabel.trim().replace(/\\?$/, "");
+  const label = rawLabel.trim().replace(/\?$/, "");
   const key = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   if (!key || !label) throw new Error("Each custom option needs a name before the colon.");
   return { key, label, options: rawValues.split(",").map((item) => item.trim()).filter(Boolean), required: !rawLabel.trim().endsWith("?") };
@@ -50,7 +50,7 @@ const attributesFor = (preset, custom) => {
   return OPTION_PRESETS[preset] || [];
 };
 
-const customTextFor = (attributes = []) => attributes.map((item) => `${item.required === false ? item.label + "?" : item.label}: ${(item.options || []).join(", ")}`).join("\\n");
+const customTextFor = (attributes = []) => attributes.map((item) => `${item.required === false ? item.label + "?" : item.label}: ${(item.options || []).join(", ")}`).join("\n");
 
 export default function Categories() {
   const toast = useToast();
@@ -221,7 +221,7 @@ export default function Categories() {
               <label>Parent department<select value={editParent} onChange={(e) => setEditParent(e.target.value)}><option value="">Top-level department</option>{roots.filter((root) => String(root._id) !== String(item._id)).map((root) => <option key={root._id} value={root._id}>{root.name}</option>)}</select></label>
               <label className="lm-category-upload">Replace category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setEditImageFile)} /></label>
               {editImageFile && <small>{editImageFile.name} · {Math.ceil(editImageFile.size / 1024)} KB</small>}
-              <label>Product options<select value={editOptionsPreset} onChange={(e) => setEditOptionsPreset(e.target.value)}><option value="none">No variants</option><option value="clothing">Clothing — size and colour</option><option value="footwear">Footwear — shoe size and colour</option><option value="electronics">Electronics — storage and colour</option><option value="computers">Computers — RAM and storage</option><option value="accessories">Accessories — colour</option><option value="custom">Custom options</option></select></label>{editOptionsPreset === "custom" && <label className="lm-category-custom-options">Custom options<textarea rows={4} value={editCustomOptions} onChange={(e) => setEditCustomOptions(e.target.value)} placeholder={"Storage: 64GB, 128GB, 256GB\\nColour?: Black, Silver"} /><small>One option per line. Use a ? after the name to make it optional.</small></label>}
+              <label>Product options<select value={editOptionsPreset} onChange={(e) => setEditOptionsPreset(e.target.value)}><option value="none">No variants</option><option value="clothing">Clothing — size and colour</option><option value="footwear">Footwear — shoe size and colour</option><option value="electronics">Electronics — storage and colour</option><option value="computers">Computers — RAM and storage</option><option value="accessories">Accessories — colour</option><option value="custom">Custom options</option></select></label>{editOptionsPreset === "custom" && <label className="lm-category-custom-options">Custom options<textarea rows={4} value={editCustomOptions} onChange={(e) => setEditCustomOptions(e.target.value)} placeholder={"Storage: 64GB, 128GB, 256GB\nColour?: Black, Silver"} /><small>One option per line. Use a ? after the name to make it optional.</small></label>}
             </div>
           </div>
         )}
@@ -260,7 +260,7 @@ export default function Categories() {
               <option value="accessories">Accessories — colour</option>
               <option value="custom">Custom options</option>
             </select>
-            {optionsPreset === "custom" && <label className="lm-category-custom-options">Custom options<textarea rows={4} value={customOptions} onChange={(e) => setCustomOptions(e.target.value)} placeholder={"Storage: 64GB, 128GB, 256GB\\nColour?: Black, Silver"} /><small>One option per line. Use a ? after the name to make it optional.</small></label>}
+            {optionsPreset === "custom" && <label className="lm-category-custom-options">Custom options<textarea rows={4} value={customOptions} onChange={(e) => setCustomOptions(e.target.value)} placeholder={"Storage: 64GB, 128GB, 256GB\nColour?: Black, Silver"} /><small>One option per line. Use a ? after the name to make it optional.</small></label>}
             <small className="inventory-help">Choose a ready-made setup or leave it as no variants. Phones use storage — never clothing sizes.</small>
             <label className="lm-category-upload">Upload category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setImageFile)} /></label>
             {imageFile && <small>Selected: {imageFile.name} · {Math.ceil(imageFile.size / 1024)} KB</small>}
