@@ -134,3 +134,8 @@ export async function getPayoutReadiness() {
   const { data } = await axiosPrivate.get("/admin/payouts/readiness");
   return data;
 }
+
+export async function resolveDisputeSplit(id, payload) {
+  const { data } = await axiosPrivate.post(`/admin/disputes/${id}/split`, payload);
+  return data;
+}
