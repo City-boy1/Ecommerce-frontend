@@ -5,7 +5,7 @@ import { getImageUrl, formatPrice } from "../../utils/productHelpers";
 import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
 import "../../css/inventory.css";
 
-const emptyVariant = () => ({ color: "", size: "", price: "", stock: "", imageIndex: "" });
+const emptyVariant = () => ({ color: "", size: "", attributes: {}, price: "", stock: "", imageIndex: "" });
 
 const emptyForm = () => ({
   title: "",
@@ -122,6 +122,10 @@ export default function Inventory() {
   const [showPayoutPrompt, setShowPayoutPrompt] = useState(false);
 
   const setField = (field, value) => setForm((cur) => ({ ...cur, [field]: value }));
+  const selectedCategory = useMemo(() => categories.find((item) => String(item._id || item.id) === String(form.category)), [categories, form.category]);
+  const categoryAttributes = selectedCategory?.variantAttributes || [];
+  const categoryHasVariants = categoryAttributes.length > 0;
+  const categoryLabel = (category) => category.parent ? ((categories.find((item) => String(item._id) === String(category.parent))?.name || "Category") + " / " + category.name) : category.name;
 
   const loadCategories = useCallback(async () => {
     setCategoriesLoading(true);
@@ -210,7 +214,7 @@ export default function Inventory() {
       description: product.description || "",
       images: (product.images?.length ? product.images : [product.imgUrl].filter(Boolean)).map((url) => ({ url })),
       category: String(product.category?._id || product.category || ""),
-      hasVariants: isSimple || variants.length === 0 ? "no" : "yes",
+      hasVariants: ((categories.find((item) => String(item._id) === String(product.category?._id || product.category))?.variantAttributes || []).length || (!isSimple && variants.length)) ? "yes" : "no",
       price: isSimple ? String(variants[0].price) : "",
       stock: isSimple ? String(variants[0].stock) : "",
       variants:
@@ -221,6 +225,7 @@ export default function Inventory() {
               return {
                 color: v.color || "",
                 size: v.size || "",
+                attributes: Object.fromEntries(Object.entries(v.attributes || {}).map(([key, value]) => [key, String(value ?? "")])),
                 price: String(v.price ?? ""),
                 stock: String(v.stock ?? ""),
                 imageIndex: imageIndex >= 0 ? String(imageIndex) : "",
@@ -295,23 +300,23 @@ export default function Inventory() {
     let variants;
 
     if (form.hasVariants === "yes") {
-      const invalid = form.variants.some(
-        (v) =>
-          !v.color.trim() ||
-          !v.size.trim() ||
-          v.price === "" ||
-          Number(v.price) < 0 ||
-          v.stock === "" ||
-          !Number.isInteger(Number(v.stock)) ||
-          Number(v.stock) < 0
-      );
+      const invalid = form.variants.some((v) => {
+        const invalidAttribute = categoryAttributes.some((definition) =>
+          definition.required !== false && !String(v.attributes?.[definition.key] || "").trim()
+        );
+        return invalidAttribute || v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 ||
+          v.stock === "" || !Number.isInteger(Number(v.stock)) || Number(v.stock) < 0;
+      });
       if (!form.variants.length || invalid) {
-        notify("error", "Complete the color, size, price, and stock for every variant.");
+        notify("error", categoryHasVariants
+          ? "Complete the required product options, price, and stock for every variant."
+          : "Complete the color, size, price, and stock for every variant.");
         return;
       }
       variants = form.variants.map((v) => ({
-        color: v.color.trim(),
-        size: v.size.trim(),
+        ...(categoryHasVariants
+          ? { attributes: Object.fromEntries(categoryAttributes.map((definition) => [definition.key, String(v.attributes?.[definition.key] || "").trim()]).filter(([, value]) => value)) }
+          : { color: v.color.trim(), size: v.size.trim() }),
         price: Number(v.price),
         stock: Number(v.stock),
         imageIndex: v.imageIndex === "" ? null : Number(v.imageIndex),
@@ -653,7 +658,10 @@ export default function Inventory() {
                     <option value="">
                       {categoriesLoading ? "Loading categories…" : categories.length ? "Choose a category" : "No categories available"}
                     </option>
-                    {categories.map((c) => (
+                    {categories.filter((c) => c.parent).map((c) => (
+                      <option key={c._id || c.id} value={c._id || c.id}>{categoryLabel(c)}</option>
+                    ))}
+                    {categories.filter((c) => !c.parent).map((c) => (
                       <option key={c._id || c.id} value={c._id || c.id}>{c.name}</option>
                     ))}
                   </select>
@@ -669,6 +677,11 @@ export default function Inventory() {
                   <div><h3>Options & inventory</h3><p>Choose how this product is sold.</p></div>
                 </div>
 
+                {categoryHasVariants ? (
+                  <div className="inventory-help" role="status">
+                    This category uses structured options: {categoryAttributes.map((item) => item.label).join(", ")}. Add one stock and price entry for each combination you sell.
+                  </div>
+                ) : (
                 <fieldset className="inventory-variant-choice">
                   <legend>Does this product have variants?</legend>
                   <label className={`inventory-radio-card ${form.hasVariants === "no" ? "is-selected" : ""}`}>
@@ -682,8 +695,9 @@ export default function Inventory() {
                     <span><strong>Yes, variants</strong><small>Different colors, sizes, or options</small></span>
                   </label>
                 </fieldset>
+                )}
 
-                {form.hasVariants === "no" ? (
+                {form.hasVariants === "no" && !categoryHasVariants ? (
                   <div className="inventory-two-col">
                     <div className="inventory-field">
                       <label htmlFor="product-price">Price (GH₵) <em>*</em></label>
@@ -715,14 +729,30 @@ export default function Inventory() {
                           )}
                         </div>
                         <div className="inventory-variant-grid">
-                          <div className="inventory-field">
-                            <label htmlFor={`variant-color-${index}`}>Color <em>*</em></label>
-                            <input id={`variant-color-${index}`} value={variant.color} onChange={(e) => updateVariant(index, "color", e.target.value)} placeholder="e.g. Sand" required />
-                          </div>
-                          <div className="inventory-field">
-                            <label htmlFor={`variant-size-${index}`}>Size <em>*</em></label>
-                            <input id={`variant-size-${index}`} value={variant.size} onChange={(e) => updateVariant(index, "size", e.target.value)} placeholder="e.g. Medium" required />
-                          </div>
+                          {categoryHasVariants ? categoryAttributes.map((definition) => (
+                            <div className="inventory-field" key={definition.key}>
+                              <label htmlFor={"variant-" + definition.key + "-" + index}>{definition.label}{definition.required !== false && <em> *</em>}</label>
+                              {definition.options?.length ? (
+                                <select id={"variant-" + definition.key + "-" + index} value={variant.attributes?.[definition.key] || ""} onChange={(e) => updateVariant(index, "attributes", { ...variant.attributes, [definition.key]: e.target.value })} required={definition.required !== false}>
+                                  <option value="">Choose {definition.label.toLowerCase()}</option>
+                                  {definition.options.map((option) => <option key={option} value={option}>{option}</option>)}
+                                </select>
+                              ) : (
+                                <input id={"variant-" + definition.key + "-" + index} value={variant.attributes?.[definition.key] || ""} onChange={(e) => updateVariant(index, "attributes", { ...variant.attributes, [definition.key]: e.target.value })} placeholder={"Enter " + definition.label.toLowerCase()} required={definition.required !== false} />
+                              )}
+                            </div>
+                          )) : (
+                            <>
+                              <div className="inventory-field">
+                                <label htmlFor={"variant-color-" + index}>Color</label>
+                                <input id={"variant-color-" + index} value={variant.color} onChange={(e) => updateVariant(index, "color", e.target.value)} placeholder="e.g. Sand" />
+                              </div>
+                              <div className="inventory-field">
+                                <label htmlFor={"variant-size-" + index}>Size</label>
+                                <input id={"variant-size-" + index} value={variant.size} onChange={(e) => updateVariant(index, "size", e.target.value)} placeholder="e.g. Medium" />
+                              </div>
+                            </>
+                          )}
                           <div className="inventory-field">
                             <label htmlFor={`variant-price-${index}`}>Price (GH₵) <em>*</em></label>
                             <div className="inventory-price-input">
