@@ -56,6 +56,13 @@ export default function ProductPage() {
   const variant = variants.find((v) => (v.color || "") === color && (v.size || "") === size);
   const maxQty = variant ? Math.max(0, variant.stock) : 0;
 
+  useEffect(() => {
+    const gallery = product?.images?.length ? product.images : [product?.imgUrl].filter(Boolean);
+    if (!variant?.imageUrl) return;
+    const index = gallery.indexOf(variant.imageUrl);
+    if (index >= 0) setImgIndex(index);
+  }, [variant?._id]);
+
   // keep the chosen size valid when colour changes
   useEffect(() => {
     if (!variants.length) return;
