@@ -121,7 +121,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
               </>
             )}
             {status === "resolved_split" ? <small>Buyer refund: {formatPrice(selectedRefund)} · Seller gross share: {formatPrice(sellerGrossShare)} · LUMORA 15% commission: {formatPrice(platformCommission)} · Seller net payout: {formatPrice(sellerNetPayout)}.</small> : <small>{isResumingRefund ? "The retry uses the previously approved refund: " + formatPrice(dispute.resolution?.refundAmount || 0) + "." : "Remaining seller-order value: " + formatPrice(remaining) + ". The exact refund amount is used."}</small>}
-            <small>{isResumingSplit ? "The split is awaiting Paystack's refund confirmation. The seller payout is locked until that succeeds." : status === "resolved_split" ? "After Paystack confirms the refund, REGISTERED_AUTO sends the seller's net automatically. STARTER_PIN requires the admin to send the MoMo/bank payout and record its transaction reference." : "The remaining seller balance stays held until the buyer refund is confirmed."}</small>
+            <small>{isResumingSplit ? dispute.subOrder?.refundStatus === "failed" ? "Paystack refund failed. In STARTER_PIN mode, record the external buyer refund in Payments; the seller payout stays locked until then." : "The split is awaiting Paystack's refund confirmation. The seller payout is locked until that succeeds." : status === "resolved_split" ? "After Paystack confirms the refund, REGISTERED_AUTO sends the seller's net automatically. STARTER_PIN requires the admin to send the MoMo/bank payout and record its transaction reference." : "The remaining seller balance stays held until the buyer refund is confirmed."}</small>
           </div>
         )}
         <label className="lm-ao-radio"><input type="checkbox" checked={returnRequired} disabled={isResumingRefund || isResumingSplit} onChange={(e) => setReturnRequired(e.target.checked)} /><div><strong>Product must be returned</strong><span>Record the agreed return arrangement for both parties.</span></div></label>
@@ -141,7 +141,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
         <div className="lm-modal__actions">
           <button className="lm-btn lm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="lm-btn" onClick={submit} disabled={busy || isResumingSplit}>{isResumingSplit ? "Waiting for Paystack refund…" : busy ? (isResumingRefund ? "Resuming refund…" : "Submitting decision…") : isResumingRefund ? "Continue refund resolution" : "Save decision"}</button>
+          <button className="lm-btn" onClick={submit} disabled={busy || isResumingSplit}>{isResumingSplit ? (dispute.subOrder?.refundStatus === "failed" ? "Manual refund needed in Payments" : "Waiting for Paystack refund…") : busy ? (isResumingRefund ? "Resuming refund…" : "Submitting decision…") : isResumingRefund ? "Continue refund resolution" : "Save decision"}</button>
         </div>
       </div>
     </div>
