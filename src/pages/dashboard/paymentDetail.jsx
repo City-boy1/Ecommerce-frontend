@@ -71,6 +71,8 @@ export default function PaymentDetail() {
         <DetailCard title="Order totals">
           <Field label="Items subtotal" value={money(data.itemsTotal)} />
           <Field label="Delivery fee" value={money(data.deliveryFee)} />
+          <Field label="Buyer Paystack processing fee" value={money(payment.processingFee)} />
+          <Field label="Paystack actual gateway fee" value={money(payment.gatewayFee)} />
           <Field label="Order total" value={money(data.grandTotal)} />
           <Field label="Refunded" value={money(payment.refundedAmount)} />
           <Field label="Refund reserved" value={money(payment.refundReservedAmount)} />
