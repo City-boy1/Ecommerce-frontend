@@ -22,14 +22,16 @@ export const REASON_LABEL = {
 
 export const DISPUTE_STATUS_LABEL = {
   open: "Open",
-  resolved_refund: "Refunded",
+  resolving_refund: "Refund processing",
+  resolved_refund: "Refund approved",
   resolved_no_action: "No action",
   closed: "Closed",
 };
 
 export const DISPUTE_TABS = [
   { value: "open", label: "Open" },
-  { value: "resolved_refund", label: "Refunded" },
+  { value: "resolving_refund", label: "Refund processing" },
+  { value: "resolved_refund", label: "Refund approved" },
   { value: "resolved_no_action", label: "No action" },
   { value: "closed", label: "Closed" },
   { value: "all", label: "All" },
