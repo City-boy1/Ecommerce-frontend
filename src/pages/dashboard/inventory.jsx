@@ -114,6 +114,7 @@ export default function Inventory() {
   const [loading, setLoading] = useState(true);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null); // product being edited, or null
   const [saving, setSaving] = useState(false);
@@ -126,7 +127,8 @@ export default function Inventory() {
   const categoryAttributes = selectedCategory?.variantAttributes || [];
   const categoryHasVariants = categoryAttributes.length > 0;
   const selectableCategories = categories.filter((item) => !categories.some((child) => String(child.parent) === String(item._id)) || String(item._id) === String(form.category));
-  const categoryLabel = (category) => category.parent ? ((categories.find((item) => String(item._id) === String(category.parent))?.name || "Category") + " / " + category.name) : category.name;
+  const categoryLabel = (category) => category.parent ? ((categories.find((item) => String(item._id) === String(category.parent?._id || category.parent))?.name || "Category") + " / " + category.name) : category.name;
+  const visibleSelectableCategories = selectableCategories.filter((category) => categoryLabel(category).toLowerCase().includes(categorySearch.trim().toLowerCase()));
 
   const loadCategories = useCallback(async () => {
     setCategoriesLoading(true);
@@ -653,19 +655,21 @@ export default function Inventory() {
                   )}
                 </div>
 
-                <div className="inventory-field">
-                  <label htmlFor="product-category">Category <em>*</em></label>
+                <div className="inventory-field inventory-category-picker">
+                  <label htmlFor="product-category-search">Category <em>*</em></label>
+                  <input id="product-category-search" type="search" value={categorySearch} onChange={(event) => setCategorySearch(event.target.value)} placeholder="Search categories (e.g. phones, dresses, furniture)" disabled={categoriesLoading || categories.length === 0} aria-controls="product-category" />
                   <select id="product-category" value={form.category} onChange={(e) => setField("category", e.target.value)} required disabled={categoriesLoading || categories.length === 0}>
                     <option value="">
-                      {categoriesLoading ? "Loading categories…" : categories.length ? "Choose a category" : "No categories available"}
+                      {categoriesLoading ? "Loading categories…" : categories.length ? (visibleSelectableCategories.length ? "Choose a matching category" : "No matching categories") : "No categories available"}
                     </option>
-                    {selectableCategories.filter((c) => c.parent).map((c) => (
+                    {visibleSelectableCategories.filter((c) => c.parent).map((c) => (
                       <option key={c._id || c.id} value={c._id || c.id}>{categoryLabel(c)}</option>
                     ))}
-                    {selectableCategories.filter((c) => !c.parent).map((c) => (
+                    {visibleSelectableCategories.filter((c) => !c.parent).map((c) => (
                       <option key={c._id || c.id} value={c._id || c.id}>{c.name}</option>
                     ))}
                   </select>
+                  <span className="inventory-help">Search by product type, or choose from the matching department and subcategory list.</span>
                   {!categoriesLoading && categories.length === 0 && (
                     <span className="inventory-field-error">Ask an admin to create categories before publishing a product.</span>
                   )}
