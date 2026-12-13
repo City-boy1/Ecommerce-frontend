@@ -61,13 +61,15 @@ export default function SellerSettlementHistory() {
             <div className="lm-settlement-row__foot">
               <span>Order: {statusLabel(row.orderStatus)} · Payment: {statusLabel(row.paymentStatus)}</span>
               {row.receivedBy === "system" && <span>Auto-accepted {dateLabel(row.autoReceivedAt || row.receivedAt)}</span>}
+              {row.refundStatus && row.refundStatus !== "none" && <span>Refund: {statusLabel(row.refundStatus)} · {money(row.refundAmount)}</span>}
+              {row.transferStatus && row.transferStatus !== "not_started" && <span>Paystack transfer: {statusLabel(row.transferStatus)}</span>}
               {row.payoutStatus === "paid" && <span>Paid {dateLabel(row.payoutPaidAt)}{row.transferReference ? ` · Ref ${row.transferReference}` : ""}</span>}
             </div>
           </article>)}
         </div>
       )}
       <footer className="lm-settlement-pagination"><span>{pagination.total || 0} settlement records</span><div><button type="button" disabled={loading || page <= 1} onClick={() => setPage((v) => Math.max(1, v - 1))}>Previous</button><span>Page {pagination.page || page} of {pagination.pages || 1}</span><button type="button" disabled={loading || page >= (pagination.pages || 1)} onClick={() => setPage((v) => v + 1)}>Next</button></div></footer>
-      <p className="lm-settlement-disclaimer">LUMORA records a payout as paid after the external payment has been completed.</p>
+      <p className="lm-settlement-disclaimer">A seller payout is marked paid only after Paystack confirms the transfer. Refunds are shown against the individual seller order.</p>
     </section>
   );
 }
