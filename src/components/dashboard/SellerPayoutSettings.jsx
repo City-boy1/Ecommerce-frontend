@@ -52,7 +52,7 @@ export default function SellerPayoutSettings() {
     if (busy || !confirmResponsibility || (saved && saved.canEdit === false)) return;
     const selectedProvider = providerName.trim();
     if (!selectedProvider) { setMessage(method === "bank" ? "Choose a bank." : "Choose a Mobile Money network."); return; }
-    if (method === "bank" && !providerCode) { setMessage("Choose a bank from the list."); return; }
+    if (!providerCode) { setMessage("Choose a payout provider from the list."); return; }
     setBusy(true);
     setMessage("");
     try {
@@ -74,7 +74,7 @@ export default function SellerPayoutSettings() {
   }
 
   const confirmed = saved?.status === "confirmed" && !!saved?.sellerConfirmedAt;
-  const canKeepNumber = saved && method === saved.method && providerName === saved.providerName && (method !== "bank" || providerCode === saved.providerCode);
+  const canKeepNumber = saved && method === saved.method && providerName === saved.providerName && providerCode === saved.providerCode;
   const canEdit = !saved || saved.canEdit !== false;
   const nextEditableAt = saved?.nextEditableAt ? new Date(saved.nextEditableAt).toLocaleString() : "";
 
@@ -112,7 +112,7 @@ export default function SellerPayoutSettings() {
             <span>I confirm that the account holder's name, bank or network, and account number are correct. LUMORA will pay the details I provide, and I accept responsibility for errors in them.</span>
           </label>
           <div className="lm-payout-security"><span>🔒</span><p>Your payout details are stored securely and shown to admins only for processing your payments.</p></div>
-          <button className="profile-button profile-button-dark" type="submit" disabled={busy || !canEdit || !providerName.trim() || (method === "bank" && !providerCode) || !accountName.trim() || (!accountNumber.trim() && !canKeepNumber) || !confirmResponsibility}>
+          <button className="profile-button profile-button-dark" type="submit" disabled={busy || !canEdit || !providerName.trim() || !providerCode || !accountName.trim() || (!accountNumber.trim() && !canKeepNumber) || !confirmResponsibility}>
             {busy ? "Saving…" : confirmed ? "Save payout details" : "Confirm payout details"}
           </button>
         </form>
