@@ -93,6 +93,8 @@ export default function PaymentDetail() {
             </div>
             <div className="lm-pay-detail-fields">
               <Field label="Order status" value={label(seller.orderStatus)} />
+              {seller.cancelledByRole && <Field label="Cancelled by" value={seller.cancelledBy?.name ? `${seller.cancelledBy.name} (${label(seller.cancelledByRole)})` : label(seller.cancelledByRole)} />}
+              {seller.cancelledAt && <Field label="Cancelled at" value={date(seller.cancelledAt)} />}
               <Field label="Subtotal" value={money(seller.subtotal)} />
               <Field label="LUMORA fee" value={money(seller.platformFee)} />
               <Field label="Seller net" value={money(seller.sellerAmount)} />
