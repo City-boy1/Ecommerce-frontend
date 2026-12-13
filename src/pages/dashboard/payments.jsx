@@ -63,7 +63,7 @@ export default function Payments() {
     const retry = row.transferStatus === "failed";
     const reconcile = ["initiating", "processing", "needs_review", "awaiting_approval"].includes(row.transferStatus);
     if (!reconcile && !window.confirm(`Send ${money(row.sellerAmount)} to ${row.seller.name} at ${row.payoutDestination?.providerName} ${row.payoutDestination?.maskedAccountNumber}? LUMORA will confirm the Paystack result before marking it paid.`)) return;
-    setPayoutBusy(row._id); setPayoutMessage("");
+    setPayoutBusy(row._id); setPayoutMessage(reconcile ? "Checking the existing Paystack transfer… please wait." : retry ? "Verifying the previous failed transfer before retrying… please wait." : "Payout request started. Sending the seller transfer request to Paystack…");
     try {
       const result = reconcile ? await reconcileSellerPayout(row._id) : retry ? await retrySellerPayout(row._id) : await initiateSellerPayout(row._id);
       const status = result.payout?.payoutTransferStatus || result.payout?.status || result.payout?.payoutStatus || "processing";
@@ -78,7 +78,7 @@ export default function Payments() {
     const otp = String(transferOtps[row._id] || "").trim();
     if (!/^\d{6}$/.test(otp)) { setPayoutMessage("Enter the six-digit Paystack approval code."); return; }
     if (payoutBusy) return;
-    setPayoutBusy(row._id); setPayoutMessage("");
+    setPayoutBusy(row._id); setPayoutMessage("Submitting the Paystack approval code… checking the transfer result.");
     try {
       const result = await finalizeSellerPayout(row._id, otp);
       setPayoutMessage(result.message || "Paystack approval submitted. Refresh the payout status for confirmation.");
@@ -90,7 +90,7 @@ export default function Payments() {
 
   const handleReconcileRefund = async (row, refund) => {
     if (refundBusy) return;
-    setRefundBusy(refund.reference); setRefundMessage("");
+    setRefundBusy(refund.reference); setRefundMessage("Checking this refund against Paystack…");
     try {
       const result = await reconcileOrderRefund(row._id, refund.reference);
       setRefundMessage("Refund synchronized with Paystack: " + label(result.refund?.status || "updated") + ".");
@@ -104,7 +104,7 @@ export default function Payments() {
     const amount = Number(refundAmount);
     if (!Number.isFinite(amount) || amount <= 0 || amount > Number(refundSubOrder?.refundableAmount || 0)) { setRefundMessage("Enter an amount within this seller order remaining refundable balance."); return; }
     if (refundReason.trim().length < 3) { setRefundMessage("Please provide a reason for the refund."); return; }
-    setRefundBusy(refundOrder._id); setRefundMessage("");
+    setRefundBusy(refundOrder._id); setRefundMessage("Refund request started. Submitting the seller-specific refund to Paystack…");
     try {
       await initiateOrderRefund(refundOrder._id, { subOrderId: refundSubOrder?.subOrderId, amount, reason: refundReason.trim(), adminNote: refundNote.trim() });
       setRefundMessage("Refund request sent to Paystack. The status will update when Paystack confirms it.");
@@ -115,7 +115,7 @@ export default function Payments() {
   };
 
   const openRefundRetry = async (row, refund) => {
-    setRetryRefundItem({ order: row, refund }); setRefundAccountNumber(""); setRefundBankId(""); setRefundMessage(""); setRefundBankLoading(true);
+    setRetryRefundItem({ order: row, refund }); setRefundAccountNumber(""); setRefundBankId(""); setRefundMessage("Loading Paystack bank options…"); setRefundBankLoading(true);
     try { const result = await getRefundBanks(); setRefundBanks(result.banks || []); }
     catch (err) { setRefundMessage(err?.response?.data?.message || "Could not load Ghana bank options."); }
     finally { setRefundBankLoading(false); }
@@ -123,7 +123,7 @@ export default function Payments() {
 
   const submitRefundRetry = async () => {
     if (!retryRefundItem || retryRefundBusy) return;
-    setRetryRefundBusy(true); setRefundMessage("");
+    setRetryRefundBusy(true); setRefundMessage("Refund retry started. Submitting the retry details to Paystack…");
     try {
       await retryOrderRefund(retryRefundItem.order._id, retryRefundItem.refund.reference, { accountNumber: refundAccountNumber, bankId: refundBankId });
       setRefundMessage("Refund retry submitted to Paystack."); setRetryRefundItem(null); reload();
@@ -242,7 +242,7 @@ export default function Payments() {
                           ))}
                           {Number(refund.deliveryAmount || 0) > 0 && <small className="lm-pay-refund-allocation">Delivery: {money(refund.deliveryAmount)}</small>}
                           {! ["processed", "failed"].includes(refund.status) && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={refundBusy === refund.reference} onClick={() => handleReconcileRefund(row, refund)}>{refundBusy === refund.reference ? "Checking Paystack…" : "Sync with Paystack"}</button>}
-                          {refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => openRefundRetry(row, refund)}>Retry with bank details</button>}
+                          {refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={refundBankLoading || !!refundBusy || retryRefundBusy} onClick={() => openRefundRetry(row, refund)}>{refundBankLoading ? "Loading banks…" : "Retry with bank details"}</button>}
                         </span>
                       ))}
                     </td>
