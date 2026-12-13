@@ -207,7 +207,7 @@ export default function Inventory() {
     setForm({
       title: product.title || "",
       description: product.description || "",
-      images: [],
+      images: (product.images?.length ? product.images : [product.imgUrl].filter(Boolean)).map((url) => ({ url })),
       category: String(product.category?._id || product.category || ""),
       hasVariants: isSimple || variants.length === 0 ? "no" : "yes",
       price: isSimple ? String(variants[0].price) : "",
@@ -253,15 +253,14 @@ export default function Inventory() {
   const handleImageChange = async (event) => {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
-    if (files.length > 4) {
-      notify("error", "Choose no more than 4 product images.");
+    if ((form.images || []).length + files.length > 4) {
+      notify("error", "A product can have up to 4 images in total.");
       event.target.value = "";
       return;
     }
     try {
       const compressed = await Promise.all(files.map(compressProductImage));
-      revokeSelectedPreviews();
-      setField("images", compressed.map((file) => ({ file, preview: URL.createObjectURL(file) })));
+      setField("images", (current => current)([...(form.images || []), ...compressed.map((file) => ({ file, preview: URL.createObjectURL(file) }))]));
       notify("success", `${compressed.length} image${compressed.length === 1 ? "" : "s"} compressed and ready.`);
     } catch (error) {
       notify("error", error?.message || "Could not prepare these images.");
@@ -276,7 +275,7 @@ export default function Inventory() {
 
     const title = form.title.trim();
     const description = form.description.trim();
-    const needsImage = !editing || !(editing.images?.length || editing.imgUrl);
+    const needsImage = !form.images.length;
 
     if (!title || !description) {
       notify("error", "Complete the title and description.");
@@ -334,7 +333,8 @@ export default function Inventory() {
     payload.append("description", description);
     payload.append("category", form.category);
     payload.append("variants", JSON.stringify(variants));
-    form.images.forEach(({ file }) => payload.append("images", file));
+    payload.append("existingImages", JSON.stringify(form.images.filter((image) => image.url).map((image) => image.url)));
+    form.images.filter((image) => image.file).forEach(({ file }) => payload.append("images", file));
 
     setSaving(true);
     try {
@@ -373,9 +373,24 @@ export default function Inventory() {
     }
   };
 
-  const existingGallery = editing ? (editing.images?.length ? editing.images : [editing.imgUrl].filter(Boolean)) : [];
-  const galleryPreview = form.images.length ? form.images.map((image) => image.preview) : existingGallery.map(getImageUrl);
-  const galleryCount = form.images.length || existingGallery.length;
+  const galleryPreview = (form.images || []).map((image) => image.preview || getImageUrl(image.url));
+  const galleryCount = galleryPreview.length;
+
+  const removeGalleryImage = (index) => {
+    const removed = form.images[index];
+    if (removed?.preview) URL.revokeObjectURL(removed.preview);
+    setField("images", form.images.filter((_, i) => i !== index).map((image) => {
+      if (!image.file) return image;
+      return image;
+    }));
+    setForm((current) => ({
+      ...current,
+      variants: current.variants.map((variant) => ({
+        ...variant,
+        imageIndex: variant.imageIndex === String(index) ? "" : variant.imageIndex !== "" && Number(variant.imageIndex) > index ? String(Number(variant.imageIndex) - 1) : variant.imageIndex,
+      })),
+    }));
+  };
 
   /* ---------- render ---------- */
 
@@ -602,8 +617,8 @@ export default function Inventory() {
                     <input id="product-image" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleImageChange} aria-describedby="product-image-help" />
                     <div className="inventory-image-placeholder">
                       <Icon name="upload" size={24} />
-                      <strong>Choose up to 4 product images</strong>
-                      <span>Main image plus up to 3 additional views</span>
+                      <strong>Add product images</strong>
+                      <span>Up to 4 images total. You can add or remove individual views.</span>
                     </div>
                   </label>
                   {galleryPreview.length > 0 && (
@@ -612,13 +627,14 @@ export default function Inventory() {
                         <div key={index} style={{ border: "1px solid var(--inv-border,#ddd)", borderRadius: 10, padding: 6 }}>
                           <img src={src} alt={`Product view ${index + 1}`} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 6 }} />
                           <small>{index === 0 ? "Main image" : `Image ${index + 1}`}</small>
+                          <button type="button" className="inventory-remove-variant" onClick={() => removeGalleryImage(index)} aria-label={`Remove image ${index + 1}`}>Remove</button>
                         </div>
                       ))}
                     </div>
                   )}
                   <span id="product-image-help" className="inventory-help">
                     Select up to 4 JPG, PNG or WebP images. Images are resized to a maximum 1600px and compressed to WebP before upload.
-                    {editing && " Leave empty to keep the current gallery. Selecting new images replaces the gallery."}
+                    {editing && " Existing images are kept unless you remove them. New images are added to the gallery."}
                   </span>
                   {form.images.length > 0 && (
                     <button type="button" className="inventory-secondary-btn" onClick={() => {
