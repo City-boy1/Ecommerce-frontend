@@ -23,7 +23,9 @@ export const REASON_LABEL = {
 export const DISPUTE_STATUS_LABEL = {
   open: "Open",
   resolving_refund: "Refund processing",
+  resolving_split: "Split pending",
   resolved_refund: "Refund approved",
+  resolved_split: "Split resolved",
   resolved_no_action: "No action",
   closed: "Closed",
 };
@@ -31,7 +33,9 @@ export const DISPUTE_STATUS_LABEL = {
 export const DISPUTE_TABS = [
   { value: "open", label: "Open" },
   { value: "resolving_refund", label: "Refund processing" },
+  { value: "resolving_split", label: "Split pending" },
   { value: "resolved_refund", label: "Refund approved" },
+  { value: "resolved_split", label: "Split resolved" },
   { value: "resolved_no_action", label: "No action" },
   { value: "closed", label: "Closed" },
   { value: "all", label: "All" },
