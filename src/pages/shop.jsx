@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getProducts, getCategories } from "../services/shopService";
 import ProductCard from "../components/shop/ProductCard";
+import { categoryImageFor } from "../utils/categoryImage";
 import "../css/tokens.css";
 import "../css/shop.css";
 
@@ -101,23 +102,45 @@ export default function Shop() {
           </button>
         </div>
 
+        {roots.length > 0 && (
+          <section className="lm-department-marquee" aria-label="Browse departments">
+            <div className="lm-department-marquee__heading">
+              <div><span className="lm-eyebrow">FIND YOUR CATEGORY</span><h2>Shop by department</h2></div>
+              <a href="/categories">View all categories <span aria-hidden="true">↗</span></a>
+            </div>
+            <div className="lm-department-marquee__viewport">
+              <div className="lm-department-marquee__track">
+                {[0, 1].map((copy) => (
+                  <div className="lm-department-marquee__group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
+                    {roots.map((root) => {
+                      const image = categoryImageFor(root, 360);
+                      const active = selectedValue === root.slug || selectedValue === String(root._id);
+                      return (
+                        <button
+                          className={"lm-department-tile" + (active ? " is-active" : "")}
+                          type="button"
+                          key={root._id}
+                          onClick={() => selectCategory(root.slug || root._id)}
+                          tabIndex={copy === 1 ? -1 : 0}
+                          aria-pressed={active}
+                        >
+                          <span className="lm-department-tile__image">
+                            {image && <img src={image} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+                            <span>{root.name.trim().charAt(0).toUpperCase()}</span>
+                          </span>
+                          <span className="lm-department-tile__name">{root.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <div className="lm-shop">
           <aside className={"lm-filters" + (filtersOpen ? " is-open" : "")} aria-label="Product filters">
-            <div>
-              <h3>Category</h3>
-              <select className="lm-select" value={selectedValue} onChange={(event) => selectCategory(event.target.value)}>
-                <option value="">All categories</option>
-                {roots.map((root) => (
-                  <optgroup key={root._id} label={root.name}>
-                    <option value={root.slug}>{root.name} — all</option>
-                    {categories.filter((child) => String(child.parent) === String(root._id)).map((child) => (
-                      <option key={child._id} value={child.slug}>{child.name}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-
             {categoryAttributes.length > 0 && (
               <div className="lm-filter-attributes">
                 <h3>Refine {selectedCategory.name}</h3>
