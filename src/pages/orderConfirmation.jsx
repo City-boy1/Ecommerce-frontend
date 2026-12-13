@@ -148,6 +148,7 @@ export default function OrderConfirmation() {
                 <div className="lm-panel__body">
                   <div className="lm-sum-row"><span>Items</span><span>{formatPrice(order.itemsTotal)}</span></div>
                   <div className="lm-sum-row"><span>Delivery</span><span>{order.deliveryFee ? formatPrice(order.deliveryFee) : "Free"}</span></div>
+                  <div className="lm-sum-row"><span>Paystack processing fee</span><span>{formatPrice(pay.processingFee || 0)}</span></div>
                   <div className="lm-sum-total"><span>Total</span><span>{formatPrice(order.grandTotal)}</span></div>
                   <p className="lm-secure" style={{ textAlign: "left" }}>
                     {(pay.method || "").replace("_", " ")} · {isPaid ? "Paid" : "Awaiting payment"}
