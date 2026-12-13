@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, verifyAndRecordSellerPayout } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, verifyAndRecordSellerPayout } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -58,20 +58,6 @@ export default function Payments() {
   const summary = data?.summary || {};
   const rows = data?.transactions || [];
 
-  const handleMarkPaid = async (row) => {
-    const transferReference = String(transferRefs[row._id] || "").trim();
-    if (transferReference.length < 4) { setPayoutMessage("Enter the bank or Mobile Money transfer reference."); return; }
-    if (!window.confirm("Confirm that the payout has actually been sent to the seller using the details shown?")) return;
-    setPayoutBusy(row._id); setPayoutMessage("");
-    try {
-      await recordSellerPayoutPaid(row._id, { transferReference });
-      setPayoutMessage("Payout recorded. The seller has been notified.");
-      payoutData.reload(); reload();
-    } catch (err) {
-      setPayoutMessage(err?.response?.data?.message || "Could not record this payout.");
-      payoutData.reload();
-    } finally { setPayoutBusy(""); }
-  };
   const handleVerifyPayout = async (row) => {
     const transferReference = String(transferRefs[row._id] || row.transferReference || "").trim();
     if (transferReference.length < 4) { setPayoutMessage("Enter the Paystack transfer reference shown in Paystack."); return; }
