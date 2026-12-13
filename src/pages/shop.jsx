@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getProducts, getCategories } from "../services/shopService";
 import ProductCard from "../components/shop/ProductCard";
 import { categoryImageFor } from "../utils/categoryImage";
@@ -106,7 +106,7 @@ export default function Shop() {
           <section className="lm-department-marquee" aria-label="Browse departments">
             <div className="lm-department-marquee__heading">
               <div><span className="lm-eyebrow">FIND YOUR CATEGORY</span><h2>Shop by department</h2></div>
-              <a href="/categories">View all categories <span aria-hidden="true">↗</span></a>
+              <Link to="/categories">View all categories <span aria-hidden="true">↗</span></Link>
             </div>
             <div className="lm-department-marquee__viewport">
               <div className="lm-department-marquee__track">
