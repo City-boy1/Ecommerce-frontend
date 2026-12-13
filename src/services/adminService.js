@@ -139,3 +139,8 @@ export async function resolveDisputeSplit(id, payload) {
   const { data } = await axiosPrivate.post(`/admin/disputes/${id}/split`, payload);
   return data;
 }
+
+export async function recordManualRefundPaid(orderId, refundReference, payload) {
+  const { data } = await axiosPrivate.patch(`/admin/orders/${orderId}/refunds/manual-paid`, { refundReference, ...payload });
+  return data;
+}
