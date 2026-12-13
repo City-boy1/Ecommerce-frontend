@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, verifyAndRecordSellerPayout } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -72,6 +72,32 @@ export default function Payments() {
       payoutData.reload();
     } finally { setPayoutBusy(""); }
   };
+  const handleVerifyPayout = async (row) => {
+    const transferReference = String(transferRefs[row._id] || row.transferReference || "").trim();
+    if (transferReference.length < 4) { setPayoutMessage("Enter the Paystack transfer reference shown in Paystack."); return; }
+    if (!window.confirm("Verify this transfer directly with Paystack? LUMORA will mark it paid only if amount, currency, seller account and successful status all match.")) return;
+    setPayoutBusy(row._id); setPayoutMessage("");
+    try {
+      await verifyAndRecordSellerPayout(row._id, { transferReference });
+      setPayoutMessage("Paystack confirmed the seller transfer. The payout record has been updated.");
+      payoutData.reload(); reload();
+    } catch (err) {
+      setPayoutMessage(err?.response?.data?.message || "Paystack could not confirm this seller transfer.");
+      payoutData.reload();
+    } finally { setPayoutBusy(""); }
+  };
+
+  const handleReconcileRefund = async (row, refund) => {
+    if (refundBusy) return;
+    setRefundBusy(refund.reference); setRefundMessage("");
+    try {
+      const result = await reconcileOrderRefund(row._id, refund.reference);
+      setRefundMessage("Refund synchronized with Paystack: " + label(result.refund?.status || "updated") + ".");
+      reload(); payoutData.reload();
+    } catch (err) {
+      setRefundMessage(err?.response?.data?.message || "Could not reconcile this refund with Paystack.");
+    } finally { setRefundBusy(""); }
+  };
   const handleRefund = async () => {
     if (!refundOrder || refundBusy) return;
     const amount = Number(refundAmount);
@@ -137,7 +163,7 @@ export default function Payments() {
             <td>{row.payoutDestination?.confirmed ? <><strong>{row.payoutDestination.accountName}</strong><span className="lm-ao-sub">{row.payoutDestination.providerName} · {row.payoutDestination.method === "bank" ? "Bank" : "Mobile Money"}</span><strong>{row.payoutDestination.accountNumber}</strong></> : <span className="lm-ao-sub">Seller has not confirmed payout details</span>}</td>
             <td><strong>{money(row.sellerAmount)}</strong>{Number(row.refundedSellerAmount || 0) > 0 && <span className="lm-ao-sub">Refund deductions: {money(row.refundedSellerAmount)}</span>}</td>
             <td><span className="lm-ao-sub">{label(row.paymentStatus)} · {label(row.orderStatus)}</span>{row.hasOpenDispute && <span className="lm-ao-sub">Open dispute — on hold</span>}{row.paidAt && <span className="lm-ao-sub">Paid {formatDate(row.paidAt)}</span>}</td>
-            <td>{payoutStatus === "eligible" || payoutStatus === "queued" ? <div className="lm-pay-settle-action"><input className="lm-input" value={transferRefs[row._id] || ""} onChange={e => setTransferRefs(v => ({...v,[row._id]:e.target.value}))} placeholder="Transfer reference" aria-label="Transfer reference" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || !row.payoutDestination?.confirmed || row.hasOpenDispute || row.paymentStatus !== "paid"} onClick={() => handleMarkPaid(row)}>{payoutBusy === row._id ? "Saving…" : "Record payout"}</button></div> : <strong>{row.payoutStatus === "paid" ? "Paid" : label(row.payoutStatus)}</strong>}</td>
+            <td>{row.payoutStatus === "paid" || row.payoutStatus === "test_completed" ? <strong>{label(row.payoutStatus)}</strong> : <div className="lm-pay-settle-action"><input className="lm-input" value={transferRefs[row._id] ?? row.transferReference ?? ""} onChange={e => setTransferRefs(v => ({...v,[row._id]:e.target.value}))} placeholder="Paystack transfer reference" aria-label="Paystack transfer reference" /><button className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!payoutBusy || !row.payoutDestination?.confirmed || row.hasOpenDispute || row.paymentStatus !== "paid" || row.orderStatus !== "delivered" || !row.receivedAt} onClick={() => handleVerifyPayout(row)}>{payoutBusy === row._id ? "Checking…" : "Verify on Paystack"}</button></div>}</td>
           </tr>)}
         </tbody></table></div>}
         {!payoutData.loading && payoutData.data?.payouts?.length === 0 && <EmptyState title="No payouts here" text="There are no seller payouts at this stage." /> }
@@ -214,6 +240,7 @@ export default function Payments() {
                             </small>
                           ))}
                           {Number(refund.deliveryAmount || 0) > 0 && <small className="lm-pay-refund-allocation">Delivery: {money(refund.deliveryAmount)}</small>}
+                          {! ["processed", "failed"].includes(refund.status) && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={refundBusy === refund.reference} onClick={() => handleReconcileRefund(row, refund)}>{refundBusy === refund.reference ? "Checking Paystack…" : "Sync with Paystack"}</button>}
                           {refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => openRefundRetry(row, refund)}>Retry with bank details</button>}
                         </span>
                       ))}
