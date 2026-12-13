@@ -1512,3 +1512,24 @@
 .inventory-payout-prompt .inventory-secondary-btn{margin-top:6px}
 .lm-payout-edit-lock{grid-column:1/-1;padding:12px 14px;border:1px solid #f0dfbd;border-radius:10px;background:#fff9ec;color:#77551b;font-size:12px;line-height:1.55}
 @media(max-width:600px){.lm-payout-edit-lock{grid-column:auto}}
+
+
+/* Product gallery editing and admin review */
+.inventory-remove-variant { border: 0; background: transparent; color: var(--inv-danger, #a33); font: inherit; font-size: 12px; cursor: pointer; padding: 5px 0; }
+.inventory-product-open { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; font-weight: 650; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.inventory-product-open:hover { text-decoration-color: currentColor; }
+.inventory-review-modal { width: min(920px, calc(100vw - 28px)); max-height: min(90vh, 900px); overflow: auto; }
+.inventory-review-gallery { display: grid; gap: 12px; }
+.inventory-review-main-image { display: block; width: 100%; max-height: 460px; aspect-ratio: 16 / 10; object-fit: contain; background: #f5f5f5; border: 1px solid var(--inv-border); border-radius: 12px; }
+.inventory-review-thumbs { display: flex; gap: 9px; flex-wrap: wrap; }
+.inventory-review-thumbs button { width: 76px; height: 76px; border: 2px solid transparent; border-radius: 9px; overflow: hidden; padding: 0; background: #f4f4f4; cursor: pointer; }
+.inventory-review-thumbs button[aria-pressed="true"] { border-color: var(--inv-black); }
+.inventory-review-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.inventory-review-section { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--inv-border); }
+.inventory-review-section h3, .inventory-review-section p { margin: 0; }
+.inventory-review-section p { line-height: 1.55; overflow-wrap: anywhere; }
+.inventory-review-variant { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--inv-border); }
+.inventory-review-variant div { display: grid; gap: 4px; }
+.inventory-review-variant span { color: var(--inv-muted); font-size: 13px; }
+.inventory-review-variant img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+@media (max-width: 600px) { .inventory-review-modal { padding: 0; } .inventory-review-variant { align-items: flex-start; } }
