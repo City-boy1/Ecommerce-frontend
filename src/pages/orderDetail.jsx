@@ -151,7 +151,7 @@ export default function OrderDetail() {
             <span>Seller settlement</span>
             <strong>{so.payoutStatus === "test_completed" ? "Test transfer completed (no real money)" : so.payoutStatus === "paid" ? "Paid" : so.payoutStatus === "eligible" ? "Eligible after receipt confirmation" : so.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</strong>
           </div>
-          {so.status === "cancelled" && (so.refundRecords || []).length > 0 && (
+          {(so.refundRecords || []).length > 0 && (
             <div className="lm-od__refund-seller">
               <strong>Refund for this seller</strong>
               {(so.refundRecords || []).map((refund) => (
