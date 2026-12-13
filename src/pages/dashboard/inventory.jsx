@@ -260,7 +260,8 @@ export default function Inventory() {
     }
     try {
       const compressed = await Promise.all(files.map(compressProductImage));
-      setField("images", (current => current)([...(form.images || []), ...compressed.map((file) => ({ file, preview: URL.createObjectURL(file) }))]));
+      setForm((current) => ({ ...current, images: [...(current.images || []), ...compressed.map((file) => ({ file, preview: URL.createObjectURL(file) }))] }));
+      event.target.value = "";
       notify("success", `${compressed.length} image${compressed.length === 1 ? "" : "s"} compressed and ready.`);
     } catch (error) {
       notify("error", error?.message || "Could not prepare these images.");
@@ -379,10 +380,7 @@ export default function Inventory() {
   const removeGalleryImage = (index) => {
     const removed = form.images[index];
     if (removed?.preview) URL.revokeObjectURL(removed.preview);
-    setField("images", form.images.filter((_, i) => i !== index).map((image) => {
-      if (!image.file) return image;
-      return image;
-    }));
+    setForm((current) => ({ ...current, images: current.images.filter((_, i) => i !== index) }));
     setForm((current) => ({
       ...current,
       variants: current.variants.map((variant) => ({
