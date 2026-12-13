@@ -107,7 +107,7 @@ export default function OrderDetail() {
                 <img src={getImageUrl(it.image)} alt="" />
                 <div>
                   {it.product ? <Link to={`/products/${it.product}`}>{it.title}</Link> : it.title}
-                  <small>{[it.color, it.size].filter(Boolean).join(" · ")} · Qty {it.quantity}</small>
+                  <small>{[...Object.entries(it.attributes || {}).map(([key, value]) => key.replace(/_/g, " ") + ": " + value), it.color, it.size].filter(Boolean).join(" · ") || "Standard"} · Qty {it.quantity}</small>
                 </div>
                 <strong>{formatPrice(it.lineTotal ?? it.unitPrice * it.quantity)}</strong>
               </div>
