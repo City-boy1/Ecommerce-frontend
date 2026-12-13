@@ -50,7 +50,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
     setBusy(true);
     try {
       await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? Number(refundAmount) : 0, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
-      notify.success("Refund decision saved. Paystack status is being tracked; both sides were notified.");
+      notify.success(status === "resolved_refund" ? "Refund decision saved. Paystack status is being tracked; both sides were notified." : "Dispute resolved. Both sides were notified.");
       onDone();
     } catch (e) {
       setErr(apiMessage(e, "We couldn't save that decision."));
