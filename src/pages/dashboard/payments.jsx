@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, verifyAndRecordSellerPayout } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -33,7 +33,6 @@ export default function Payments() {
   const [page, setPage] = useState(1);
   const [payoutStatus, setPayoutStatus] = useState("eligible");
   const [payoutPage, setPayoutPage] = useState(1);
-  const [transferRefs, setTransferRefs] = useState({});
   const [payoutBusy, setPayoutBusy] = useState("");
   const [payoutMessage, setPayoutMessage] = useState("");
   const [refundOrder, setRefundOrder] = useState(null);
@@ -58,21 +57,22 @@ export default function Payments() {
   const summary = data?.summary || {};
   const rows = data?.transactions || [];
 
-  const handleVerifyPayout = async (row) => {
-    const transferReference = String(transferRefs[row._id] || row.transferReference || "").trim();
-    if (transferReference.length < 4) { setPayoutMessage("Enter the Paystack transfer reference shown in Paystack."); return; }
-    if (!window.confirm("Verify this transfer directly with Paystack? LUMORA will mark it paid only if amount, currency, seller account and successful status all match.")) return;
+  const handleSellerPayout = async (row) => {
+    if (payoutBusy) return;
+    const retry = row.transferStatus === "failed";
+    const reconcile = ["initiating", "processing", "needs_review", "awaiting_approval"].includes(row.transferStatus);
+    if (!reconcile && !window.confirm(`Send ${money(row.sellerAmount)} to ${row.seller.name} at ${row.payoutDestination?.providerName} ${row.payoutDestination?.maskedAccountNumber}? LUMORA will confirm the Paystack result before marking it paid.`)) return;
     setPayoutBusy(row._id); setPayoutMessage("");
     try {
-      await verifyAndRecordSellerPayout(row._id, { transferReference });
-      setPayoutMessage("Paystack confirmed the seller transfer. The payout record has been updated.");
+      const result = reconcile ? await reconcileSellerPayout(row._id) : retry ? await retrySellerPayout(row._id) : await initiateSellerPayout(row._id);
+      const status = result.payout?.payoutTransferStatus || result.payout?.status || result.payout?.payoutStatus || "processing";
+      setPayoutMessage(result.message || `Seller payout status: ${label(status)}.`);
       payoutData.reload(); reload();
     } catch (err) {
-      setPayoutMessage(err?.response?.data?.message || "Paystack could not confirm this seller transfer.");
+      setPayoutMessage(err?.response?.data?.message || "Could not complete this seller payout.");
       payoutData.reload();
     } finally { setPayoutBusy(""); }
   };
-
   const handleReconcileRefund = async (row, refund) => {
     if (refundBusy) return;
     setRefundBusy(refund.reference); setRefundMessage("");
