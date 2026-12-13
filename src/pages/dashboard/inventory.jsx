@@ -100,7 +100,7 @@ async function compressProductImage(file) {
 export default function Inventory() {
   const toast = useToast();
   const toastRef = useRef(toast);
-  toastRef.current = toast;
+  useEffect(() => { toastRef.current = toast; }, [toast]);
 
   // Stable function, so it never retriggers the data-loading effects.
   const notify = useCallback((type, message) => {
@@ -119,17 +119,9 @@ export default function Inventory() {
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState("");
   const [form, setForm] = useState(emptyForm);
-  const [filePreviews, setFilePreviews] = useState([]);
   const [showPayoutPrompt, setShowPayoutPrompt] = useState(false);
 
   const setField = (field, value) => setForm((cur) => ({ ...cur, [field]: value }));
-
-  // Local previews are revoked whenever the selected gallery changes.
-  useEffect(() => {
-    const urls = (form.images || []).map((file) => URL.createObjectURL(file));
-    setFilePreviews(urls);
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
-  }, [form.images]);
 
   const loadCategories = useCallback(async () => {
     setCategoriesLoading(true);
@@ -190,7 +182,14 @@ export default function Inventory() {
 
   /* ---------- form helpers ---------- */
 
+  const revokeSelectedPreviews = () => {
+    (form.images || []).forEach((image) => {
+      if (image?.preview) URL.revokeObjectURL(image.preview);
+    });
+  };
+
   const openCreate = () => {
+    revokeSelectedPreviews();
     setEditing(null);
     setForm(emptyForm());
     setShowForm(true);
@@ -203,6 +202,7 @@ export default function Inventory() {
       variants[0].color === "Default" &&
       variants[0].size === "One size";
 
+    revokeSelectedPreviews();
     setEditing(product);
     setForm({
       title: product.title || "",
@@ -232,6 +232,7 @@ export default function Inventory() {
 
   const closeForm = () => {
     if (saving) return;
+    revokeSelectedPreviews();
     setShowForm(false);
     setEditing(null);
     setForm(emptyForm());
@@ -259,7 +260,8 @@ export default function Inventory() {
     }
     try {
       const compressed = await Promise.all(files.map(compressProductImage));
-      setField("images", compressed);
+      revokeSelectedPreviews();
+      setField("images", compressed.map((file) => ({ file, preview: URL.createObjectURL(file) })));
       notify("success", `${compressed.length} image${compressed.length === 1 ? "" : "s"} compressed and ready.`);
     } catch (error) {
       notify("error", error?.message || "Could not prepare these images.");
@@ -332,7 +334,7 @@ export default function Inventory() {
     payload.append("description", description);
     payload.append("category", form.category);
     payload.append("variants", JSON.stringify(variants));
-    form.images.forEach((image) => payload.append("images", image));
+    form.images.forEach(({ file }) => payload.append("images", file));
 
     setSaving(true);
     try {
@@ -372,7 +374,7 @@ export default function Inventory() {
   };
 
   const existingGallery = editing ? (editing.images?.length ? editing.images : [editing.imgUrl].filter(Boolean)) : [];
-  const galleryPreview = form.images.length ? filePreviews : existingGallery.map(getImageUrl);
+  const galleryPreview = form.images.length ? form.images.map((image) => image.preview) : existingGallery.map(getImageUrl);
   const galleryCount = form.images.length || existingGallery.length;
 
   /* ---------- render ---------- */
@@ -620,6 +622,7 @@ export default function Inventory() {
                   </span>
                   {form.images.length > 0 && (
                     <button type="button" className="inventory-secondary-btn" onClick={() => {
+                      revokeSelectedPreviews();
                       setField("images", []);
                       const input = document.getElementById("product-image");
                       if (input) input.value = "";
