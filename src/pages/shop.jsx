@@ -93,8 +93,8 @@ export default function Shop() {
         <div className="lm-shop-head">
           <div>
             <p className="lm-eyebrow">THE LUMORA MARKETPLACE</p>
-            <h1 className="lm-h1">{params.get("search") ? `Search results for “${params.get("search")}”` : selectedCategory ? selectedCategory.name : "Shop all products"}</h1>
-            <p className="lm-sub">Discover products from independent sellers across Ghana. Refine by category, colour, size and price.</p>
+            <h1 className="lm-h1">{params.get("search") ? `Search results for “${params.get("search")}”` : selectedCategory ? selectedCategory.name : params.get("sort") === "newest" ? "New arrivals" : "Shop all products"}</h1>
+            <p className="lm-sub">{params.get("search") ? "Matching products and collections from across Lumora." : params.get("sort") === "newest" ? "The latest products recently added by our sellers." : "Discover products from independent sellers across Ghana. Refine by category, colour, size and price."}</p>
           </div>
           <button className="lm-btn lm-btn--ghost lm-filter-toggle" onClick={() => setFiltersOpen((open) => !open)}>
             {filtersOpen ? "Hide filters" : "Filters"}
