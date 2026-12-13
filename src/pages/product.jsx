@@ -36,6 +36,9 @@ export default function ProductPage() {
         const first = (d.product.variants || []).find((v) => v.stock > 0) || (d.product.variants || [])[0];
         setColor(first?.color || "");
         setSize(first?.size || "");
+        const gallery = d.product.images?.length ? d.product.images : [d.product.imgUrl].filter(Boolean);
+        const firstImageIndex = first?.imageUrl ? gallery.indexOf(first.imageUrl) : -1;
+        if (firstImageIndex >= 0) setImgIndex(firstImageIndex);
         setQty(1);
         setStatus("ready");
       })
@@ -55,13 +58,6 @@ export default function ProductPage() {
   );
   const variant = variants.find((v) => (v.color || "") === color && (v.size || "") === size);
   const maxQty = variant ? Math.max(0, variant.stock) : 0;
-
-  useEffect(() => {
-    const gallery = product?.images?.length ? product.images : [product?.imgUrl].filter(Boolean);
-    if (!variant?.imageUrl) return;
-    const index = gallery.indexOf(variant.imageUrl);
-    if (index >= 0) setImgIndex(index);
-  }, [variant?._id]);
 
   // keep the chosen size valid when colour changes
   useEffect(() => {
@@ -194,7 +190,14 @@ export default function ProductPage() {
                   {colors.map((c) => {
                     const anyStock = variants.some((v) => v.color === c && v.stock > 0);
                     return (
-                      <button key={c} className="lm-chip" aria-pressed={c === color} disabled={!anyStock} onClick={() => setColor(c)}>
+                      <button key={c} className="lm-chip" aria-pressed={c === color} disabled={!anyStock} onClick={() => {
+                      setColor(c);
+                      const next = variants.find((v) => v.color === c && v.stock > 0) || variants.find((v) => v.color === c);
+                      setSize(next?.size || "");
+                      const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
+                      const index = next?.imageUrl ? gallery.indexOf(next.imageUrl) : -1;
+                      if (index >= 0) setImgIndex(index);
+                    }}>
                         {c}
                       </button>
                     );
@@ -208,7 +211,12 @@ export default function ProductPage() {
                 <h3>Size<b>{size}</b></h3>
                 <div className="lm-chips">
                   {sizesForColor.map((v) => (
-                    <button key={v._id || v.size} className="lm-chip" aria-pressed={(v.size || "") === size} disabled={v.stock < 1} onClick={() => setSize(v.size || "")}>
+                    <button key={v._id || v.size} className="lm-chip" aria-pressed={(v.size || "") === size} disabled={v.stock < 1} onClick={() => {
+                      setSize(v.size || "");
+                      const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
+                      const index = v.imageUrl ? gallery.indexOf(v.imageUrl) : -1;
+                      if (index >= 0) setImgIndex(index);
+                    }}>
                       {v.size}
                     </button>
                   ))}
