@@ -79,6 +79,22 @@ function ResolveDialog({ dispute, onClose, onDone }) {
           ))}
         </div>
 
+        {status === "resolved_refund" && (
+          <div className="lm-d-field">
+            <label htmlFor="lm-rd-refund">Refund amount to buyer (GHS)</label>
+            <input id="lm-rd-refund" className="lm-input" type="number" min="0.01" max={dispute.subOrder?.refundableAmount || 0} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} />
+            <small>Remaining buyer-paid amount for this seller: {formatPrice(dispute.subOrder?.refundableAmount || 0)}.</small>
+          </div>
+        )}
+        <label className="lm-ao-radio"><input type="checkbox" checked={returnRequired} onChange={(e) => setReturnRequired(e.target.checked)} /><div><strong>Product must be returned</strong><span>Record the agreed return arrangement for both parties.</span></div></label>
+        {returnRequired && (
+          <div className="lm-d-field">
+            <label htmlFor="lm-rd-return">Return direction</label>
+            <select id="lm-rd-return" className="lm-input" value={returnDirection} onChange={(e) => setReturnDirection(e.target.value)}><option value="buyer_to_seller">Buyer returns product to seller</option><option value="seller_to_buyer">Seller returns product to buyer</option></select>
+            <label htmlFor="lm-rd-return-note">Return instructions</label>
+            <textarea id="lm-rd-return-note" className="lm-input" rows={2} maxLength={500} value={returnNote} onChange={(e) => setReturnNote(e.target.value)} placeholder="Who arranges delivery, where it goes, and agreed conditions." />
+          </div>
+        )}
         <div className="lm-d-field">
           <label htmlFor="lm-rd-note">Note to the buyer and seller</label>
           <textarea id="lm-rd-note" className="lm-input" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
