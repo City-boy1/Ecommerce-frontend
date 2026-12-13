@@ -104,7 +104,7 @@ export default function HomePage() {
       getProducts({ sort: "newest", page: 1, limit: 8, inStock: true }).catch(() => ({ products: [] })),
       getProducts({ sort: "rating", minRating: 4, page: 1, limit: 8, inStock: true }).catch(() => ({ products: [] })),
       getBestSellingProducts().catch(() => []),
-    ]).then(([cats, fresh, rated]) => {
+    ]).then(([cats, fresh, rated, best]) => {
       if (cancelled) return;
       // Featured categories first when any exist, then by `order` from the server.
       const departments = cats.filter((category) => !category.parent)
@@ -225,9 +225,9 @@ export default function HomePage() {
       />
 
       <ProductRow
-        eyebrow="BUYER FAVOURITES"
+        eyebrow="ORDERED MOST OFTEN"
         title="Best sellers"
-        description="Products buyers have actually received and loved."
+        description="Products buyers have received most often."
         to="/shop"
         linkLabel="Explore the marketplace"
         products={bestSelling}
