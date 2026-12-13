@@ -25,12 +25,13 @@ function ResolveDialog({ dispute, onClose, onDone }) {
   const [status, setStatus] = useState(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed") ? "resolved_refund" : "");
   const [note, setNote] = useState("");
   const [refundAmount, setRefundAmount] = useState(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
-  const [returnRequired, setReturnRequired] = useState(false);
-  const [returnDirection, setReturnDirection] = useState("buyer_to_seller");
-  const [returnNote, setReturnNote] = useState("");
+  const [returnRequired, setReturnRequired] = useState(!!dispute.resolution?.returnRequired);
+  const [returnDirection, setReturnDirection] = useState(dispute.resolution?.returnDirection || "buyer_to_seller");
+  const [returnNote, setReturnNote] = useState(dispute.resolution?.returnNote || "");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const boxRef = useRef(null);
+  const isResumingRefund = dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed");
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && !busy && onClose();
@@ -84,11 +85,11 @@ function ResolveDialog({ dispute, onClose, onDone }) {
         {status === "resolved_refund" && (
           <div className="lm-d-field">
             <label htmlFor="lm-rd-refund">Refund amount to buyer (GHS)</label>
-            <input id="lm-rd-refund" className="lm-input" type="number" min="0.01" max={dispute.subOrder?.refundableAmount || 0} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} />
-            <small>Remaining buyer-paid amount for this seller: {formatPrice(dispute.subOrder?.refundableAmount || 0)}.</small>
+            <input id="lm-rd-refund" className="lm-input" type="number" min="0.01" max={isResumingRefund ? dispute.resolution?.refundAmount : (dispute.subOrder?.refundableAmount || 0)} step="0.01" value={refundAmount} disabled={isResumingRefund} onChange={(e) => setRefundAmount(e.target.value)} />
+            <small>{isResumingRefund ? "The retry uses the previously approved amount: " + formatPrice(dispute.resolution?.refundAmount || 0) + "." : "Remaining buyer-paid amount for this seller: " + formatPrice(dispute.subOrder?.refundableAmount || 0) + "."}</small>
           </div>
         )}
-        <label className="lm-ao-radio"><input type="checkbox" checked={returnRequired} onChange={(e) => setReturnRequired(e.target.checked)} /><div><strong>Product must be returned</strong><span>Record the agreed return arrangement for both parties.</span></div></label>
+        <label className="lm-ao-radio"><input type="checkbox" checked={returnRequired} disabled={isResumingRefund} onChange={(e) => setReturnRequired(e.target.checked)} /><div><strong>Product must be returned</strong><span>Record the agreed return arrangement for both parties.</span></div></label>
         {returnRequired && (
           <div className="lm-d-field">
             <label htmlFor="lm-rd-return">Return direction</label>
