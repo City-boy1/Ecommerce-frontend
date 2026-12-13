@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getProducts, getCategories } from "../services/shopService";
 import ProductCard from "../components/shop/ProductCard";
-import { categoryImageUrl } from "../utils/categoryImage";
+import { categoryImageFor } from "../utils/categoryImage";
 import "../css/tokens.css";
 import "../css/shop.css";
 
@@ -14,7 +14,7 @@ const SORTS = [
 ];
 
 function CategoryTile({ category, selected, onClick }) {
-  const image = categoryImageUrl(category.imageUrl, 360);
+  const image = categoryImageFor(category, 360);
   return (
     <button type="button" className={"lm-category-tile" + (selected ? " is-selected" : "")} onClick={onClick} aria-pressed={selected}>
       <span className="lm-category-tile__image">
@@ -120,20 +120,22 @@ export default function Shop() {
 
         <section className="lm-category-browser" aria-label="Browse departments">
           <div className="lm-category-browser__heading">
-            <div><h2>{selectedParent ? selectedParent.name : "Explore departments"}</h2><p>Choose a department, then narrow down to the product you want.</p></div>
-            {selectedCategory && <button type="button" className="lm-text-button" onClick={() => selectCategory("")}>View all</button>}
+            <div><p className="lm-eyebrow">DISCOVER LUMORA</p><h2>{selectedParent ? selectedParent.name : "Shop by department"}</h2><p>Browse the collections, then choose a category to find exactly what you need.</p></div>
+            {selectedCategory && <button type="button" className="lm-text-button" onClick={() => selectCategory("")}>View all departments</button>}
           </div>
-          <div className="lm-category-tiles">
-            {(selectedParent ? visibleChildren : roots).map((item) => (
-              <CategoryTile key={item._id} category={item} selected={selectedValue === item.slug || selectedValue === String(item._id)} onClick={() => selectCategory(item.slug)} />
-            ))}
+          <div className="lm-category-circles" aria-label="Main departments">
+            <CategoryTile category={{ name: "All", slug: "", imageUrl: "" }} selected={!selectedCategory} onClick={() => selectCategory("")} />
+            {roots.map((item) => <CategoryTile key={item._id} category={item} selected={String(selectedParent?._id || selectedCategory?._id || "") === String(item._id)} onClick={() => selectCategory(item.slug || String(item._id))} />)}
           </div>
-          {selectedCategory?.parent && (
-            <div className="lm-category-current">
-              <span>{selectedParent?.name}</span><span aria-hidden="true">/</span><strong>{selectedCategory.name}</strong>
-              <button type="button" onClick={() => selectCategory(selectedParent?.slug || "")}>Back to {selectedParent?.name}</button>
+          {selectedParent && visibleChildren.length > 0 && (
+            <div className="lm-subcategory-strip">
+              <div className="lm-subcategory-strip__heading"><span>Explore {selectedParent.name}</span><button type="button" onClick={() => selectCategory(selectedParent.slug || String(selectedParent._id))}>All {selectedParent.name}</button></div>
+              <div className="lm-category-circles lm-category-circles--children">
+                {visibleChildren.map((item) => <CategoryTile key={item._id} category={{ ...item, parentSlug: selectedParent.slug }} selected={selectedValue === item.slug || selectedValue === String(item._id)} onClick={() => selectCategory(item.slug || String(item._id))} />)}
+              </div>
             </div>
           )}
+          {selectedCategory?.parent && <div className="lm-category-current"><span>{selectedParent?.name}</span><span aria-hidden="true">/</span><strong>{selectedCategory.name}</strong><button type="button" onClick={() => selectCategory(selectedParent?.slug || "")}>Back to {selectedParent?.name}</button></div>}
         </section>
 
         <div className="lm-shop">
