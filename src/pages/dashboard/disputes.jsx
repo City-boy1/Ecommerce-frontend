@@ -50,7 +50,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
     setBusy(true);
     try {
       await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? Number(refundAmount) : 0, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
-      notify.success(status === "resolved_refund" ? "Refund decision saved. Paystack status is being tracked; both sides were notified." : "Dispute resolved. Both sides were notified.");
+      notify.success(status === "resolved_refund" ? "Refund decision saved. Paystack status is being tracked." : "Dispute decision saved.");
       onDone();
     } catch (e) {
       setErr(apiMessage(e, "We couldn't save that decision."));
@@ -70,7 +70,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
         <div role="radiogroup" aria-label="Outcome">
           {OUTCOMES.map((o) => (
             <label className="lm-ao-radio" key={o.value}>
-              <input type="radio" name="outcome" value={o.value} checked={status === o.value} onChange={() => chooseOutcome(o.value)} />
+              <input type="radio" name="outcome" value={o.value} checked={status === o.value} disabled={dispute.status === "resolving_refund" && o.value !== "resolved_refund"} onChange={() => chooseOutcome(o.value)} />
               <div>
                 <strong>{o.title}</strong>
                 <span>{o.text}</span>
