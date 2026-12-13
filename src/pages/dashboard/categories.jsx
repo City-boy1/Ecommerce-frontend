@@ -43,7 +43,7 @@ const parseCustomOptions = (value) => value.split("\\n").map((line) => line.trim
   const key = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   if (!key || !label) throw new Error("Each custom option needs a name before the colon.");
   return { key, label, options: rawValues.split(",").map((item) => item.trim()).filter(Boolean), required: !rawLabel.trim().endsWith("?") };
-};
+});
 
 const attributesFor = (preset, custom) => {
   if (preset === "custom") return parseCustomOptions(custom);
