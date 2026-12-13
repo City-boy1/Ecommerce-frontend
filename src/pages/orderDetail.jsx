@@ -127,9 +127,9 @@ export default function OrderDetail() {
           {so.status === "confirmed" && so.cancelRequest?.status === "refused" && (
             <p className="lm-order__meta">The seller refused your cancellation request: {so.cancelRequest.respondNote}</p>
           )}
-          {so.status === "cancelled" && so.timeline?.length > 0 && (
+          {so.status === "cancelled" && (
             <p className="lm-order__meta">
-              Cancelled{so.timeline[so.timeline.length - 1]?.note ? `: ${so.timeline[so.timeline.length - 1].note}` : "."}
+              Cancelled by {so.cancelledBy?.name || (so.cancelledByRole ? so.cancelledByRole[0].toUpperCase() + so.cancelledByRole.slice(1) : "Unknown")}{so.cancelledAt ? ` · ${formatDate(so.cancelledAt)}` : ""}{so.timeline?.length > 0 && so.timeline[so.timeline.length - 1]?.note ? ` · Reason: ${so.timeline[so.timeline.length - 1].note}` : ""}
             </p>
           )}
 
@@ -149,7 +149,7 @@ export default function OrderDetail() {
 
           <div className="lm-od__row">
             <span>Seller settlement</span>
-            <strong>{so.payoutStatus === "test_completed" ? "Test transfer completed (no real money)" : so.payoutStatus === "paid" ? "Paid" : so.payoutStatus === "eligible" ? "Eligible after receipt confirmation" : so.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</strong>
+            <strong>{so.payoutStatus === "test_completed" ? "Test transfer completed (no real money)" : so.payoutStatus === "paid" ? "Paid" : so.payoutStatus === "cancelled" ? "Cancelled · refund completed" : so.payoutStatus === "eligible" ? "Eligible after receipt confirmation" : so.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</strong>
           </div>
           {so.dispute?.resolution && <p className="lm-order__meta">Dispute decision: {String(so.dispute.resolution.outcome || so.dispute.status).replace(/_/g, " ")} {Number(so.dispute.resolution.refundAmount || 0) > 0 ? "· Refund " + formatPrice(so.dispute.resolution.refundAmount) : ""} {so.dispute.resolution.returnRequired ? "· Product return: " + String(so.dispute.resolution.returnDirection || "").replace(/_/g, " ") : ""} {so.dispute.resolution.returnNote || ""}</p>}
           {(so.refundRecords || []).length > 0 && (
