@@ -20,9 +20,9 @@ const OUTCOMES = [
 
 function ResolveDialog({ dispute, onClose, onDone }) {
   const notify = useNotify();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(dispute.status === "resolving_refund" ? "resolved_refund" : "");
   const [note, setNote] = useState("");
-  const [refundAmount, setRefundAmount] = useState(String(dispute.subOrder?.refundableAmount || ""));
+  const [refundAmount, setRefundAmount] = useState(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
   const [returnRequired, setReturnRequired] = useState(false);
   const [returnDirection, setReturnDirection] = useState("buyer_to_seller");
   const [returnNote, setReturnNote] = useState("");
@@ -39,18 +39,18 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
   const chooseOutcome = (value) => {
     setStatus(value);
-    if (value === "resolved_refund") setRefundAmount(String(dispute.subOrder?.refundableAmount || ""));
+    if (value === "resolved_refund") setRefundAmount(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
   };
 
   const submit = async () => {
     if (!status) return setErr("Choose an outcome.");
-    if (status === "resolved_refund" && (!Number.isFinite(Number(refundAmount)) || Number(refundAmount) <= 0 || Number(refundAmount) > Number(dispute.subOrder?.refundableAmount || 0))) return setErr("Enter a refund amount within the remaining seller balance.");
+    if (status === "resolved_refund" && dispute.status !== "resolving_refund" && (!Number.isFinite(Number(refundAmount)) || Number(refundAmount) <= 0 || Number(refundAmount) > Number(dispute.subOrder?.refundableAmount || 0))) return setErr("Enter a refund amount within the remaining seller balance.");
     if (note.trim().length < 3) return setErr("Add a short note. Both sides will see it.");
     setErr("");
     setBusy(true);
     try {
       await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? Number(refundAmount) : 0, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
-      notify.success("Dispute resolved. Both sides were notified.");
+      notify.success("Refund decision saved. Paystack status is being tracked; both sides were notified.");
       onDone();
     } catch (e) {
       setErr(apiMessage(e, "We couldn't save that decision."));
@@ -103,7 +103,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
         <div className="lm-modal__actions">
           <button className="lm-btn lm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="lm-btn" onClick={submit} disabled={busy}>{busy ? "Working…" : "Save decision"}</button>
+          <button className="lm-btn" onClick={submit} disabled={busy}>{busy ? (dispute.status === "resolving_refund" ? "Resuming refund…" : "Submitting decision…") : (dispute.status === "resolving_refund" ? "Continue refund resolution" : "Save decision")}</button>
         </div>
       </div>
     </div>
@@ -189,9 +189,9 @@ export default function Disputes() {
               )}
 
               {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
-              {d.status === "open" && (
+              {(d.status === "open" || d.status === "resolving_refund") && (
                 <div className="lm-ao-dfoot">
-                  <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>Resolve</button>
+                  <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>{d.status === "resolving_refund" ? "Continue refund" : "Resolve"}</button>
                 </div>
               )}
             </article>
