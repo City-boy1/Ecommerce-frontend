@@ -31,7 +31,6 @@ export default function Categories() {
   const [expandedIds, setExpandedIds] = useState([]);
 
   const roots = useMemo(() => categories.filter((item) => !item.parent), [categories]);
-  const parentName = useCallback((item) => categories.find((category) => String(category._id) === String(item.parent))?.name || "", [categories]);
 
   const load = useCallback(async () => {
     setLoading(true);
