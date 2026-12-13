@@ -25,6 +25,8 @@ function ResolveDialog({ dispute, onClose, onDone }) {
   const [status, setStatus] = useState(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed") ? "resolved_refund" : "");
   const [note, setNote] = useState("");
   const [refundAmount, setRefundAmount] = useState(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
+  const [splitMode, setSplitMode] = useState(dispute.resolution?.splitMode || "equal");
+  const [buyerSharePercent, setBuyerSharePercent] = useState(String(dispute.resolution?.buyerSharePercent || 50));
   const [returnRequired, setReturnRequired] = useState(!!dispute.resolution?.returnRequired);
   const [returnDirection, setReturnDirection] = useState(dispute.resolution?.returnDirection || "buyer_to_seller");
   const [returnNote, setReturnNote] = useState(dispute.resolution?.returnNote || "");
@@ -32,6 +34,9 @@ function ResolveDialog({ dispute, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const boxRef = useRef(null);
   const isResumingRefund = dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed");
+  const remaining = Number(dispute.subOrder?.refundableAmount || 0);
+  const ratio = splitMode === "equal" ? 50 : Number(buyerSharePercent);
+  const selectedRefund = splitMode === "amount" ? Number(refundAmount) : Math.round(remaining * 100 * ratio / 100) / 100;
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && !busy && onClose();
@@ -47,13 +52,14 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
   const submit = async () => {
     if (!status) return setErr("Choose an outcome.");
-    if (status === "resolved_refund" && !["resolving_refund", "resolved_refund"].includes(dispute.status) && (!Number.isFinite(Number(refundAmount)) || Number(refundAmount) <= 0 || Number(refundAmount) > Number(dispute.subOrder?.refundableAmount || 0))) return setErr("Enter a refund amount within the remaining seller balance.");
+    if (status === "resolved_refund" && !isResumingRefund && splitMode === "ratio" && (!Number.isFinite(ratio) || ratio <= 0 || ratio >= 100)) return setErr("Enter a buyer share between 1% and 99%.");
+    if (status === "resolved_refund" && !isResumingRefund && (!Number.isFinite(selectedRefund) || selectedRefund <= 0 || selectedRefund > remaining)) return setErr("The selected buyer refund must be within the remaining seller balance.");
     if (note.trim().length < 3) return setErr("Add a short note. Both sides will see it.");
     setErr("");
     setBusy(true);
     try {
-      await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? Number(refundAmount) : 0, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
-      notify.success(status === "resolved_refund" ? "Refund decision saved. Paystack status is being tracked." : "Dispute decision saved.");
+      await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? (isResumingRefund ? Number(dispute.resolution?.refundAmount || refundAmount) : selectedRefund) : 0, splitMode, buyerSharePercent: splitMode === "ratio" ? ratio : splitMode === "equal" ? 50 : null, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
+      notify.success(status === "resolved_refund" ? "Buyer refund submitted. After Paystack confirms it, the seller's remaining net will be available in Payments for payout approval." : "Dispute decision saved. Check Payments to release the seller's eligible balance.");
       onDone();
     } catch (e) {
       setErr(apiMessage(e, "We couldn't save that decision."));
