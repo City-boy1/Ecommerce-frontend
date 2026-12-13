@@ -266,7 +266,7 @@ export default function Navbar() {
           <Icon name="search" size={19} />
           <input
             type="search"
-            placeholder="Search products..."
+            placeholder="Search products, categories, colours..."
             aria-label="Search products"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
@@ -403,7 +403,7 @@ export default function Navbar() {
           <Icon name="search" size={19} />
           <input
             type="search"
-            placeholder="Search products..."
+            placeholder="Search products, categories, colours..."
             aria-label="Search products"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
