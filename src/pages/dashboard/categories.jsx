@@ -21,12 +21,14 @@ export default function Categories() {
   const [parent, setParent] = useState("");
   const [attributes, setAttributes] = useState("[]");
   const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editParent, setEditParent] = useState("");
   const [editAttributes, setEditAttributes] = useState("[]");
   const [editImageFile, setEditImageFile] = useState(null);
+  const [editImagePreview, setEditImagePreview] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [expandedIds, setExpandedIds] = useState([]);
 
@@ -47,6 +49,33 @@ export default function Categories() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (!imageFile) { setImagePreview(""); return undefined; }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
+
+  useEffect(() => {
+    if (!editImageFile) { setEditImagePreview(""); return undefined; }
+    const url = URL.createObjectURL(editImageFile);
+    setEditImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [editImageFile]);
+
+  const chooseImage = (file, setter) => {
+    if (!file) { setter(null); return; }
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      toastRef.current?.error?.("Use a PNG, JPG or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toastRef.current?.error?.("Category images must be 2 MB or smaller. WebP is recommended.");
+      return;
+    }
+    setter(file);
+  };
 
   const add = async (event) => {
     event.preventDefault();
@@ -163,8 +192,8 @@ export default function Categories() {
             <div className="lm-category-edit-fields">
               <label>Category name<input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={40} /></label>
               <label>Parent department<select value={editParent} onChange={(e) => setEditParent(e.target.value)}><option value="">Top-level department</option>{roots.filter((root) => String(root._id) !== String(item._id)).map((root) => <option key={root._id} value={root._id}>{root.name}</option>)}</select></label>
-              <label className="lm-category-upload">Replace category image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setEditImageFile(e.target.files?.[0] || null)} /></label>
-              {editImageFile && <small>{editImageFile.name}</small>}
+              <label className="lm-category-upload">Replace category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setEditImageFile)} /></label>
+              {editImageFile && <small>{editImageFile.name} · {Math.ceil(editImageFile.size / 1024)} KB</small>}
               <label>Variant attributes (JSON)<textarea rows={5} value={editAttributes} onChange={(e) => setEditAttributes(e.target.value)} spellCheck="false" /></label>
             </div>
           </div>
@@ -198,9 +227,9 @@ export default function Categories() {
             <textarea id="new-category-options" rows={5} value={attributes} onChange={(e) => setAttributes(e.target.value)} spellCheck="false" />
             <small className="inventory-help">Use [] for no variants. For clothing, define size and colour; for phones, define storage and colour. {DEFAULT_OPTIONS.length > 0 ? "Example structure is shown below." : ""}</small>
             <pre className="lm-category-example">{DEFAULT_OPTIONS}</pre>
-            <label className="lm-category-upload">Upload category image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} /></label>
-            {imageFile && <small>Selected: {imageFile.name}</small>}
-            {imageFile && <div className="lm-category-image-preview"><img src={URL.createObjectURL(imageFile)} alt="Selected category preview" /></div>}
+            <label className="lm-category-upload">Upload category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setImageFile)} /></label>
+            {imageFile && <small>Selected: {imageFile.name} · {Math.ceil(imageFile.size / 1024)} KB</small>}
+            {imageFile && imagePreview && <div className="lm-category-image-preview"><img src={imagePreview} alt="Selected category preview" /></div>}
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>{adding ? "Adding…" : "Add category"}</button>
         </form>
