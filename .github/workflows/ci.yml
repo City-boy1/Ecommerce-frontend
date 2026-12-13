@@ -22,4 +22,4 @@ jobs:
       - run: npm run build
       # Scope lint to the finance/order files changed in this workstream.
       # The repository currently has unrelated existing lint errors elsewhere.
-      - run: npx eslint src/pages/dashboard/sales.jsx src/pages/orderDetail.jsx src/pages/dashboard/payments.jsx
+      - run: npx eslint src/pages/dashboard/sales.jsx src/pages/orderDetail.jsx src/pages/dashboard/payments.jsx src/pages/dashboard/disputes.jsx
