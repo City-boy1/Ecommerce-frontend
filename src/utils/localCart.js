@@ -3,7 +3,7 @@
 const KEY = "cart";
 const MAX_QTY = 99;
 
-export const keyOf = (l) => `${l.productId}|${l.color || ""}|${l.size || ""}`;
+export const keyOf = (l) => l.variantId ? `${l.productId}|variant:${l.variantId}` : `${l.productId}|${l.color || ""}|${l.size || ""}`;
 
 export function readLocalCart() {
   try {
@@ -17,6 +17,7 @@ export function readLocalCart() {
           productId: String(l.productId),
           color: l.color || "",
           size: l.size || "",
+          ...(l.variantId ? { variantId: String(l.variantId) } : {}),
           quantity: Math.max(1, Math.min(MAX_QTY, Math.floor(Number(l.quantity ?? l.qty ?? 1)) || 1)),
         };
         if (l.priceAtSelection != null && Number.isFinite(Number(l.priceAtSelection))) {
