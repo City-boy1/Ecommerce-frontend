@@ -116,10 +116,10 @@ export function CartProvider({ children }) {
   /* ---------- actions ---------- */
 
   const addItem = useCallback(
-    ({ productId, color = "", size = "", quantity = 1, priceAtSelection }) => {
+    ({ productId, variantId = "", color = "", size = "", quantity = 1, priceAtSelection }) => {
       if (!productId) return;
       const qty = Math.max(1, Math.floor(Number(quantity)) || 1);
-      const line = { productId: String(productId), color, size };
+      const line = { productId: String(productId), ...(variantId ? { variantId: String(variantId) } : {}), color, size };
       const key = keyOf(line);
 
       const current = linesRef.current;
