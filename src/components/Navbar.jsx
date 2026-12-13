@@ -271,6 +271,10 @@ export default function Navbar() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
+          <button type="submit" className="navbar-search-submit">
+            <Icon name="search" size={16} />
+            <span>Search</span>
+          </button>
         </form>
 
         {/* Right-side actions */}
