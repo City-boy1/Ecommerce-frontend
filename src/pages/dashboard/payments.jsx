@@ -259,7 +259,7 @@ export default function Payments() {
                       {(row.sellerBreakdown || []).map((seller) => <span className="lm-ao-sub lm-pay-seller-breakdown" key={seller.subOrderId}>
 {seller.store}: Gross {money(seller.subtotal)} · Fee {money(seller.platformFee)} · Seller net {money(seller.sellerNetAfterRefunds ?? seller.sellerAmount)}
 {Number(seller.refundedSubtotal || 0) > 0 ? " · Refunded " + money(seller.refundedSubtotal) : ""}
-{seller.cancelledByRole ? " · Cancelled by " + (seller.cancelledBy?.name || seller.cancelledByRole) : ""}
+{seller.cancelledByRole ? " · Cancelled by " + (seller.cancelledBy?.name || seller.cancelledByRole) + (seller.cancellationReason ? " · Reason: " + seller.cancellationReason : "") : ""}
 {seller.payoutStatus === "cancelled" ? " · Payout closed — refund completed" : ""}
 {Number(seller.reservedRefundAmount || 0) > 0 ? " · Pending " + money(seller.reservedRefundAmount) : ""}
 {seller.orderStatus === "cancelled" && Number(seller.refundableAmount || 0) > 0 && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => { setRefundOrder(row); setRefundSubOrder(seller); setRefundAmount(Number(seller.refundableAmount).toFixed(2)); setRefundReason("Seller order cancelled"); setRefundNote(""); setRefundMessage(""); }}>Refund this seller ({money(seller.refundableAmount)})</button>}
