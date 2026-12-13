@@ -76,6 +76,9 @@ async function compressProductImage(file) {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
     throw new Error("Use a JPG, PNG or WebP image.");
   }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("Choose images smaller than 15 MB before compression.");
+  }
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
