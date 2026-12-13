@@ -173,7 +173,7 @@ export default function HomePage() {
 
         <div className="home-hero-visual">
           <img
-            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=90"
+            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=78"
             alt="A carefully arranged retail collection"
             className="home-hero-image"
           />
@@ -245,7 +245,7 @@ export default function HomePage() {
         <section className="home-editorial">
           <div className="home-editorial-image">
             <img
-              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
+              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=76"
               alt=""
               loading="lazy"
             />
