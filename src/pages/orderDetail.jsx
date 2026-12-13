@@ -129,7 +129,7 @@ export default function OrderDetail() {
           )}
           {so.status === "cancelled" && (
             <p className="lm-order__meta">
-              Cancelled by {so.cancelledBy?.name || (so.cancelledByRole ? so.cancelledByRole[0].toUpperCase() + so.cancelledByRole.slice(1) : "Unknown")}{so.cancelledAt ? ` · ${formatDate(so.cancelledAt)}` : ""}{so.cancellationReason ? ` · Reason: ${so.cancellationReason}` : ""}
+              Cancelled by {so.cancelledBy?.name || (so.cancelledByRole ? so.cancelledByRole[0].toUpperCase() + so.cancelledByRole.slice(1) : "Unknown")}{so.cancelledBy?.email ? ` (${so.cancelledBy.email})` : ""}{so.cancelledAt ? ` · ${formatDate(so.cancelledAt)}` : ""}{so.cancellationReason ? ` · Reason: ${so.cancellationReason}` : ""}
             </p>
           )}
 
