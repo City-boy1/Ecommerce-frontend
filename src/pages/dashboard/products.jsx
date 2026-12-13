@@ -45,6 +45,7 @@ export default function Products() {
       await axiosPrivate.patch(`/admin/products/${id}/approve`);
       setProducts((list) => list.filter((p) => p._id !== id));
       toastRef.current?.success?.("Product approved and now live in the shop.");
+      setSelectedProduct(null);
     } catch (err) {
       toastRef.current?.error?.(err.response?.data?.message || "Could not approve product.");
     } finally {
@@ -65,6 +66,7 @@ export default function Products() {
       await axiosPrivate.patch(`/admin/products/${id}/reject`, { reason: reason.trim() });
       setProducts((list) => list.filter((p) => p._id !== id));
       toastRef.current?.success?.("Product rejected. The seller can see your reason.");
+      setSelectedProduct(null);
     } catch (err) {
       toastRef.current?.error?.(err.response?.data?.message || "Could not reject product.");
     } finally {
