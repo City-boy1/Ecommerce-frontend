@@ -1,48 +1,49 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 
 import Home from "./pages/home";
-import Auth from "./pages/auth";
-import Checkout from "./pages/checkout";
-import ProductDetails from "./pages/product";
-import Cart from "./pages/cart";
-import Wishlist from "./pages/wishlist";
-import Shop from "./pages/shop";
-import CategoryBrowse from "./pages/categories";
-import StorePublic from "./pages/store";
-import OrderConfirmation from "./pages/orderConfirmation";
-import BecomeSeller from "./pages/becomeSeller";
-import ForgotPassword from "./pages/forgotPassword";
-import ResetPassword from "./pages/resetPassword";
-import NotFound from "./pages/notfound";
-import About from "./pages/about";
-import Terms from "./pages/terms";
-import Privacy from "./pages/privacy";
-import OrderDetail from "./pages/orderDetail";
+const Auth = lazy(() => import("./pages/auth"));
+const Checkout = lazy(() => import("./pages/checkout"));
+const ProductDetails = lazy(() => import("./pages/product"));
+const Cart = lazy(() => import("./pages/cart"));
+const Wishlist = lazy(() => import("./pages/wishlist"));
+const Shop = lazy(() => import("./pages/shop"));
+const CategoryBrowse = lazy(() => import("./pages/categories"));
+const StorePublic = lazy(() => import("./pages/store"));
+const OrderConfirmation = lazy(() => import("./pages/orderConfirmation"));
+const BecomeSeller = lazy(() => import("./pages/becomeSeller"));
+const ForgotPassword = lazy(() => import("./pages/forgotPassword"));
+const ResetPassword = lazy(() => import("./pages/resetPassword"));
+const NotFound = lazy(() => import("./pages/notfound"));
+const About = lazy(() => import("./pages/about"));
+const Terms = lazy(() => import("./pages/terms"));
+const Privacy = lazy(() => import("./pages/privacy"));
+const OrderDetail = lazy(() => import("./pages/orderDetail"));
 
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import DashboardLayout from "./pages/dashboard/dashboardLayout";
-import Inventory from "./pages/dashboard/inventory";
-import Products from "./pages/dashboard/products";
-import Overview from "./pages/dashboard/overview";
-import MyOrders from "./pages/dashboard/myOrders";
-import Sales from "./pages/dashboard/sales";
-import StorePage from "./pages/dashboard/store";
-import Notifications from "./pages/dashboard/notifications";
-import Settings from "./pages/dashboard/settings";
-import Profile from "./pages/dashboard/profile";
-import Categories from "./pages/dashboard/categories";
-import Sellers from "./pages/dashboard/sellers";
-import Users from "./pages/dashboard/users";
-import UserDetail from "./pages/dashboard/userDetail";
-import Disputes from "./pages/dashboard/disputes";
-import Deletions from "./pages/dashboard/deletions";
-import AuditLog from "./pages/dashboard/auditLog";
-import Payments from "./pages/dashboard/payments";
-import PaymentDetail from "./pages/dashboard/paymentDetail";
-import SellerFinances from "./pages/dashboard/finances";
+const DashboardLayout = lazy(() => import("./pages/dashboard/dashboardLayout"));
+const Inventory = lazy(() => import("./pages/dashboard/inventory"));
+const Products = lazy(() => import("./pages/dashboard/products"));
+const Overview = lazy(() => import("./pages/dashboard/overview"));
+const MyOrders = lazy(() => import("./pages/dashboard/myOrders"));
+const Sales = lazy(() => import("./pages/dashboard/sales"));
+const StorePage = lazy(() => import("./pages/dashboard/store"));
+const Notifications = lazy(() => import("./pages/dashboard/notifications"));
+const Settings = lazy(() => import("./pages/dashboard/settings"));
+const Profile = lazy(() => import("./pages/dashboard/profile"));
+const Categories = lazy(() => import("./pages/dashboard/categories"));
+const Sellers = lazy(() => import("./pages/dashboard/sellers"));
+const Users = lazy(() => import("./pages/dashboard/users"));
+const UserDetail = lazy(() => import("./pages/dashboard/userDetail"));
+const Disputes = lazy(() => import("./pages/dashboard/disputes"));
+const Deletions = lazy(() => import("./pages/dashboard/deletions"));
+const AuditLog = lazy(() => import("./pages/dashboard/auditLog"));
+const Payments = lazy(() => import("./pages/dashboard/payments"));
+const PaymentDetail = lazy(() => import("./pages/dashboard/paymentDetail"));
+const SellerFinances = lazy(() => import("./pages/dashboard/finances"));
 
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -64,6 +65,7 @@ export default function App() {
                 <Navbar />
 
               <ErrorBoundary resetKey={location.pathname}>
+                <Suspense fallback={<div role="status" style={{ minHeight: "45vh", display: "grid", placeItems: "center", color: "#737373" }}>Loading page…</div>}>
                 <Routes>
                   {/* Guests and everyone */}
                   <Route path="/" element={<Home />} />
@@ -237,6 +239,7 @@ export default function App() {
                   />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
+                </Suspense>
                 </ErrorBoundary>
               </NotificationProvider>
             </WishlistProvider>
