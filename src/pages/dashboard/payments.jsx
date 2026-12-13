@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, getPayoutReadiness, recordSellerPayoutPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout, finalizeSellerPayout } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, getPayoutReadiness, recordSellerPayoutPaid, recordManualRefundPaid, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout, finalizeSellerPayout } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -38,6 +38,7 @@ export default function Payments() {
   const [payoutBusy, setPayoutBusy] = useState("");
   const [transferOtps, setTransferOtps] = useState({});
   const [manualPayoutReferences, setManualPayoutReferences] = useState({});
+  const [manualRefundReferences, setManualRefundReferences] = useState({});
   const [payoutMessage, setPayoutMessage] = useState("");
   const [refundOrder, setRefundOrder] = useState(null);
   const [refundSubOrder, setRefundSubOrder] = useState(null);
@@ -150,6 +151,21 @@ export default function Payments() {
     finally { setRetryRefundBusy(false); }
   };
 
+  const handleRecordManualRefund = async (row, refund) => {
+    const manualReference = String(manualRefundReferences[refund.reference] || "").trim();
+    if (manualReference.length < 4) { setRefundMessage("Enter the MoMo or bank reference after refunding the buyer."); return; }
+    if (refundBusy) return;
+    if (!window.confirm(`Confirm that you have already refunded ${money(refund.amount)} to the buyer outside Paystack. This records the external refund; it does not send money.`)) return;
+    setRefundBusy(refund.reference); setRefundMessage("Recording the external buyer refund…");
+    try {
+      await recordManualRefundPaid(row._id, refund.reference, { manualReference, note: "Manual Starter-mode refund sent from external MoMo/bank wallet." });
+      setManualRefundReferences((value) => ({ ...value, [refund.reference]: "" }));
+      setRefundMessage("Manual refund recorded and applied to the order ledger.");
+      reload();
+    } catch (err) { setRefundMessage(err?.response?.data?.message || "Could not record the manual refund."); }
+    finally { setRefundBusy(""); }
+  };
+
   const updateSearch = (value) => {
     setSearchInput(value);
     setSearch(value.trim());
@@ -252,16 +268,17 @@ export default function Payments() {
                       {Number(row.payment.refundedAmount || 0) > 0 && <span className="lm-ao-sub">Refunded {money(row.payment.refundedAmount)}</span>}
                       {(row.payment.refunds || []).map((refund) => (
                         <span className="lm-ao-sub" key={refund.reference}>
-                          {money(refund.amount)} · {label(refund.status)}{refund.reference ? ` · ${refund.reference}` : ""}
+                          {money(refund.amount)} · {label(refund.status)}{refund.provider === "manual" ? " · Manual refund" : ""}{refund.reference ? ` · ${refund.reference}` : ""}{refund.manualReference ? ` · External ref ${refund.manualReference}` : ""}
                           {(refund.sellerAllocations || []).map((allocation, index) => (
                             <small key={index} className="lm-pay-refund-allocation">
                               {allocation.storeName}: {money(allocation.amount)} total
                               (seller {money(allocation.sellerAmount)}, LUMORA fee {money(allocation.platformFee)})
                             </small>
                           ))}
-                          {Number(refund.deliveryAmount || 0) > 0 && <small className="lm-pay-refund-allocation">Delivery: {money(refund.deliveryAmount)}</small>}
+                          {Number(refund.deliveryAmount || 0) > 0 && <small className="lm-pay-refund-allocation">Delivery: {money(refund.deliveryAmount)}</small>}{Number(refund.processingFeeAmount || 0) > 0 && <small className="lm-pay-refund-allocation">Processing fee refunded: {money(refund.processingFeeAmount)} (seller deduction)</small>}
                           {! ["processed", "failed"].includes(refund.status) && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={refundBusy === refund.reference} onClick={() => handleReconcileRefund(row, refund)}>{refundBusy === refund.reference ? "Checking Paystack…" : "Sync with Paystack"}</button>}
                           {refund.status === "needs_attention" && refund.paystackRefundId && <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" disabled={refundBankLoading || !!refundBusy || retryRefundBusy} onClick={() => openRefundRetry(row, refund)}>{refundBankLoading ? "Loading banks…" : "Retry with bank details"}</button>}
+                          {refund.status === "failed" && refund.provider !== "manual" && payoutReadiness.data?.payoutMode === "STARTER_PIN" && <div className="lm-pay-settle-action"><input className="lm-input" value={manualRefundReferences[refund.reference] || ""} onChange={(e) => setManualRefundReferences((value) => ({ ...value, [refund.reference]: e.target.value.slice(0, 120) }))} placeholder="External MoMo / bank refund reference" aria-label="Manual buyer refund reference" /><button type="button" className="lm-btn lm-btn--primary lm-btn--sm" disabled={!!refundBusy || (manualRefundReferences[refund.reference] || "").trim().length < 4} onClick={() => handleRecordManualRefund(row, refund)}>{refundBusy === refund.reference ? "Recording…" : "Record manual refund"}</button><small>Only use after you have sent the buyer the refund externally. Paystack processing fees are not refundable.</small></div>}
                         </span>
                       ))}
                     </td>
