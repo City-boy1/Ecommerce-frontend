@@ -11,6 +11,8 @@ import "../../css/dashboardUi.css";
 import "../../css/adminOversight.css";
 import "../../css/paymentOversight.css";
 
+// Payment actions announce submission, reconciliation, approval and terminal status.
+
 const money = (n) => formatPrice(Number(n) || 0);
 const label = (s) => String(s || "unknown").replaceAll("_", " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
