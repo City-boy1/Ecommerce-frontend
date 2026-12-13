@@ -28,9 +28,8 @@ jobs:
           npm audit --json > npm-audit.json || true
           node -e 'const a=require("./npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));'
       - run: npm run build
-      # Scope lint to the finance/order files changed in this workstream.
-      # The repository currently has unrelated existing lint errors elsewhere.
-      - run: npx eslint src/pages/dashboard/sales.jsx src/pages/orderDetail.jsx src/pages/dashboard/payments.jsx src/pages/dashboard/disputes.jsx
+      # Lint every file changed in the dashboard, product-gallery and refund work.
+      - run: npx eslint src/pages/dashboard/sales.jsx src/pages/orderDetail.jsx src/pages/dashboard/payments.jsx src/pages/dashboard/disputes.jsx src/pages/dashboard/inventory.jsx src/pages/dashboard/dashboardLayout.jsx src/pages/dashboard/myOrders.jsx src/pages/dashboard/paymentDetail.jsx src/pages/product.jsx src/components/Icons.jsx src/utils/productHelpers.js
       - name: Commit updated dependency lockfile
         run: |
           git config user.name "github-actions[bot]"
