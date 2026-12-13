@@ -188,6 +188,7 @@ export default function Disputes() {
                 </p>
               )}
 
+              {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
               {d.status === "open" && (
                 <div className="lm-ao-dfoot">
                   <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>Resolve</button>
