@@ -7,7 +7,7 @@ import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/checkout.css";
 
-const lineKey = (l) => `${l.productId}|${l.color || ""}|${l.size || ""}`;
+const lineKey = (l) => l.variantId ? `${l.productId}|variant:${l.variantId}` : `${l.productId}|${l.color || ""}|${l.size || ""}`;
 
 function StoreLogo({ store }) {
   const name = store?.name || "Seller";
@@ -110,14 +110,14 @@ export default function Cart() {
                     <span className="lm-storebar__sub">Subtotal {formatPrice(storeTotal)}</span>
                   </div>
                   {(g.lines || []).map((l) => {
-                    const ref = { productId: l.productId, color: l.color || "", size: l.size || "" };
+                    const ref = { productId: l.productId, ...(l.variantId ? { variantId: l.variantId } : {}), color: l.color || "", size: l.size || "" };
                     const changed = l.priceAtSelection != null && l.priceAtSelection !== l.unitPrice;
                     return (
                       <div key={lineKey(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
                         <img className="lm-line__img" src={getImageUrl(l.image)} alt="" />
                         <div>
                           <Link className="lm-line__title" to={`/products/${l.productId}`}>{l.title}</Link>
-                          <div className="lm-line__meta">{[l.color, l.size].filter(Boolean).join(" · ") || "Standard"}</div>
+                          <div className="lm-line__meta">{[...Object.entries(l.attributes || {}).map(([key, value]) => key.replace(/_/g, " ") + ": " + value), l.color, l.size].filter(Boolean).join(" · ") || "Standard"}</div>
                           {l.unavailable && <div style={{ marginTop: 8 }}><span className="lm-badge lm-badge--danger">{l.reason || "Unavailable"}</span></div>}
                           {changed && !l.unavailable && (
                             <div style={{ marginTop: 8 }}>
@@ -166,7 +166,7 @@ export default function Cart() {
                             {hasPriceRange(p) && <small>From</small>}{formatPrice(getMinPrice(p))}
                           </span>
                           {single ? (
-                            <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => addItem({ productId: p._id, color: v.color || "", size: v.size || "", quantity: 1 })}>
+                            <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => addItem({ productId: p._id, variantId: v._id, color: v.color || "", size: v.size || "", quantity: 1 })}>
                               Add to cart
                             </button>
                           ) : (
