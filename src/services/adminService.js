@@ -85,6 +85,11 @@ export async function initiateSellerPayout(id) {
   return data;
 }
 
+export async function finalizeSellerPayout(id, otp) {
+  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/finalize`, { otp });
+  return data;
+}
+
 export async function retrySellerPayout(id) {
   const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/retry`);
   return data;
