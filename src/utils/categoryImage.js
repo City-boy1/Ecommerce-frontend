@@ -1,4 +1,4 @@
-const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || "http://localhost:3000").replace(/\\/+$/, "");
+const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || "http://localhost:3000").replace(/\/+$/, "");
 
 // Curated Unsplash photographs are fallbacks only. Administrator-uploaded images
 // always take precedence. Child categories inherit a department image until a
