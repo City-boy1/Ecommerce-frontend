@@ -18,6 +18,9 @@ export const getImageUrl = (path) => {
     path = path?.imgUrl || path?.image || path?.url || "";
   }
   if (typeof path !== "string") path = "";
+  if (/^https:\/\/res\.cloudinary\.com\//i.test(path) && path.includes("/image/upload/")) {
+    return path.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_limit,w_1600/");
+  }
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
   return `${API_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
 };
