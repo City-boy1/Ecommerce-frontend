@@ -141,7 +141,7 @@ export default function MyOrders() {
                     <StatusBadge status={so.status} />
                   </div>
                   <OrderTimeline status={so.status} timeline={so.timeline} />
-                  {so.status === "cancelled" && <p className="lm-order__meta">Cancelled by {so.cancelledBy?.name || (so.cancelledByRole ? so.cancelledByRole[0].toUpperCase() + so.cancelledByRole.slice(1) : "Unknown")}{so.cancelledAt ? ` · ${formatDate(so.cancelledAt)}` : ""}{so.timeline?.at(-1)?.note ? ` · Reason: ${so.timeline.at(-1).note}` : ""}</p>}
+                  {so.status === "cancelled" && <p className="lm-order__meta">Cancelled by {so.cancelledBy?.name || (so.cancelledByRole ? so.cancelledByRole[0].toUpperCase() + so.cancelledByRole.slice(1) : "Unknown")}{so.cancelledAt ? ` · ${formatDate(so.cancelledAt)}` : ""}{so.cancellationReason ? ` · Reason: ${so.cancellationReason}` : ""}</p>}
                   <div className="lm-items">
                     {(so.items || []).map((it, i) => (
                       <div key={i} className="lm-item">
