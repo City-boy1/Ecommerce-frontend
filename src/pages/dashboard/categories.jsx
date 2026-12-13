@@ -28,9 +28,10 @@ export default function Categories() {
   const [editAttributes, setEditAttributes] = useState("[]");
   const [editImageFile, setEditImageFile] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [expandedIds, setExpandedIds] = useState([]);
 
   const roots = useMemo(() => categories.filter((item) => !item.parent), [categories]);
-  const parentName = useCallback((item) => roots.find((root) => String(root._id) === String(item.parent))?.name || "", [roots]);
+  const parentName = useCallback((item) => categories.find((category) => String(category._id) === String(item.parent))?.name || "", [categories]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,9 +115,64 @@ export default function Categories() {
     ? <img src={categoryImageUrl(url, 180)} alt={alt} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
     : <span className="lm-category-image-placeholder">No image</span>;
 
+
   const renderOptions = (items) => items?.length
     ? items.map((item) => item.label + (item.required === false ? " (optional)" : "")).join(" · ")
     : "No variant attributes — sellers enter one price and stock.";
+
+  const toggleExpanded = (id) => setExpandedIds((current) =>
+    current.includes(String(id)) ? current.filter((value) => value !== String(id)) : [...current, String(id)]
+  );
+  const orderedChildren = (parentId) => categories
+    .filter((item) => String(item.parent || "") === String(parentId))
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name));
+
+  const renderCategoryNode = (item, depth = 0) => {
+    const children = orderedChildren(item._id);
+    const expanded = expandedIds.includes(String(item._id));
+    return (
+      <div className="lm-category-tree-node" key={item._id}>
+        <article className={"lm-category-tree-row" + (depth ? " is-child" : "")} style={{ "--category-depth": depth }}>
+          <div className="lm-category-tree-main">
+            {children.length > 0 ? (
+              <button type="button" className="lm-category-expand" aria-label={(expanded ? "Collapse " : "Expand ") + item.name} aria-expanded={expanded} onClick={() => toggleExpanded(item._id)}>{expanded ? "−" : "+"}</button>
+            ) : <span className="lm-category-expand-spacer" />}
+            <div className="lm-category-tree-image">{renderImage(item.imageUrl, item.name)}</div>
+            <div className="lm-category-tree-copy">
+              <strong>{item.name}</strong>
+              <span>{depth ? "Subcategory" : "Department"} · {item.productCount || 0} products</span>
+              <small>{renderOptions(item.variantAttributes)}</small>
+            </div>
+          </div>
+          <div className="lm-category-tree-actions">
+            {editingId === item._id ? (
+              <>
+                <button type="button" className="inventory-primary-btn" disabled={busyId === item._id} onClick={() => saveEdit(item._id)}>Save</button>
+                <button type="button" className="inventory-secondary-btn" onClick={() => setEditingId(null)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="inventory-secondary-btn" onClick={() => startEdit(item)}>Edit</button>
+                <button type="button" className="inventory-secondary-btn" disabled={busyId === item._id} onClick={() => remove(item)}>Delete</button>
+              </>
+            )}
+          </div>
+        </article>
+        {editingId === item._id && (
+          <div className="lm-category-edit-panel">
+            <div className="lm-category-edit-fields">
+              <label>Category name<input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={40} /></label>
+              <label>Parent department<select value={editParent} onChange={(e) => setEditParent(e.target.value)}><option value="">Top-level department</option>{roots.filter((root) => String(root._id) !== String(item._id)).map((root) => <option key={root._id} value={root._id}>{root.name}</option>)}</select></label>
+              <label className="lm-category-upload">Replace category image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setEditImageFile(e.target.files?.[0] || null)} /></label>
+              {editImageFile && <small>{editImageFile.name}</small>}
+              <label>Variant attributes (JSON)<textarea rows={5} value={editAttributes} onChange={(e) => setEditAttributes(e.target.value)} spellCheck="false" /></label>
+            </div>
+          </div>
+        )}
+        {expanded && children.length > 0 && <div className="lm-category-tree-children">{children.map((child) => renderCategoryNode(child, depth + 1))}</div>}
+      </div>
+    );
+  };
 
   return (
     <div className="seller-inventory">
@@ -152,49 +208,9 @@ export default function Categories() {
         {loading ? <div className="inventory-loading">Loading…</div> : categories.length === 0 ? (
           <div className="inventory-empty"><h3>No categories yet</h3><p>Add a department above, then add its subcategories.</p></div>
         ) : (
-          <div className="inventory-table-wrap">
-            <table className="inventory-table">
-              <thead><tr><th>Category</th><th>Parent</th><th>Product options</th><th>Products</th><th>Actions</th></tr></thead>
-              <tbody>
-                {categories.slice().sort((a,b) => String(a.parent || "").localeCompare(String(b.parent || "")) || (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name)).map((item) => (
-                  <tr key={item._id}>
-                    <td>
-                      {editingId === item._id ? (
-                        <div className="lm-category-edit-fields">
-                          <input value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={40} aria-label="Category name" />
-                          <select value={editParent} onChange={(e) => setEditParent(e.target.value)} aria-label="Parent department">
-                            <option value="">Top-level department</option>
-                            {roots.filter((root) => String(root._id) !== String(item._id)).map((root) => <option key={root._id} value={root._id}>{root.name}</option>)}
-                          </select>
-                          <label className="lm-category-upload">Replace category image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setEditImageFile(e.target.files?.[0] || null)} /></label>
-                          {editImageFile && <small>{editImageFile.name}</small>}
-                          <label>Variant attributes (JSON)</label>
-                          <textarea rows={5} value={editAttributes} onChange={(e) => setEditAttributes(e.target.value)} spellCheck="false" />
-                        </div>
-                      ) : (
-                        <div className="lm-category-name-cell">{renderImage(item.imageUrl, item.name)}<strong>{item.name}</strong></div>
-                      )}
-                    </td>
-                    <td>{parentName(item) || "—"}</td>
-                    <td><small>{renderOptions(item.variantAttributes)}</small></td>
-                    <td>{item.productCount || 0}</td>
-                    <td>
-                      {editingId === item._id ? (
-                        <>
-                          <button type="button" className="inventory-primary-btn" disabled={busyId === item._id} onClick={() => saveEdit(item._id)}>Save</button>{" "}
-                          <button type="button" className="inventory-secondary-btn" onClick={() => setEditingId(null)}>Cancel</button>
-                        </>
-                      ) : (
-                        <>
-                          <button type="button" className="inventory-secondary-btn" onClick={() => startEdit(item)}>Edit</button>{" "}
-                          <button type="button" className="inventory-secondary-btn" disabled={busyId === item._id} onClick={() => remove(item)}>Delete</button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="lm-category-tree">
+            <div className="lm-category-tree-summary"><strong>{roots.length} departments</strong><span>{categories.length - roots.length} subcategories</span><button type="button" className="inventory-secondary-btn" onClick={() => setExpandedIds(roots.map((root) => String(root._id)))}>Expand all</button><button type="button" className="inventory-secondary-btn" onClick={() => setExpandedIds([])}>Collapse all</button></div>
+            {roots.slice().sort((a,b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name)).map((root) => renderCategoryNode(root))}
           </div>
         )}
       </section>
