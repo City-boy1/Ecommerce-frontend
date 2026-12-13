@@ -93,7 +93,10 @@ export default function Checkout() {
   const groups = data.groups.map((g) => ({ ...g, lines: (g.lines || []).filter((l) => !l.unavailable) })).filter((g) => g.lines.length);
   const subtotal = groups.reduce((s, g) => s + g.lines.reduce((t, l) => t + l.unitPrice * l.quantity, 0), 0);
   const delivery = typeof data.deliveryFee === "number" ? data.deliveryFee : null;
-  const total = subtotal + (delivery || 0);
+  const baseTotal = subtotal + (delivery || 0);
+  const baseCents = Math.round(baseTotal * 100);
+  const processingFee = baseCents > 0 ? Math.ceil((baseCents * 195) / 9805) / 100 : 0;
+  const total = baseTotal + processingFee;
 
   const validate = () => {
     const e = {};
@@ -234,7 +237,9 @@ export default function Checkout() {
               <div style={{ marginTop: 14 }}>
                 <div className="lm-sum-row"><span>Items</span><span>{formatPrice(subtotal)}</span></div>
                 <div className="lm-sum-row"><span>Delivery</span><span>{delivery == null ? "Confirmed on order" : delivery === 0 ? "Free" : formatPrice(delivery)}</span></div>
+                <div className="lm-sum-row"><span>Paystack processing fee (1.95%)</span><span>{formatPrice(processingFee)}</span></div>
                 <div className="lm-sum-total"><span>Total</span><span>{formatPrice(total)}</span></div>
+                <p className="lm-secure" style={{ textAlign: "left", marginTop: 8 }}>Paystack retains its processing fee when a payment is refunded. LUMORA refunds the eligible order amount; the provider fee is not returned to LUMORA.</p>
               </div>
               {groups.length > 1 && <div className="lm-alert lm-alert--info" style={{ marginTop: 14, fontSize: 13 }}>Ships separately from {groups.length} sellers.</div>}
               {profileSaveWarning && <div className="lm-alert lm-alert--info" role="status" style={{ marginTop: 14 }}>{profileSaveWarning}</div>}
