@@ -31,7 +31,7 @@ jobs:
       # Lint all touched UI files. Two legacy hook rules are disabled here because
       # these existing fetch/ref patterns predate this work and are not part of the change.
       - run: |
-          npx eslint src/pages/dashboard/sales.jsx src/pages/orderDetail.jsx src/pages/dashboard/payments.jsx src/pages/dashboard/disputes.jsx src/pages/dashboard/inventory.jsx src/pages/dashboard/dashboardLayout.jsx src/pages/dashboard/myOrders.jsx src/pages/dashboard/paymentDetail.jsx src/pages/product.jsx src/components/Icons.jsx src/utils/productHelpers.js \
+          npx eslint src/pages/dashboard/sales.jsx src/pages/orderDetail.jsx src/pages/dashboard/payments.jsx src/pages/dashboard/disputes.jsx src/pages/dashboard/inventory.jsx src/pages/dashboard/dashboardLayout.jsx src/pages/dashboard/myOrders.jsx src/pages/dashboard/paymentDetail.jsx src/pages/product.jsx src/components/Icons.jsx src/utils/productHelpers.js src/pages/categories.jsx src/pages/dashboard/categories.jsx src/components/Navbar.jsx src/pages/home.jsx src/App.jsx src/utils/categoryImage.js \
             --rule "react-hooks/set-state-in-effect: off" \
             --rule "react-hooks/refs: off"
       - name: Commit updated dependency lockfile
