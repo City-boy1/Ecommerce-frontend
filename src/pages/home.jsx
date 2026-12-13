@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getCategories, getProducts } from "../services/shopService";
-import { categoryImageUrl } from "../utils/categoryImage";
+import { categoryImageFor } from "../utils/categoryImage";
 import ProductCard from "../components/shop/ProductCard";
 import { useNotify } from "../hooks/useNotify";
 import "../css/tokens.css";
@@ -37,7 +37,7 @@ function BenefitIcon({ children }) {
 
 function CategoryCard({ category, index }) {
   const [broken, setBroken] = useState(false);
-  const src = categoryImageUrl(category.image || category.imageUrl);
+  const src = categoryImageFor(category);
   const showImage = src && !broken;
   const to = `/shop?category=${encodeURIComponent(category.slug || category._id)}`;
 
@@ -105,8 +105,10 @@ export default function HomePage() {
     ]).then(([cats, fresh, rated]) => {
       if (cancelled) return;
       // Featured categories first when any exist, then by `order` from the server.
-      const featured = cats.filter((c) => c.featured);
-      setCategories((featured.length ? featured : cats).slice(0, 8));
+      const departments = cats.filter((category) => !category.parent)
+        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name));
+      const featured = departments.filter((category) => category.featured);
+      setCategories((featured.length ? featured : departments).slice(0, 8));
       setNewest(fresh.products);
       setTopRated(rated.products);
       setLoading(false);
