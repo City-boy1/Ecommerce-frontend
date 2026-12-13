@@ -21,14 +21,12 @@ export default function Categories() {
   const [parent, setParent] = useState("");
   const [attributes, setAttributes] = useState("[]");
   const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editParent, setEditParent] = useState("");
   const [editAttributes, setEditAttributes] = useState("[]");
   const [editImageFile, setEditImageFile] = useState(null);
-  const [editImagePreview, setEditImagePreview] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [expandedIds, setExpandedIds] = useState([]);
 
@@ -49,20 +47,6 @@ export default function Categories() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
-
-  useEffect(() => {
-    if (!imageFile) { setImagePreview(""); return undefined; }
-    const url = URL.createObjectURL(imageFile);
-    setImagePreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [imageFile]);
-
-  useEffect(() => {
-    if (!editImageFile) { setEditImagePreview(""); return undefined; }
-    const url = URL.createObjectURL(editImageFile);
-    setEditImagePreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [editImageFile]);
 
   const chooseImage = (file, setter) => {
     if (!file) { setter(null); return; }
@@ -229,7 +213,7 @@ export default function Categories() {
             <pre className="lm-category-example">{DEFAULT_OPTIONS}</pre>
             <label className="lm-category-upload">Upload category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setImageFile)} /></label>
             {imageFile && <small>Selected: {imageFile.name} · {Math.ceil(imageFile.size / 1024)} KB</small>}
-            {imageFile && imagePreview && <div className="lm-category-image-preview"><img src={imagePreview} alt="Selected category preview" /></div>}
+            
           </div>
           <button type="submit" className="inventory-primary-btn" disabled={adding || !name.trim()}>{adding ? "Adding…" : "Add category"}</button>
         </form>
