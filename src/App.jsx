@@ -8,6 +8,7 @@ import ProductDetails from "./pages/product";
 import Cart from "./pages/cart";
 import Wishlist from "./pages/wishlist";
 import Shop from "./pages/shop";
+import CategoryBrowse from "./pages/categories";
 import StorePublic from "./pages/store";
 import OrderConfirmation from "./pages/orderConfirmation";
 import BecomeSeller from "./pages/becomeSeller";
@@ -69,6 +70,7 @@ export default function App() {
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/auth/:mode" element={<Auth />} />
                   <Route path="/shop" element={<Shop />} />
+                  <Route path="/categories" element={<CategoryBrowse />} />
                   <Route path="/products/:id" element={<ProductDetails />} />
                   <Route path="/stores/:id" element={<StorePublic />} />
                   <Route path="/cart" element={<Cart />} />
