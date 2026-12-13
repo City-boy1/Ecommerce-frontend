@@ -5,12 +5,12 @@ import { getImageUrl, formatPrice } from "../../utils/productHelpers";
 import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
 import "../../css/inventory.css";
 
-const emptyVariant = () => ({ color: "", size: "", price: "", stock: "" });
+const emptyVariant = () => ({ color: "", size: "", price: "", stock: "", imageIndex: "" });
 
 const emptyForm = () => ({
   title: "",
   description: "",
-  image: null,
+  images: [],
   category: "",
   hasVariants: "no",
   price: "",
@@ -72,6 +72,28 @@ const getPrice = (product) =>
 
 const MAX_IMAGE_SIZE = 3 * 1024 * 1024;
 
+async function compressProductImage(file) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Use a JPG, PNG or WebP image.");
+  }
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d", { alpha: true });
+  if (!context) throw new Error("This browser could not prepare the image.");
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const toBlob = (quality) => new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+  let blob = await toBlob(0.82);
+  if (!blob) throw new Error("Image compression failed. Try another image.");
+  if (blob.size > 1.5 * 1024 * 1024) blob = await toBlob(0.68);
+  if (!blob || blob.size > MAX_IMAGE_SIZE) throw new Error("This image is still too large after compression.");
+  const name = file.name.replace(/\.[^.]+$/, "") || "product-image";
+  return new File([blob], name + ".webp", { type: "image/webp", lastModified: Date.now() });
+}
+
 export default function Inventory() {
   const toast = useToast();
   const toastRef = useRef(toast);
@@ -94,21 +116,17 @@ export default function Inventory() {
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState("");
   const [form, setForm] = useState(emptyForm);
-  const [filePreview, setFilePreview] = useState("");
+  const [filePreviews, setFilePreviews] = useState([]);
   const [showPayoutPrompt, setShowPayoutPrompt] = useState(false);
 
   const setField = (field, value) => setForm((cur) => ({ ...cur, [field]: value }));
 
-  // Preview for a newly chosen file.
+  // Local previews are revoked whenever the selected gallery changes.
   useEffect(() => {
-    if (!form.image) {
-      setFilePreview("");
-      return;
-    }
-    const url = URL.createObjectURL(form.image);
-    setFilePreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [form.image]);
+    const urls = (form.images || []).map((file) => URL.createObjectURL(file));
+    setFilePreviews(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [form.images]);
 
   const loadCategories = useCallback(async () => {
     setCategoriesLoading(true);
@@ -186,19 +204,24 @@ export default function Inventory() {
     setForm({
       title: product.title || "",
       description: product.description || "",
-      image: null,
+      images: [],
       category: String(product.category?._id || product.category || ""),
       hasVariants: isSimple || variants.length === 0 ? "no" : "yes",
       price: isSimple ? String(variants[0].price) : "",
       stock: isSimple ? String(variants[0].stock) : "",
       variants:
         !isSimple && variants.length
-          ? variants.map((v) => ({
-              color: v.color || "",
-              size: v.size || "",
-              price: String(v.price ?? ""),
-              stock: String(v.stock ?? ""),
-            }))
+          ? variants.map((v) => {
+              const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
+              const imageIndex = v.imageUrl ? gallery.indexOf(v.imageUrl) : -1;
+              return {
+                color: v.color || "",
+                size: v.size || "",
+                price: String(v.price ?? ""),
+                stock: String(v.stock ?? ""),
+                imageIndex: imageIndex >= 0 ? String(imageIndex) : "",
+              };
+            })
           : [emptyVariant()],
     });
     setShowForm(true);
@@ -223,21 +246,22 @@ export default function Inventory() {
   const removeVariant = (index) =>
     setForm((cur) => ({ ...cur, variants: cur.variants.filter((_, i) => i !== index) }));
 
-  const handleImageChange = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      notify("error", "Please select a valid image file.");
+  const handleImageChange = async (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    if (files.length > 4) {
+      notify("error", "Choose no more than 4 product images.");
       event.target.value = "";
       return;
     }
-    if (file.size > MAX_IMAGE_SIZE) {
-      notify("error", "Image size must not exceed 3 MB.");
+    try {
+      const compressed = await Promise.all(files.map(compressProductImage));
+      setField("images", compressed);
+      notify("success", `${compressed.length} image${compressed.length === 1 ? "" : "s"} compressed and ready.`);
+    } catch (error) {
+      notify("error", error?.message || "Could not prepare these images.");
       event.target.value = "";
-      return;
     }
-    setField("image", file);
   };
 
   /* ---------- submit / delete ---------- */
@@ -247,13 +271,13 @@ export default function Inventory() {
 
     const title = form.title.trim();
     const description = form.description.trim();
-    const needsImage = !editing || !editing.imgUrl;
+    const needsImage = !editing || !(editing.images?.length || editing.imgUrl);
 
     if (!title || !description) {
       notify("error", "Complete the title and description.");
       return;
     }
-    if (needsImage && !form.image) {
+    if (needsImage && !form.images.length) {
       notify("error", "Choose a product image.");
       return;
     }
@@ -284,6 +308,7 @@ export default function Inventory() {
         size: v.size.trim(),
         price: Number(v.price),
         stock: Number(v.stock),
+        imageIndex: v.imageIndex === "" ? null : Number(v.imageIndex),
       }));
     } else {
       if (form.price === "" || Number(form.price) < 0) {
@@ -295,7 +320,7 @@ export default function Inventory() {
         return;
       }
       variants = [
-        { color: "Default", size: "One size", price: Number(form.price), stock: Number(form.stock) },
+        { color: "Default", size: "One size", price: Number(form.price), stock: Number(form.stock), imageIndex: null },
       ];
     }
 
@@ -304,7 +329,7 @@ export default function Inventory() {
     payload.append("description", description);
     payload.append("category", form.category);
     payload.append("variants", JSON.stringify(variants));
-    if (form.image) payload.append("image", form.image);
+    form.images.forEach((image) => payload.append("images", image));
 
     setSaving(true);
     try {
@@ -343,7 +368,9 @@ export default function Inventory() {
     }
   };
 
-  const previewSrc = filePreview || (editing ? getImageUrl(editing) : "");
+  const existingGallery = editing ? (editing.images?.length ? editing.images : [editing.imgUrl].filter(Boolean)) : [];
+  const galleryPreview = form.images.length ? filePreviews : existingGallery.map(getImageUrl);
+  const galleryCount = form.images.length || existingGallery.length;
 
   /* ---------- render ---------- */
 
@@ -565,37 +592,36 @@ export default function Inventory() {
                 </div>
 
                 <div className="inventory-field">
-                  <label htmlFor="product-image">Product image {(!editing || !editing.imgUrl) && <em>*</em>}</label>
+                  <label htmlFor="product-image">Product gallery {(!editing || !(editing.images?.length || editing.imgUrl)) && <em>*</em>}</label>
                   <label htmlFor="product-image" className="inventory-image-upload">
-                    <input id="product-image" type="file" accept="image/*" onChange={handleImageChange} aria-describedby="product-image-help" />
-                    {previewSrc ? (
-                      <div className="inventory-image-preview">
-                        <img src={previewSrc} alt="Product preview" />
-                        <span>{form.image?.name || "Current image"}</span>
-                      </div>
-                    ) : (
-                      <div className="inventory-image-placeholder">
-                        <Icon name="upload" size={24} />
-                        <strong>Choose an image</strong>
-                        <span>Click to browse your device</span>
-                      </div>
-                    )}
+                    <input id="product-image" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleImageChange} aria-describedby="product-image-help" />
+                    <div className="inventory-image-placeholder">
+                      <Icon name="upload" size={24} />
+                      <strong>Choose up to 4 product images</strong>
+                      <span>Main image plus up to 3 additional views</span>
+                    </div>
                   </label>
+                  {galleryPreview.length > 0 && (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(88px,1fr))", gap: 10, marginTop: 12 }}>
+                      {galleryPreview.map((src, index) => (
+                        <div key={index} style={{ border: "1px solid var(--inv-border,#ddd)", borderRadius: 10, padding: 6 }}>
+                          <img src={src} alt={`Product view ${index + 1}`} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 6 }} />
+                          <small>{index === 0 ? "Main image" : `Image ${index + 1}`}</small>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <span id="product-image-help" className="inventory-help">
-                    JPG, PNG, WebP or similar. Maximum 3 MB.
-                    {editing?.imgUrl && " Leave empty to keep the current image."}
+                    Select up to 4 JPG, PNG or WebP images. Images are resized to a maximum 1600px and compressed to WebP before upload.
+                    {editing && " Leave empty to keep the current gallery. Selecting new images replaces the gallery."}
                   </span>
-                  {form.image && (
-                    <button
-                      type="button"
-                      className="inventory-secondary-btn"
-                      onClick={() => {
-                        setField("image", null);
-                        const input = document.getElementById("product-image");
-                        if (input) input.value = "";
-                      }}
-                    >
-                      {editing ? "Use current image" : "Remove image"}
+                  {form.images.length > 0 && (
+                    <button type="button" className="inventory-secondary-btn" onClick={() => {
+                      setField("images", []);
+                      const input = document.getElementById("product-image");
+                      if (input) input.value = "";
+                    }}>
+                      {editing ? "Keep current gallery" : "Clear selected images"}
                     </button>
                   )}
                 </div>
@@ -686,6 +712,15 @@ export default function Inventory() {
                           <div className="inventory-field">
                             <label htmlFor={`variant-stock-${index}`}>Stock <em>*</em></label>
                             <input id={`variant-stock-${index}`} type="number" min="0" step="1" value={variant.stock} onChange={(e) => updateVariant(index, "stock", e.target.value)} placeholder="e.g. 10" required />
+                          </div>
+                          <div className="inventory-field">
+                            <label htmlFor={`variant-image-${index}`}>Variant image</label>
+                            <select id={`variant-image-${index}`} value={variant.imageIndex} onChange={(e) => updateVariant(index, "imageIndex", e.target.value)}>
+                              <option value="">Use main product gallery</option>
+                              {Array.from({ length: galleryCount }, (_, imageIndex) => (
+                                <option key={imageIndex} value={String(imageIndex)}>Image {imageIndex + 1}{imageIndex === 0 ? " · Main" : ""}</option>
+                              ))}
+                            </select>
                           </div>
                         </div>
                       </div>
