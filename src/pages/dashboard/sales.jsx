@@ -137,6 +137,7 @@ useEffect(() => {
                 <div className="lm-order__right">
                   <strong>{formatPrice(o.subtotal)}</strong>
                   <DisputeBadge dispute={o.dispute} onChanged={reload} />
+                  {o.dispute?.resolution && <p className="lm-seller-finance__note">Dispute decision: {String(o.dispute.resolution.outcome || o.dispute.status).replace(/_/g, " ")} {Number(o.dispute.resolution.refundAmount || 0) > 0 ? "· Buyer refund " + formatPrice(o.dispute.resolution.refundAmount) : ""} {o.dispute.resolution.returnRequired ? "· Product return: " + String(o.dispute.resolution.returnDirection || "").replace(/_/g, " ") : ""} {o.dispute.resolution.returnNote || ""}</p>}
                   <StatusBadge status={o.status} />
                 </div>
               </div>
