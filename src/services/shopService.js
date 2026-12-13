@@ -14,6 +14,11 @@ export async function getProducts(params = {}) {
   };
 }
 
+export async function getBestSellingProducts() {
+  const { data } = await axiosPublic.get("/products/best-selling");
+  return Array.isArray(data) ? data : data.products || [];
+}
+
 export async function getCategories() {
   const { data } = await axiosPublic.get("/categories");
   const categories = Array.isArray(data) ? data : data.categories || [];
