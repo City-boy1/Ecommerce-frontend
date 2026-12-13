@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getPaymentOversight, getSellerPayouts, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout } from "../../services/adminService";
+import { getPaymentOversight, getSellerPayouts, initiateOrderRefund, getRefundBanks, retryOrderRefund, reconcileOrderRefund, initiateSellerPayout, retrySellerPayout, reconcileSellerPayout, finalizeSellerPayout } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -34,6 +34,7 @@ export default function Payments() {
   const [payoutStatus, setPayoutStatus] = useState("eligible");
   const [payoutPage, setPayoutPage] = useState(1);
   const [payoutBusy, setPayoutBusy] = useState("");
+  const [transferOtps, setTransferOtps] = useState({});
   const [payoutMessage, setPayoutMessage] = useState("");
   const [refundOrder, setRefundOrder] = useState(null);
   const [refundSubOrder, setRefundSubOrder] = useState(null);
@@ -73,6 +74,20 @@ export default function Payments() {
       payoutData.reload();
     } finally { setPayoutBusy(""); }
   };
+  const handleFinalizeSellerPayout = async (row) => {
+    const otp = String(transferOtps[row._id] || "").trim();
+    if (!/^\d{6}$/.test(otp)) { setPayoutMessage("Enter the six-digit Paystack approval code."); return; }
+    if (payoutBusy) return;
+    setPayoutBusy(row._id); setPayoutMessage("");
+    try {
+      const result = await finalizeSellerPayout(row._id, otp);
+      setPayoutMessage(result.message || "Paystack approval submitted. Refresh the payout status for confirmation.");
+      setTransferOtps((value) => ({ ...value, [row._id]: "" }));
+      payoutData.reload(); reload();
+    } catch (err) { setPayoutMessage(err?.response?.data?.message || "Could not finalize this Paystack transfer."); }
+    finally { setPayoutBusy(""); }
+  };
+
   const handleReconcileRefund = async (row, refund) => {
     if (refundBusy) return;
     setRefundBusy(refund.reference); setRefundMessage("");
