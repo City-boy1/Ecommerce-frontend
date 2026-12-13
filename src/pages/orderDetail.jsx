@@ -245,6 +245,10 @@ export default function OrderDetail() {
             <span>Delivery</span>
             <strong>{order.deliveryFee ? formatPrice(order.deliveryFee) : "Confirmed on order"}</strong>
           </div>
+          <div className="lm-od__row">
+            <span>Paystack processing fee</span>
+            <strong>{formatPrice(order.payment?.processingFee || 0)}</strong>
+          </div>
           <div className="lm-od__row lm-od__row--total">
             <span>Total</span>
             <strong>{formatPrice(order.grandTotal)}</strong>
