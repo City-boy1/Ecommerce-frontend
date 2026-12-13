@@ -144,6 +144,7 @@ useEffect(() => {
 
               <div className="lm-sub">
                 <OrderTimeline status={o.status} timeline={o.timeline} />
+                {o.status === "cancelled" && <p className="lm-order__meta">Cancelled by {o.cancelledBy?.name || (o.cancelledByRole ? o.cancelledByRole[0].toUpperCase() + o.cancelledByRole.slice(1) : "Unknown")}{o.cancelledAt ? ` · ${formatDate(o.cancelledAt)}` : ""}{o.timeline?.at(-1)?.note ? ` · Reason: ${o.timeline.at(-1).note}` : ""}</p>}
                 <div className="lm-items">
                   {(o.items || []).map((it, i) => (
                     <div key={i} className="lm-item">
@@ -154,7 +155,7 @@ useEffect(() => {
                   ))}
                 </div>
                 <section className="lm-seller-finance" aria-label="Your earnings for this order">
-                  <div className="lm-seller-finance__head"><strong>Your earnings</strong><span>{o.finance?.payoutStatus === "paid" ? "Paid" : o.finance?.payoutStatus === "test_completed" ? "Test transfer completed · no real money" : o.finance?.payoutStatus === "eligible" ? "Eligible for settlement" : o.finance?.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</span></div>
+                  <div className="lm-seller-finance__head"><strong>Your earnings</strong><span>{o.finance?.payoutStatus === "paid" ? "Paid" : o.finance?.payoutStatus === "cancelled" ? "Cancelled · refund completed" : o.finance?.payoutStatus === "test_completed" ? "Test transfer completed · no real money" : o.finance?.payoutStatus === "eligible" ? "Eligible for settlement" : o.finance?.payoutStatus === "held" ? "On hold" : "Not yet eligible"}</span></div>
                   <div className="lm-seller-finance__grid">
                     <div><small>Product subtotal</small><strong>{formatPrice(o.subtotal)}</strong></div>
                     <div><small>LUMORA fee ({(Number(o.finance?.commissionRateBps ?? 1500) / 100).toString()}%)</small><strong>{formatPrice(o.finance?.platformFee || 0)}</strong></div>
