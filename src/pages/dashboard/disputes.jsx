@@ -14,8 +14,8 @@ import "../../css/adminOversight.css";
 // The three ways an admin can close a dispute (Part 3 §6.4).
 const OUTCOMES = [
   { value: "resolved_refund", title: "Refund buyer (full or partial)", text: "Choose the exact amount to return. The remaining seller balance can be paid after the refund is confirmed." },
-  { value: "resolved_no_action", title: "Release seller payment", text: "The seller did nothing wrong, or the claim can't be supported." },
-  { value: "closed", title: "Close without a decision", text: "Duplicate, withdrawn or handled elsewhere." },
+  { value: "resolved_no_action", title: "Release seller payment", text: "The claim is not supported. Release the seller balance when payout conditions are met." },
+  { value: "closed", title: "Close without a decision", text: "Close without a refund; any eligible seller balance can continue." },
 ];
 
 function ResolveDialog({ dispute, onClose, onDone }) {
