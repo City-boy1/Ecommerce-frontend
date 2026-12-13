@@ -37,13 +37,19 @@ function ResolveDialog({ dispute, onClose, onDone }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [busy, onClose]);
 
+  const chooseOutcome = (value) => {
+    setStatus(value);
+    if (value === "resolved_refund") setRefundAmount(String(dispute.subOrder?.refundableAmount || ""));
+  };
+
   const submit = async () => {
     if (!status) return setErr("Choose an outcome.");
+    if (status === "resolved_refund" && (!Number.isFinite(Number(refundAmount)) || Number(refundAmount) <= 0 || Number(refundAmount) > Number(dispute.subOrder?.refundableAmount || 0))) return setErr("Enter a refund amount within the remaining seller balance.");
     if (note.trim().length < 3) return setErr("Add a short note. Both sides will see it.");
     setErr("");
     setBusy(true);
     try {
-      await resolveDispute(dispute._id, { status, adminNote: note.trim() });
+      await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? Number(refundAmount) : 0, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
       notify.success("Dispute resolved. Both sides were notified.");
       onDone();
     } catch (e) {
@@ -64,7 +70,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
         <div role="radiogroup" aria-label="Outcome">
           {OUTCOMES.map((o) => (
             <label className="lm-ao-radio" key={o.value}>
-              <input type="radio" name="outcome" value={o.value} checked={status === o.value} onChange={() => setStatus(o.value)} />
+              <input type="radio" name="outcome" value={o.value} checked={status === o.value} onChange={() => chooseOutcome(o.value)} />
               <div>
                 <strong>{o.title}</strong>
                 <span>{o.text}</span>
