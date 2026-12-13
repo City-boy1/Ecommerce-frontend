@@ -80,6 +80,20 @@ export async function getSellerPayouts(params) {
   const { data } = await axiosPrivate.get("/admin/payouts", { params: clean(params) });
   return data;
 }
+export async function initiateSellerPayout(id) {
+  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/initiate`);
+  return data;
+}
+
+export async function retrySellerPayout(id) {
+  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/retry`);
+  return data;
+}
+
+export async function reconcileSellerPayout(id) {
+  const { data } = await axiosPrivate.post(`/admin/sub-orders/${id}/payout/reconcile`);
+  return data;
+}
 export async function recordSellerPayoutPaid(id, { transferReference, note = "" }) {
   const { data } = await axiosPrivate.patch(`/admin/sub-orders/${id}/payout/paid`, { transferReference, note });
   return data;
