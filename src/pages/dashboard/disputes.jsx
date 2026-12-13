@@ -22,6 +22,10 @@ function ResolveDialog({ dispute, onClose, onDone }) {
   const notify = useNotify();
   const [status, setStatus] = useState("");
   const [note, setNote] = useState("");
+  const [refundAmount, setRefundAmount] = useState(String(dispute.subOrder?.refundableAmount || ""));
+  const [returnRequired, setReturnRequired] = useState(false);
+  const [returnDirection, setReturnDirection] = useState("buyer_to_seller");
+  const [returnNote, setReturnNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const boxRef = useRef(null);
