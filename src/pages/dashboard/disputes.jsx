@@ -20,7 +20,7 @@ const OUTCOMES = [
 
 function ResolveDialog({ dispute, onClose, onDone }) {
   const notify = useNotify();
-  const [status, setStatus] = useState(dispute.status === "resolving_refund" ? "resolved_refund" : "");
+  const [status, setStatus] = useState(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed") ? "resolved_refund" : "");
   const [note, setNote] = useState("");
   const [refundAmount, setRefundAmount] = useState(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
   const [returnRequired, setReturnRequired] = useState(false);
@@ -44,7 +44,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
   const submit = async () => {
     if (!status) return setErr("Choose an outcome.");
-    if (status === "resolved_refund" && dispute.status !== "resolving_refund" && (!Number.isFinite(Number(refundAmount)) || Number(refundAmount) <= 0 || Number(refundAmount) > Number(dispute.subOrder?.refundableAmount || 0))) return setErr("Enter a refund amount within the remaining seller balance.");
+    if (status === "resolved_refund" && !["resolving_refund", "resolved_refund"].includes(dispute.status) && (!Number.isFinite(Number(refundAmount)) || Number(refundAmount) <= 0 || Number(refundAmount) > Number(dispute.subOrder?.refundableAmount || 0))) return setErr("Enter a refund amount within the remaining seller balance.");
     if (note.trim().length < 3) return setErr("Add a short note. Both sides will see it.");
     setErr("");
     setBusy(true);
@@ -70,7 +70,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
         <div role="radiogroup" aria-label="Outcome">
           {OUTCOMES.map((o) => (
             <label className="lm-ao-radio" key={o.value}>
-              <input type="radio" name="outcome" value={o.value} checked={status === o.value} disabled={dispute.status === "resolving_refund" && o.value !== "resolved_refund"} onChange={() => chooseOutcome(o.value)} />
+              <input type="radio" name="outcome" value={o.value} checked={status === o.value} disabled={(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed")) && o.value !== "resolved_refund"} onChange={() => chooseOutcome(o.value)} />
               <div>
                 <strong>{o.title}</strong>
                 <span>{o.text}</span>
@@ -103,7 +103,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
         <div className="lm-modal__actions">
           <button className="lm-btn lm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="lm-btn" onClick={submit} disabled={busy}>{busy ? (dispute.status === "resolving_refund" ? "Resuming refund…" : "Submitting decision…") : (dispute.status === "resolving_refund" ? "Continue refund resolution" : "Save decision")}</button>
+          <button className="lm-btn" onClick={submit} disabled={busy}>{busy ? ((dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed")) ? "Resuming refund…" : "Submitting decision…") : ((dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed")) ? "Continue refund resolution" : "Save decision")}</button>
         </div>
       </div>
     </div>
@@ -189,9 +189,9 @@ export default function Disputes() {
               )}
 
               {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
-              {(d.status === "open" || d.status === "resolving_refund") && (
+              {(d.status === "open" || d.status === "resolving_refund" || (d.status === "resolved_refund" && d.subOrder?.refundStatus === "failed")) && (
                 <div className="lm-ao-dfoot">
-                  <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>{d.status === "resolving_refund" ? "Continue refund" : "Resolve"}</button>
+                  <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>{(d.status === "resolving_refund" || d.status === "resolved_refund") ? "Retry refund" : "Resolve"}</button>
                 </div>
               )}
             </article>
