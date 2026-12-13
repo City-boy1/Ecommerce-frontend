@@ -11,6 +11,8 @@ import "../../css/tokens.css";
 import "../../css/dashboardUi.css";
 import "../../css/adminOversight.css";
 
+// resolving_refund keeps an interrupted Paystack refund visible and resumable.
+
 // The three ways an admin can close a dispute (Part 3 §6.4).
 const OUTCOMES = [
   { value: "resolved_refund", title: "Refund buyer (full or partial)", text: "Choose the exact amount to return. The remaining seller balance can be paid after the refund is confirmed." },
