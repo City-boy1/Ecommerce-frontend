@@ -31,7 +31,7 @@ export default function Payments() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [payoutStatus, setPayoutStatus] = useState("eligible");
+  const [payoutStatus, setPayoutStatus] = useState("");
   const [payoutPage, setPayoutPage] = useState(1);
   const [payoutBusy, setPayoutBusy] = useState("");
   const [transferOtps, setTransferOtps] = useState({});
@@ -154,7 +154,7 @@ export default function Payments() {
 
       <section className="lm-pay-activity lm-pay-settlements">
         <div className="lm-pay-activity__head"><div><span className="lm-pay-eyebrow">SELLER PAYOUTS</span><h2>Payouts</h2><p>Pay eligible sellers directly from LUMORA and track Paystack confirmation here.</p></div>
-          <label><span>Status</span><select className="lm-select" value={payoutStatus} onChange={e => { setPayoutStatus(e.target.value); setPayoutPage(1); }}><option value="eligible">Ready to pay</option><option value="queued">Awaiting record</option><option value="held">On hold</option><option value="paid">Paid</option></select></label>
+          <label><span>Status</span><select className="lm-select" value={payoutStatus} onChange={e => { setPayoutStatus(e.target.value); setPayoutPage(1); }}><option value="">All payouts</option><option value="eligible">Ready to pay</option><option value="queued">Awaiting record</option><option value="held">On hold</option><option value="paid">Paid</option></select></label>
         </div>
         {payoutMessage && <p role="status" className="lm-pay-disclaimer">{payoutMessage}</p>}
         {payoutData.loading && !payoutData.data && <RowSkeleton rows={3} height={68} />}{payoutData.error && !payoutData.data && <ErrorState onRetry={payoutData.reload} text="We couldn’t load seller payouts." /> }
