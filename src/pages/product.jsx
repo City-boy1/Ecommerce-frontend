@@ -20,6 +20,7 @@ export default function ProductPage() {
   const [imgIndex, setImgIndex] = useState(0);
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
+  const [selectedAttributes, setSelectedAttributes] = useState({});
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
@@ -36,6 +37,7 @@ export default function ProductPage() {
         const first = (d.product.variants || []).find((v) => v.stock > 0) || (d.product.variants || [])[0];
         setColor(first?.color || "");
         setSize(first?.size || "");
+        setSelectedAttributes(first?.attributes ? { ...first.attributes } : {});
         const gallery = d.product.images?.length ? d.product.images : [d.product.imgUrl].filter(Boolean);
         const firstImageIndex = first?.imageUrl ? gallery.indexOf(first.imageUrl) : -1;
         if (firstImageIndex >= 0) setImgIndex(firstImageIndex);
@@ -52,11 +54,14 @@ export default function ProductPage() {
   const product = detail?.product;
   const variants = product?.variants || [];
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants]);
+  const attributeKeys = useMemo(() => unique(variants.flatMap((v) => Object.keys(v.attributes || {}))), [variants]);
   const sizesForColor = useMemo(
     () => variants.filter((v) => !color || v.color === color),
     [variants, color]
   );
-  const variant = variants.find((v) => (v.color || "") === color && (v.size || "") === size);
+  const variant = attributeKeys.length
+    ? variants.find((v) => attributeKeys.every((key) => String(v.attributes?.[key] || "") === String(selectedAttributes[key] || "")))
+    : variants.find((v) => (v.color || "") === color && (v.size || "") === size);
   const maxQty = variant ? Math.max(0, variant.stock) : 0;
 
   // keep the chosen size valid when colour changes
@@ -123,7 +128,7 @@ export default function ProductPage() {
       return;
     }
     try {
-      addItem({ productId: product._id, color: variant.color || "", size: variant.size || "", quantity: qty });
+      addItem({ productId: product._id, variantId: variant._id, attributes: variant.attributes || {}, color: variant.color || "", size: variant.size || "", quantity: qty });
       setAdded(true);
     } catch {
       setError("Could not add to cart. Please try again.");
@@ -183,7 +188,36 @@ export default function ProductPage() {
 
             <div className="lm-pd__price">{price}</div>
 
-            {colors.length > 0 && (
+            {attributeKeys.map((key) => {
+              const values = unique(variants.map((item) => item.attributes?.[key]));
+              const label = key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+              return (
+                <div className="lm-opt" key={key}>
+                  <h3>{label}<b>{selectedAttributes[key] || "Choose"}</b></h3>
+                  <div className="lm-chips">
+                    {values.map((value) => {
+                      const compatible = variants.filter((item) =>
+                        attributeKeys.every((otherKey) => otherKey === key || String(item.attributes?.[otherKey] || "") === String(selectedAttributes[otherKey] || ""))
+                      );
+                      const available = compatible.some((item) => String(item.attributes?.[key] || "") === String(value) && item.stock > 0);
+                      return (
+                        <button key={value} type="button" className="lm-chip" aria-pressed={selectedAttributes[key] === value} disabled={!available} onClick={() => {
+                          const next = compatible.find((item) => String(item.attributes?.[key] || "") === String(value) && item.stock > 0)
+                            || compatible.find((item) => String(item.attributes?.[key] || "") === String(value));
+                          if (!next) return;
+                          setSelectedAttributes({ ...(next.attributes || {}) });
+                          const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
+                          const index = next.imageUrl ? gallery.indexOf(next.imageUrl) : -1;
+                          if (index >= 0) setImgIndex(index);
+                        }}>{value}</button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
+            {!attributeKeys.length && colors.length > 0 && (
               <div className="lm-opt">
                 <h3>Colour<b>{color}</b></h3>
                 <div className="lm-chips">
@@ -206,7 +240,7 @@ export default function ProductPage() {
               </div>
             )}
 
-            {sizesForColor.some((v) => v.size) && (
+            {!attributeKeys.length && sizesForColor.some((v) => v.size) && (
               <div className="lm-opt">
                 <h3>Size<b>{size}</b></h3>
                 <div className="lm-chips">
