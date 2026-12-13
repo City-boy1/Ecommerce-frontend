@@ -5,10 +5,52 @@ import "../../css/inventory.css";
 import "../../css/categoryPayoutPolish.css";
 import { categoryImageUrl } from "../../utils/categoryImage";
 
-const DEFAULT_OPTIONS = JSON.stringify([
-  { key: "size", label: "Size", options: ["S", "M", "L", "XL"], required: true },
-  { key: "color", label: "Color", options: ["Black", "White", "Other"], required: false }
-], null, 2);
+const OPTION_PRESETS = {
+  none: [],
+  clothing: [
+    { key: "size", label: "Size", options: ["XS", "S", "M", "L", "XL", "XXL", "One size"], required: true },
+    { key: "color", label: "Colour", options: [], required: false },
+  ],
+  footwear: [
+    { key: "size", label: "Shoe size", options: ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"], required: true },
+    { key: "color", label: "Colour", options: [], required: false },
+  ],
+  electronics: [
+    { key: "storage", label: "Storage", options: ["32GB", "64GB", "128GB", "256GB", "512GB", "1TB"], required: true },
+    { key: "color", label: "Colour", options: [], required: false },
+  ],
+  computers: [
+    { key: "ram", label: "RAM", options: ["4GB", "8GB", "16GB", "32GB", "64GB"], required: true },
+    { key: "storage", label: "Storage", options: ["128GB", "256GB", "512GB", "1TB", "2TB"], required: true },
+  ],
+  accessories: [{ key: "color", label: "Colour", options: [], required: false }],
+};
+
+const presetFromAttributes = (attributes = []) => {
+  const keys = (attributes || []).map((item) => item.key).sort().join(",");
+  if (!keys) return "none";
+  if (keys.includes("ram") || keys.includes("processor")) return "computers";
+  if (keys.includes("storage")) return "electronics";
+  if (keys.includes("size") && attributes.some((item) => /shoe/i.test(item.label))) return "footwear";
+  if (keys.includes("size")) return "clothing";
+  if (keys.includes("color") || keys.includes("material")) return "accessories";
+  return "custom";
+};
+
+const parseCustomOptions = (value) => value.split("\\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+  const [rawLabel, rawValues = ""] = line.split(":");
+  const label = rawLabel.trim().replace(/\\?$/, "");
+  const key = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  if (!key || !label) throw new Error("Each custom option needs a name before the colon.");
+  return { key, label, options: rawValues.split(",").map((item) => item.trim()).filter(Boolean), required: !rawLabel.trim().endsWith("?") };
+};
+
+const attributesFor = (preset, custom) => {
+  if (preset === "custom") return parseCustomOptions(custom);
+  return OPTION_PRESETS[preset] || [];
+};
+
+const customTextFor = (attributes = []) => attributes.map((item) => `${item.required === false ? item.label + "?" : item.label}: ${(item.options || []).join(", ")}`).join("\\n");
 
 export default function Categories() {
   const toast = useToast();
@@ -19,13 +61,15 @@ export default function Categories() {
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [parent, setParent] = useState("");
-  const [attributes, setAttributes] = useState("[]");
+  const [optionsPreset, setOptionsPreset] = useState("none");
+  const [customOptions, setCustomOptions] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editParent, setEditParent] = useState("");
-  const [editAttributes, setEditAttributes] = useState("[]");
+  const [editOptionsPreset, setEditOptionsPreset] = useState("none");
+  const [editCustomOptions, setEditCustomOptions] = useState("");
   const [editImageFile, setEditImageFile] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [expandedIds, setExpandedIds] = useState([]);
@@ -64,8 +108,8 @@ export default function Categories() {
     event.preventDefault();
     if (!name.trim()) return;
     let parsed;
-    try { parsed = JSON.parse(attributes || "[]"); }
-    catch { toastRef.current?.error?.("Product options must be valid JSON."); return; }
+    try { parsed = attributesFor(optionsPreset, customOptions); }
+    catch (error) { toastRef.current?.error?.(error.message); return; }
     setAdding(true);
     try {
       const payload = new FormData();
@@ -74,7 +118,7 @@ export default function Categories() {
       payload.append("variantAttributes", JSON.stringify(parsed));
       if (imageFile) payload.append("image", imageFile);
       await axiosPrivate.post("/admin/categories", payload);
-      setName(""); setParent(""); setAttributes("[]"); setImageFile(null);
+      setName(""); setParent(""); setOptionsPreset("none"); setCustomOptions(""); setImageFile(null);
       toastRef.current?.success?.("Category created. Sellers can now choose it.");
       await load();
     } catch (err) {
@@ -86,15 +130,15 @@ export default function Categories() {
     setEditingId(item._id);
     setEditName(item.name);
     setEditParent(item.parent ? String(item.parent) : "");
-    setEditAttributes(JSON.stringify(item.variantAttributes || [], null, 2));
+    const preset = presetFromAttributes(item.variantAttributes || []);\n    setEditOptionsPreset(preset);\n    setEditCustomOptions(preset === "custom" ? customTextFor(item.variantAttributes || []) : "");
     setEditImageFile(null);
   };
 
   const saveEdit = async (id) => {
     if (!editName.trim()) return;
     let parsed;
-    try { parsed = JSON.parse(editAttributes || "[]"); }
-    catch { toastRef.current?.error?.("Product options must be valid JSON."); return; }
+    try { parsed = attributesFor(editOptionsPreset, editCustomOptions); }
+    catch (error) { toastRef.current?.error?.(error.message); return; }
     setBusyId(id);
     try {
       const payload = new FormData();
@@ -177,7 +221,7 @@ export default function Categories() {
               <label>Parent department<select value={editParent} onChange={(e) => setEditParent(e.target.value)}><option value="">Top-level department</option>{roots.filter((root) => String(root._id) !== String(item._id)).map((root) => <option key={root._id} value={root._id}>{root.name}</option>)}</select></label>
               <label className="lm-category-upload">Replace category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setEditImageFile)} /></label>
               {editImageFile && <small>{editImageFile.name} · {Math.ceil(editImageFile.size / 1024)} KB</small>}
-              <label>Variant attributes (JSON)<textarea rows={5} value={editAttributes} onChange={(e) => setEditAttributes(e.target.value)} spellCheck="false" /></label>
+              <label>Product options<select value={editOptionsPreset} onChange={(e) => setEditOptionsPreset(e.target.value)}><option value="none">No variants</option><option value="clothing">Clothing — size and colour</option><option value="footwear">Footwear — shoe size and colour</option><option value="electronics">Electronics — storage and colour</option><option value="computers">Computers — RAM and storage</option><option value="accessories">Accessories — colour</option><option value="custom">Custom options</option></select></label>{editOptionsPreset === "custom" && <label className="lm-category-custom-options">Custom options<textarea rows={4} value={editCustomOptions} onChange={(e) => setEditCustomOptions(e.target.value)} placeholder={"Storage: 64GB, 128GB, 256GB\\nColour?: Black, Silver"} /><small>One option per line. Use a ? after the name to make it optional.</small></label>}
             </div>
           </div>
         )}
@@ -206,10 +250,18 @@ export default function Categories() {
               <option value="">Top-level department</option>
               {roots.map((root) => <option key={root._id} value={root._id}>{root.name}</option>)}
             </select>
-            <label htmlFor="new-category-options">Variant attributes (JSON)</label>
-            <textarea id="new-category-options" rows={5} value={attributes} onChange={(e) => setAttributes(e.target.value)} spellCheck="false" />
-            <small className="inventory-help">Use [] for no variants. For clothing, define size and colour; for phones, define storage and colour. {DEFAULT_OPTIONS.length > 0 ? "Example structure is shown below." : ""}</small>
-            <pre className="lm-category-example">{DEFAULT_OPTIONS}</pre>
+            <label htmlFor="new-category-options">Product options</label>
+            <select id="new-category-options" value={optionsPreset} onChange={(e) => setOptionsPreset(e.target.value)}>
+              <option value="none">No variants — one price and stock</option>
+              <option value="clothing">Clothing — size and colour</option>
+              <option value="footwear">Footwear — shoe size and colour</option>
+              <option value="electronics">Electronics — storage and colour</option>
+              <option value="computers">Computers — RAM and storage</option>
+              <option value="accessories">Accessories — colour</option>
+              <option value="custom">Custom options</option>
+            </select>
+            {optionsPreset === "custom" && <label className="lm-category-custom-options">Custom options<textarea rows={4} value={customOptions} onChange={(e) => setCustomOptions(e.target.value)} placeholder={"Storage: 64GB, 128GB, 256GB\\nColour?: Black, Silver"} /><small>One option per line. Use a ? after the name to make it optional.</small></label>}
+            <small className="inventory-help">Choose a ready-made setup or leave it as no variants. Phones use storage — never clothing sizes.</small>
             <label className="lm-category-upload">Upload category image (max 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseImage(e.target.files?.[0], setImageFile)} /></label>
             {imageFile && <small>Selected: {imageFile.name} · {Math.ceil(imageFile.size / 1024)} KB</small>}
             
