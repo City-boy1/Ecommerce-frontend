@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getCategories, getProducts } from "../services/shopService";
+import { getCategories, getProducts, getBestSellingProducts } from "../services/shopService";
 import { categoryImageFor } from "../utils/categoryImage";
 import ProductCard from "../components/shop/ProductCard";
 import { useNotify } from "../hooks/useNotify";
@@ -86,6 +86,7 @@ export default function HomePage() {
   const notify = useNotify();
   const [categories, setCategories] = useState([]);
   const [newest, setNewest] = useState([]);
+  const [bestSelling, setBestSelling] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -100,16 +101,18 @@ export default function HomePage() {
     // Each request fails on its own, so one bad call never blanks the page.
     Promise.all([
       getCategories().catch(() => []),
-      getProducts({ sort: "newest", limit: 8, inStock: true }).catch(() => ({ products: [] })),
-      getProducts({ sort: "rating", minRating: 3, limit: 4, inStock: true }).catch(() => ({ products: [] })),
+      getProducts({ sort: "newest", page: 1, limit: 8, inStock: true }).catch(() => ({ products: [] })),
+      getProducts({ sort: "rating", minRating: 4, page: 1, limit: 8, inStock: true }).catch(() => ({ products: [] })),
+      getBestSellingProducts().catch(() => []),
     ]).then(([cats, fresh, rated]) => {
       if (cancelled) return;
       // Featured categories first when any exist, then by `order` from the server.
       const departments = cats.filter((category) => !category.parent)
         .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.name.localeCompare(b.name));
       const featured = departments.filter((category) => category.featured);
-      setCategories((featured.length ? featured : departments).slice(0, 8));
+      setCategories((featured.length ? featured : departments).slice(0, 4));
       setNewest(fresh.products);
+      setBestSelling(best);
       setTopRated(rated.products);
       setLoading(false);
     });
@@ -200,6 +203,37 @@ export default function HomePage() {
         ))}
       </section>
 
+
+
+      <ProductRow
+        eyebrow="JUST IN"
+        title="New arrivals"
+        description="Fresh from our sellers this week."
+        to="/shop?sort=newest"
+        linkLabel="Shop new arrivals"
+        products={newest}
+        loading={loading}
+      />
+
+      <ProductRow
+        eyebrow="LOVED BY BUYERS"
+        title="Top rated"
+        to="/shop?sort=rating"
+        linkLabel="See top rated"
+        products={topRated}
+        loading={false}
+      />
+
+      <ProductRow
+        eyebrow="BUYER FAVOURITES"
+        title="Best sellers"
+        description="Products buyers have actually received and loved."
+        to="/shop"
+        linkLabel="Explore the marketplace"
+        products={bestSelling}
+        loading={false}
+      />
+
       {/* CATEGORIES (hidden when there are none) */}
       {categories.length > 0 && (
         <section className="home-section">
@@ -220,25 +254,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
-      <ProductRow
-        eyebrow="JUST IN"
-        title="New arrivals"
-        description="Fresh from our sellers this week."
-        to="/shop?sort=newest"
-        linkLabel="Shop new arrivals"
-        products={newest}
-        loading={loading}
-      />
-
-      <ProductRow
-        eyebrow="LOVED BY BUYERS"
-        title="Top rated"
-        to="/shop?sort=rating"
-        linkLabel="See top rated"
-        products={topRated}
-        loading={false}
-      />
 
       {/* SELLER CALL TO ACTION: guests and buyers */}
       {canBecomeSeller && (
