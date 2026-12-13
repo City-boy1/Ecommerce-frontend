@@ -127,3 +127,46 @@
 @media (prefers-reduced-motion: reduce) {
   .home-category-card img, .home-button, .home-category-arrow { transition: none; }
 }
+
+/* Lumora homepage visual refinement */
+.home-page { --lm-radius: 16px; --lm-radius-sm: 10px; }
+.home-page .lm-badge, .home-page .lm-heart { border-radius: 999px; }
+.home-hero { max-width: 1360px; padding-top: clamp(42px,6vw,78px); padding-bottom: clamp(38px,5vw,64px); gap: clamp(32px,5vw,72px); }
+.home-hero-content h1 { max-width: 650px; font-size: clamp(40px,5.5vw,72px); letter-spacing: -.045em; }
+.home-hero-content > p { max-width: 470px; color: #62605d; }
+.home-hero-visual { border-radius: 20px; aspect-ratio: 1.08 / 1; box-shadow: 0 22px 60px rgba(17,17,17,.10); }
+.home-hero-image { object-position: center; }
+.home-hero-caption { left: 24px; right: 24px; bottom: 22px; }
+.home-benefits { border-top: 1px solid var(--inv-border); border-bottom: 1px solid var(--inv-border); }
+.home-benefit-icon { border-radius: 50%; }
+.home-section { padding-top: clamp(54px,6vw,82px); }
+.home-section-heading { margin-bottom: 26px; }
+.home-category-grid { gap: 18px; }
+.home-category-card { border-radius: 15px; aspect-ratio: 4 / 4.7; box-shadow: 0 8px 26px rgba(17,17,17,.06); }
+.home-category-card img { transition: transform .55s ease; }
+.home-category-overlay { padding: 20px; }
+.home-category-arrow { border-radius: 50%; }
+.home-editorial { border-radius: 18px; overflow: hidden; }
+.home-editorial-image { min-height: 400px; }
+.home-editorial-content { border-radius: 0; }
+.home-newsletter { margin-top: 76px; }
+.home-newsletter-form input, .home-newsletter-form button { border-radius: 9px; }
+.home-button { border-radius: 9px; }
+.home-category-card:focus-visible, .home-button:focus-visible, .home-underlined-link:focus-visible { outline: 3px solid rgba(148,118,83,.55); outline-offset: 3px; }
+@media (max-width: 1000px) {
+  .home-hero { grid-template-columns: 1fr 1fr; align-items: center; }
+  .home-hero-content h1 { font-size: clamp(38px,5vw,58px); }
+  .home-hero-visual { aspect-ratio: 4 / 4.6; }
+}
+@media (max-width: 760px) {
+  .home-hero { grid-template-columns: 1fr; }
+  .home-hero-visual { aspect-ratio: 16 / 10; }
+  .home-editorial { border-radius: 14px; }
+}
+@media (max-width: 640px) {
+  .home-hero-visual { border-radius: 14px; }
+  .home-category-card { border-radius: 12px; }
+  .home-category-arrow { border-radius: 50%; }
+  .home-editorial { border-radius: 13px; }
+  .home-newsletter-form input, .home-newsletter-form button { border-radius: 8px; }
+}
