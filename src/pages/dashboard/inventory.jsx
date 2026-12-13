@@ -305,7 +305,7 @@ export default function Inventory() {
         const invalidAttribute = categoryAttributes.some((definition) =>
           definition.required !== false && !String(v.attributes?.[definition.key] || "").trim()
         );
-        return invalidAttribute || v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 ||
+        return invalidAttribute || (!categoryHasVariants && (!v.color.trim() || !v.size.trim())) || v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 ||
           v.stock === "" || !Number.isInteger(Number(v.stock)) || Number(v.stock) < 0;
       });
       if (!form.variants.length || invalid) {
