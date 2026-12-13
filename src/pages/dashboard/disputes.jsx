@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PageHeader, Tabs, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import useAdminFetch from "../../hooks/useAdminFetch";
 import { useNotify } from "../../hooks/useNotify";
-import { getDisputes, resolveDispute } from "../../services/adminService";
+import { getDisputes, resolveDispute, resolveDisputeSplit } from "../../services/adminService";
 import { formatShort } from "../../utils/dateHelpers";
 import { formatPrice, getImageUrl } from "../../utils/productHelpers";
 import { DISPUTE_STATUS_LABEL, DISPUTE_TABS, REASON_LABEL } from "../../utils/disputeLabels";
@@ -15,14 +15,15 @@ import "../../css/adminOversight.css";
 
 // The three ways an admin can close a dispute (Part 3 §6.4).
 const OUTCOMES = [
-  { value: "resolved_refund", title: "Refund buyer (full or partial)", text: "Choose the exact amount to return. The remaining seller balance can be paid after the refund is confirmed." },
+  { value: "resolved_refund", title: "Refund buyer", text: "Return the selected amount. The remaining seller balance stays available for a separate payout decision." },
+  { value: "resolved_split", title: "Split between buyer and seller", text: "Refund the buyer's share, keep 15% commission on the seller's share, and pay the seller the remaining 85%." },
   { value: "resolved_no_action", title: "Release seller payment", text: "The claim is not supported. Release the seller balance when payout conditions are met." },
   { value: "closed", title: "Close without a decision", text: "Close without a refund; any eligible seller balance can continue." },
 ];
 
 function ResolveDialog({ dispute, onClose, onDone }) {
   const notify = useNotify();
-  const [status, setStatus] = useState(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed") ? "resolved_refund" : "");
+  const [status, setStatus] = useState(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed") ? "resolved_refund" : dispute.status === "resolving_split" ? "resolved_split" : "");
   const [note, setNote] = useState("");
   const [refundAmount, setRefundAmount] = useState(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
   const [splitMode, setSplitMode] = useState(dispute.resolution?.splitMode || "equal");
@@ -34,9 +35,13 @@ function ResolveDialog({ dispute, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const boxRef = useRef(null);
   const isResumingRefund = dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed");
+  const isResumingSplit = dispute.status === "resolving_split";
   const remaining = Number(dispute.subOrder?.refundableAmount || 0);
   const ratio = splitMode === "equal" ? 50 : Number(buyerSharePercent);
   const selectedRefund = splitMode === "amount" ? Number(refundAmount) : Math.round(remaining * 100 * ratio / 100) / 100;
+  const sellerGrossShare = Math.max(0, Math.round((remaining - selectedRefund) * 100) / 100);
+  const platformCommission = Math.round(sellerGrossShare * 15) / 100;
+  const sellerNetPayout = Math.round((sellerGrossShare - platformCommission) * 100) / 100;
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && !busy && onClose();
@@ -47,19 +52,26 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
   const chooseOutcome = (value) => {
     setStatus(value);
-    if (value === "resolved_refund") setRefundAmount(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
+    if (value === "resolved_refund" || value === "resolved_split") setRefundAmount(String(dispute.resolution?.refundAmount || dispute.subOrder?.refundableAmount || ""));
   };
 
   const submit = async () => {
+    if (isResumingSplit) return;
     if (!status) return setErr("Choose an outcome.");
-    if (status === "resolved_refund" && !isResumingRefund && splitMode === "ratio" && (!Number.isFinite(ratio) || ratio <= 0 || ratio >= 100)) return setErr("Enter a buyer share between 1% and 99%.");
-    if (status === "resolved_refund" && !isResumingRefund && (!Number.isFinite(selectedRefund) || selectedRefund <= 0 || selectedRefund > remaining)) return setErr("The selected buyer refund must be within the remaining seller balance.");
+    if ((status === "resolved_refund" || status === "resolved_split") && !isResumingRefund && splitMode === "ratio" && (!Number.isFinite(ratio) || ratio <= 0 || ratio >= 100)) return setErr("Enter a buyer share between 1% and 99%.");
+    if ((status === "resolved_refund" || status === "resolved_split") && !isResumingRefund && (!Number.isFinite(selectedRefund) || selectedRefund <= 0 || selectedRefund > remaining)) return setErr("The selected buyer refund must be within the remaining seller balance.");
     if (note.trim().length < 3) return setErr("Add a short note. Both sides will see it.");
     setErr("");
     setBusy(true);
     try {
-      await resolveDispute(dispute._id, { status, adminNote: note.trim(), refundAmount: status === "resolved_refund" ? (isResumingRefund ? Number(dispute.resolution?.refundAmount || refundAmount) : selectedRefund) : 0, splitMode, buyerSharePercent: splitMode === "ratio" ? ratio : splitMode === "equal" ? 50 : null, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() });
-      notify.success(status === "resolved_refund" ? "Buyer refund submitted. After Paystack confirms it, the seller's remaining net will be available in Payments for payout approval." : "Dispute decision saved. Check Payments to release the seller's eligible balance.");
+      const payload = { adminNote: note.trim(), splitMode, buyerSharePercent: splitMode === "ratio" ? ratio : splitMode === "equal" ? 50 : null, buyerShareAmount: selectedRefund, refundAmount: status === "resolved_refund" ? (isResumingRefund ? Number(dispute.resolution?.refundAmount || refundAmount) : selectedRefund) : 0, returnRequired, returnDirection: returnRequired ? returnDirection : "none", returnNote: returnNote.trim() };
+      if (status === "resolved_split") {
+        await resolveDisputeSplit(dispute._id, payload);
+        notify.success("Split saved. The seller's payout remains held until Paystack confirms the buyer refund; then payout follows your configured mode.");
+      } else {
+        await resolveDispute(dispute._id, { ...payload, status });
+        notify.success(status === "resolved_refund" ? "Buyer refund submitted. The remaining seller balance stays held until Paystack confirms it." : "Dispute decision saved. Check Payments for the seller's eligible balance.");
+      }
       onDone();
     } catch (e) {
       setErr(apiMessage(e, "We couldn't save that decision."));
@@ -79,7 +91,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
         <div role="radiogroup" aria-label="Outcome">
           {OUTCOMES.map((o) => (
             <label className="lm-ao-radio" key={o.value}>
-              <input type="radio" name="outcome" value={o.value} checked={status === o.value} disabled={(dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed")) && o.value !== "resolved_refund"} onChange={() => chooseOutcome(o.value)} />
+              <input type="radio" name="outcome" value={o.value} checked={status === o.value} disabled={isResumingRefund || isResumingSplit} onChange={() => chooseOutcome(o.value)} />
               <div>
                 <strong>{o.title}</strong>
                 <span>{o.text}</span>
@@ -88,10 +100,10 @@ function ResolveDialog({ dispute, onClose, onDone }) {
           ))}
         </div>
 
-        {status === "resolved_refund" && (
+        {(status === "resolved_refund" || status === "resolved_split") && (
           <div className="lm-d-field">
             <label htmlFor="lm-rd-split">How should this seller order be split?</label>
-            <select id="lm-rd-split" className="lm-input" value={splitMode} disabled={isResumingRefund} onChange={(e) => setSplitMode(e.target.value)}>
+            <select id="lm-rd-split" className="lm-input" value={splitMode} disabled={isResumingRefund || isResumingSplit} onChange={(e) => setSplitMode(e.target.value)}>
               <option value="equal">Equal split — 50% buyer / 50% seller</option>
               <option value="ratio">Custom buyer share percentage</option>
               <option value="amount">Enter exact buyer refund</option>
@@ -99,20 +111,20 @@ function ResolveDialog({ dispute, onClose, onDone }) {
             {splitMode === "ratio" && (
               <>
                 <label htmlFor="lm-rd-ratio">Buyer share (%)</label>
-                <input id="lm-rd-ratio" className="lm-input" type="number" min="1" max="99" step="1" value={buyerSharePercent} disabled={isResumingRefund} onChange={(e) => setBuyerSharePercent(e.target.value)} />
+                <input id="lm-rd-ratio" className="lm-input" type="number" min="1" max="99" step="1" value={buyerSharePercent} disabled={isResumingRefund || isResumingSplit} onChange={(e) => setBuyerSharePercent(e.target.value)} />
               </>
             )}
             {splitMode === "amount" && (
               <>
                 <label htmlFor="lm-rd-refund">Refund amount to buyer (GHS)</label>
-                <input id="lm-rd-refund" className="lm-input" type="number" min="0.01" max={isResumingRefund ? dispute.resolution?.refundAmount : (dispute.subOrder?.refundableAmount || 0)} step="0.01" value={refundAmount} disabled={isResumingRefund} onChange={(e) => setRefundAmount(e.target.value)} />
+                <input id="lm-rd-refund" className="lm-input" type="number" min="0.01" max={isResumingRefund ? dispute.resolution?.refundAmount : (dispute.subOrder?.refundableAmount || 0)} step="0.01" value={refundAmount} disabled={isResumingRefund || isResumingSplit} onChange={(e) => setRefundAmount(e.target.value)} />
               </>
             )}
-            <small>{isResumingRefund ? "The retry uses the previously approved refund: " + formatPrice(dispute.resolution?.refundAmount || 0) + "." : "Remaining seller-order value: " + formatPrice(remaining) + ". " + (splitMode === "amount" ? "The exact refund is used." : "Buyer refund: " + formatPrice(selectedRefund) + "; seller gross remainder: " + formatPrice(Math.max(0, remaining - selectedRefund)) + ". The seller's payable net is calculated after LUMORA's commission.")}</small>
-            <small>Seller payout is released after Paystack confirms the buyer refund. Then use Pay seller in Payments; Paystack may ask for the business owner's transfer approval OTP.</small>
+            {status === "resolved_split" ? <small>Buyer refund: {formatPrice(selectedRefund)} · Seller gross share: {formatPrice(sellerGrossShare)} · LUMORA 15% commission: {formatPrice(platformCommission)} · Seller net payout: {formatPrice(sellerNetPayout)}.</small> : <small>{isResumingRefund ? "The retry uses the previously approved refund: " + formatPrice(dispute.resolution?.refundAmount || 0) + "." : "Remaining seller-order value: " + formatPrice(remaining) + ". The exact refund amount is used."}</small>}
+            <small>{isResumingSplit ? "The split is awaiting Paystack's refund confirmation. The seller payout is locked until that succeeds." : status === "resolved_split" ? "After Paystack confirms the refund, REGISTERED_AUTO sends the seller's net automatically. STARTER_PIN requires the admin to send the MoMo/bank payout and record its transaction reference." : "The remaining seller balance stays held until the buyer refund is confirmed."}</small>
           </div>
         )}
-        <label className="lm-ao-radio"><input type="checkbox" checked={returnRequired} disabled={isResumingRefund} onChange={(e) => setReturnRequired(e.target.checked)} /><div><strong>Product must be returned</strong><span>Record the agreed return arrangement for both parties.</span></div></label>
+        <label className="lm-ao-radio"><input type="checkbox" checked={returnRequired} disabled={isResumingRefund || isResumingSplit} onChange={(e) => setReturnRequired(e.target.checked)} /><div><strong>Product must be returned</strong><span>Record the agreed return arrangement for both parties.</span></div></label>
         {returnRequired && (
           <div className="lm-d-field">
             <label htmlFor="lm-rd-return">Return direction</label>
@@ -129,7 +141,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
 
         <div className="lm-modal__actions">
           <button className="lm-btn lm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="lm-btn" onClick={submit} disabled={busy}>{busy ? ((dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed")) ? "Resuming refund…" : "Submitting decision…") : ((dispute.status === "resolving_refund" || (dispute.status === "resolved_refund" && dispute.subOrder?.refundStatus === "failed")) ? "Continue refund resolution" : "Save decision")}</button>
+          <button className="lm-btn" onClick={submit} disabled={busy || isResumingSplit}>{isResumingSplit ? "Waiting for Paystack refund…" : busy ? (isResumingRefund ? "Resuming refund…" : "Submitting decision…") : isResumingRefund ? "Continue refund resolution" : "Save decision"}</button>
         </div>
       </div>
     </div>
@@ -214,10 +226,10 @@ export default function Disputes() {
                 </p>
               )}
 
-              {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
-              {(d.status === "open" || d.status === "resolving_refund" || (d.status === "resolved_refund" && d.subOrder?.refundStatus === "failed")) && (
+              {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{Number(d.resolution.sellerNetPayout || 0) > 0 ? ` · Seller net ${formatPrice(d.resolution.sellerNetPayout)} after 15% fee` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
+              {(d.status === "open" || d.status === "resolving_refund" || d.status === "resolving_split" || (d.status === "resolved_refund" && d.subOrder?.refundStatus === "failed")) && (
                 <div className="lm-ao-dfoot">
-                  <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>{(d.status === "resolving_refund" || d.status === "resolved_refund") ? "Retry refund" : "Resolve"}</button>
+                  <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>{d.status === "resolving_split" ? "View split progress" : (d.status === "resolving_refund" || d.status === "resolved_refund") ? "Retry refund" : "Resolve"}</button>
                 </div>
               )}
             </article>
