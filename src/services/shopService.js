@@ -16,7 +16,12 @@ export async function getProducts(params = {}) {
 
 export async function getCategories() {
   const { data } = await axiosPublic.get("/categories");
-  const categories = Array.isArray(data) ? data : data.categories || [];\n  const byId = new Map(categories.map((item) => [String(item._id), item]));\n  return categories.map((item) => ({\n    ...item,\n    parentSlug: item.parent ? byId.get(String(item.parent))?.slug || "" : "",\n  }));
+  const categories = Array.isArray(data) ? data : data.categories || [];
+  const byId = new Map(categories.map((item) => [String(item._id), item]));
+  return categories.map((item) => ({
+    ...item,
+    parentSlug: item.parent ? byId.get(String(item.parent))?.slug || "" : "",
+  }));
 }
 
 export async function getProductDetail(id) {
