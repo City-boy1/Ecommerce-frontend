@@ -161,14 +161,6 @@ export default function Shop() {
             )}
 
             <div>
-              <h3>Colour</h3>
-              <input className="lm-input" type="search" placeholder="e.g. Black, blue, red" defaultValue={params.get("color") || ""} key={"color-" + (params.get("color") || "")} maxLength={40} onBlur={(event) => update({ color: event.target.value.trim() })} />
-            </div>
-            <div>
-              <h3>Size</h3>
-              <input className="lm-input" type="search" placeholder="e.g. M, XL, 42, 128GB" defaultValue={params.get("size") || ""} key={"size-" + (params.get("size") || "")} maxLength={40} onBlur={(event) => update({ size: event.target.value.trim() })} />
-            </div>
-            <div>
               <h3>Price (GH₵)</h3>
               <div className="lm-row">
                 <input className="lm-input" type="number" min="0" placeholder="Min" defaultValue={params.get("minPrice") || ""} key={"min-" + (params.get("minPrice") || "")} onBlur={(event) => update({ minPrice: event.target.value })} />
