@@ -166,7 +166,7 @@ export default function ProductPage() {
         <div className="lm-pd">
           <div className="lm-gallery">
             <div className={"lm-gallery__main" + (!hasSelectableVariants && images.length > 1 ? " lm-gallery__main--carousel" : "")}
-              onTouchStart={(event) => { if (!variants.length && images.length > 1) setTouchStartX(event.changedTouches[0].clientX); }}
+              onTouchStart={(event) => { if (!hasSelectableVariants && images.length > 1) setTouchStartX(event.changedTouches[0].clientX); }}
               onTouchEnd={(event) => {
                 if (touchStartX == null || hasSelectableVariants || images.length < 2) return;
                 const delta = event.changedTouches[0].clientX - touchStartX;
@@ -174,7 +174,7 @@ export default function ProductPage() {
                 setTouchStartX(null);
               }}>
               <img src={getImageUrl(images[imgIndex], 1200)} alt={product.title} fetchPriority="high" />
-              {!variants.length && images.length > 1 && <>
+              {!hasSelectableVariants && images.length > 1 && <>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--prev" onClick={() => setImgIndex((index) => (index - 1 + images.length) % images.length)} aria-label="Previous product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--next" onClick={() => setImgIndex((index) => (index + 1) % images.length)} aria-label="Next product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
                 <span className="lm-gallery-count">{imgIndex + 1} / {images.length}</span>
