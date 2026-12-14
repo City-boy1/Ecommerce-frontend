@@ -24,6 +24,7 @@ export default function ProductPage() {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
+  const [touchStartX, setTouchStartX] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -163,18 +164,24 @@ export default function ProductPage() {
 
         <div className="lm-pd">
           <div className="lm-gallery">
-            <div className="lm-gallery__main">
-              <img src={getImageUrl(images[imgIndex])} alt={product.title} />
+            <div className={"lm-gallery__main" + (!variants.length && images.length > 1 ? " lm-gallery__main--carousel" : "")}
+              onTouchStart={(event) => { if (!variants.length && images.length > 1) setTouchStartX(event.changedTouches[0].clientX); }}
+              onTouchEnd={(event) => {
+                if (touchStartX == null || variants.length || images.length < 2) return;
+                const delta = event.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(delta) > 40) setImgIndex((index) => (index + (delta < 0 ? 1 : -1) + images.length) % images.length);
+                setTouchStartX(null);
+              }}>
+              <img src={getImageUrl(images[imgIndex])} alt={product.title} fetchPriority="high" />
+              {!variants.length && images.length > 1 && <>
+                <button type="button" className="lm-gallery-arrow lm-gallery-arrow--prev" onClick={() => setImgIndex((index) => (index - 1 + images.length) % images.length)} aria-label="Previous product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+                <button type="button" className="lm-gallery-arrow lm-gallery-arrow--next" onClick={() => setImgIndex((index) => (index + 1) % images.length)} aria-label="Next product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+                <span className="lm-gallery-count">{imgIndex + 1} / {images.length}</span>
+              </>}
             </div>
-            {images.length > 1 && (
-              <div className="lm-thumbs">
-                {images.map((src, i) => (
-                  <button key={i} className="lm-thumb" aria-current={i === imgIndex} aria-label={`Show image ${i + 1}`} onClick={() => setImgIndex(i)}>
-                    <img src={getImageUrl(src)} alt="" />
-                  </button>
-                ))}
-              </div>
-            )}
+            {variants.length > 0 && images.length > 1 && <div className="lm-thumbs">
+              {images.map((src, i) => <button key={i} className="lm-thumb" aria-current={i === imgIndex} aria-label={`Show image ${i + 1}`} onClick={() => setImgIndex(i)}><img src={getImageUrl(src)} alt="" loading="lazy" /></button>)}
+            </div>}
           </div>
 
           <div className="lm-pd__info">
@@ -223,17 +230,17 @@ export default function ProductPage() {
                 <div className="lm-chips">
                   {colors.map((c) => {
                     const anyStock = variants.some((v) => v.color === c && v.stock > 0);
+                    const normalized = String(c).trim().toLowerCase();
+                    const swatch = ({ black: "#171717", white: "#ffffff", red: "#dc3434", blue: "#3478c8", navy: "#172b52", green: "#27845a", yellow: "#e7c544", orange: "#ed8a32", purple: "#8052a4", pink: "#e88eaf", brown: "#805333", grey: "#929292", gray: "#929292", silver: "#c5c8cc", gold: "#c9a34a", beige: "#d7c6a5" })[normalized] || (/^#[0-9a-f]{3,8}$/i.test(normalized) ? normalized : null);
                     return (
-                      <button key={c} className="lm-chip" aria-pressed={c === color} disabled={!anyStock} onClick={() => {
-                      setColor(c);
-                      const next = variants.find((v) => v.color === c && v.stock > 0) || variants.find((v) => v.color === c);
-                      setSize(next?.size || "");
-                      const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
-                      const index = next?.imageUrl ? gallery.indexOf(next.imageUrl) : -1;
-                      if (index >= 0) setImgIndex(index);
-                    }}>
-                        {c}
-                      </button>
+                      <button key={c} type="button" className={swatch ? "lm-color-swatch" : "lm-chip"} aria-label={`Colour ${c}`} aria-pressed={c === color} disabled={!anyStock} onClick={() => {
+                        setColor(c);
+                        const next = variants.find((v) => v.color === c && v.stock > 0) || variants.find((v) => v.color === c);
+                        setSize(next?.size || "");
+                        const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
+                        const index = next?.imageUrl ? gallery.indexOf(next.imageUrl) : -1;
+                        if (index >= 0) setImgIndex(index);
+                      }}>{swatch ? <span style={{ backgroundColor: swatch }} /> : c}</button>
                     );
                   })}
                 </div>
@@ -297,8 +304,8 @@ export default function ProductPage() {
             </div>
 
             <div className="lm-trust">
-              <div>🔒 Secure checkout — prices and stock are verified by our server</div>
-              <div>📦 Each seller ships their own items, tracked in My orders</div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg><span>Prices and availability are rechecked at checkout.</span></div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z" /><circle cx="7.5" cy="19" r="1.8" /><circle cx="17.5" cy="19" r="1.8" /><path d="M16 10v3h5" /></svg><span>Orders from different sellers may arrive separately. Follow order updates in My orders.</span></div>
             </div>
           </div>
         </div>
