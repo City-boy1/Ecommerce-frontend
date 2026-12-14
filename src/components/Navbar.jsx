@@ -296,6 +296,7 @@ export default function Navbar() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
+          <button type="submit" className="navbar-search-submit">Search</button>
         </form>
 
         {/* Right-side actions */}
