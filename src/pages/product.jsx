@@ -54,6 +54,7 @@ export default function ProductPage() {
 
   const product = detail?.product;
   const variants = product?.variants || [];
+  const hasSelectableVariants = variants.length > 1 || variants.some((item) => item.color || item.size || Object.keys(item.attributes || {}).length > 0);
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants]);
   const attributeKeys = useMemo(() => unique(variants.flatMap((v) => Object.keys(v.attributes || {}))), [variants]);
   const sizesForColor = useMemo(
@@ -164,23 +165,23 @@ export default function ProductPage() {
 
         <div className="lm-pd">
           <div className="lm-gallery">
-            <div className={"lm-gallery__main" + (!variants.length && images.length > 1 ? " lm-gallery__main--carousel" : "")}
+            <div className={"lm-gallery__main" + (!hasSelectableVariants && images.length > 1 ? " lm-gallery__main--carousel" : "")}
               onTouchStart={(event) => { if (!variants.length && images.length > 1) setTouchStartX(event.changedTouches[0].clientX); }}
               onTouchEnd={(event) => {
-                if (touchStartX == null || variants.length || images.length < 2) return;
+                if (touchStartX == null || hasSelectableVariants || images.length < 2) return;
                 const delta = event.changedTouches[0].clientX - touchStartX;
                 if (Math.abs(delta) > 40) setImgIndex((index) => (index + (delta < 0 ? 1 : -1) + images.length) % images.length);
                 setTouchStartX(null);
               }}>
-              <img src={getImageUrl(images[imgIndex])} alt={product.title} fetchPriority="high" />
+              <img src={getImageUrl(images[imgIndex], 1200)} alt={product.title} fetchPriority="high" />
               {!variants.length && images.length > 1 && <>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--prev" onClick={() => setImgIndex((index) => (index - 1 + images.length) % images.length)} aria-label="Previous product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--next" onClick={() => setImgIndex((index) => (index + 1) % images.length)} aria-label="Next product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
                 <span className="lm-gallery-count">{imgIndex + 1} / {images.length}</span>
               </>}
             </div>
-            {variants.length > 0 && images.length > 1 && <div className="lm-thumbs">
-              {images.map((src, i) => <button key={i} className="lm-thumb" aria-current={i === imgIndex} aria-label={`Show image ${i + 1}`} onClick={() => setImgIndex(i)}><img src={getImageUrl(src)} alt="" loading="lazy" /></button>)}
+            {hasSelectableVariants && images.length > 1 && <div className="lm-thumbs">
+              {images.map((src, i) => <button key={i} className="lm-thumb" aria-current={i === imgIndex} aria-label={`Show image ${i + 1}`} onClick={() => setImgIndex(i)}><img src={getImageUrl(src, 180)} alt="" loading="lazy" /></button>)}
             </div>}
           </div>
 
