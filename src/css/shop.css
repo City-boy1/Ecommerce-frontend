@@ -251,3 +251,28 @@
   .lm-department-marquee__track { animation: none; }
   .lm-department-marquee__viewport { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
 }
+
+/* Product gallery carousel (used only when a product has no variants). */
+.lm-gallery__main--carousel { position: relative; touch-action: pan-y; user-select: none; }
+.lm-gallery__main--carousel > img { -webkit-user-drag: none; }
+.lm-gallery-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(35,29,22,.12); border-radius: 50%; background: rgba(255,255,255,.94); color: #29231d; box-shadow: 0 3px 12px rgba(0,0,0,.13); cursor: pointer; transform: translateY(-50%); }
+.lm-gallery-arrow svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lm-gallery-arrow:hover { background: #fff4e7; }
+.lm-gallery-arrow--prev { left: 13px; }
+.lm-gallery-arrow--next { right: 13px; }
+.lm-gallery-count { position: absolute; right: 13px; bottom: 13px; padding: 5px 9px; border-radius: 20px; background: rgba(24,21,18,.68); color: #fff; font-size: 11px; font-weight: 650; }
+.lm-color-swatch { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid #d8d1c8; border-radius: 50%; background: #fff; cursor: pointer; }
+.lm-color-swatch > span { display: block; width: 30px; height: 30px; border: 1px solid rgba(0,0,0,.14); border-radius: 50%; }
+.lm-color-swatch[aria-pressed="true"] { border: 2px solid #a66c35; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(166,108,53,.35); }
+.lm-color-swatch:disabled { opacity: .35; cursor: not-allowed; }
+.lm-color-swatch:disabled > span { position: relative; }
+.lm-color-swatch:disabled > span::after { position: absolute; top: 50%; left: -2px; width: 34px; height: 1px; background: #777; content: ""; transform: rotate(-45deg); }
+.lm-trust { gap: 11px; background: #fbfaf7; border-color: #e9e0d5; color: #51483e; }
+.lm-trust div { align-items: flex-start; line-height: 1.5; }
+.lm-trust svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: #987047; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) {
+  .lm-gallery-arrow { width: 38px; height: 38px; }
+  .lm-color-swatch { width: 40px; height: 40px; }
+  .lm-color-swatch > span { width: 28px; height: 28px; }
+  .lm-trust { padding: 13px; font-size: 12px; }
+}
