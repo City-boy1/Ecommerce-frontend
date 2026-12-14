@@ -350,7 +350,7 @@ export default function Navbar() {
                 <span className="account-avatar">
                   {user?.avatar ? (
                     <img
-                      src={getImageUrl(user.avatar)}
+                      src={getImageUrl(user.avatar, 96)}
                       alt=""
                       style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
                     />
