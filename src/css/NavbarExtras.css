@@ -71,7 +71,7 @@
   vertical-align: middle;
 }
 
-/* On very narrow phones the bell moves into the mobile menu to save room */
+/* Keep notifications directly reachable, including on narrow phones. */
 @media (max-width: 400px) {
-  .nav-bell { display: none; }
+  .nav-bell { display: inline-flex; flex: 0 0 35px; }
 }
