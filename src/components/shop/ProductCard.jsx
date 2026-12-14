@@ -20,7 +20,7 @@ export default function ProductCard({ product }) {
     <div className="lm-card-wrap">
     <Link to={`/products/${id}`} className="lm-card">
       <div className="lm-card__media">
-        <img src={getImageUrl(product.imgUrl)} alt={product.title} loading="lazy" />
+        <img src={getImageUrl(product.imgUrl, 480)} alt={product.title} loading="lazy" />
         {(out || isLowStock(product)) && (
           <div className="lm-badges">
             {out ? (
