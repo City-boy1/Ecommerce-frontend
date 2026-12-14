@@ -383,7 +383,7 @@ export default function Inventory() {
     }
   };
 
-  const galleryPreview = (form.images || []).map((image) => image.preview || getImageUrl(image.url));
+  const galleryPreview = (form.images || []).map((image) => image.preview || getImageUrl(image.url, 180));
   const galleryCount = galleryPreview.length;
 
   const removeGalleryImage = (index) => {
@@ -519,7 +519,7 @@ export default function Inventory() {
               <tbody>
                 {filteredProducts.map((product) => {
                   const stock = getStock(product);
-                  const img = getImageUrl(product);
+                  const img = getImageUrl(product, 180);
                   const review = REVIEW[product.reviewStatus] || REVIEW.pending;
 
                   return (
