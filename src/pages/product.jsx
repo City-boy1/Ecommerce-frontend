@@ -312,8 +312,8 @@ export default function ProductPage() {
             </div>
 
             <div className="lm-trust">
-              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg><span>Prices and availability are rechecked at checkout.</span></div>
-              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z" /><circle cx="7.5" cy="19" r="1.8" /><circle cx="17.5" cy="19" r="1.8" /><path d="M16 10v3h5" /></svg><span>Orders from different sellers may arrive separately. Follow order updates in My orders.</span></div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg><span>Our server checks current prices and stock before your order is placed.</span></div>
+              <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z" /><circle cx="7.5" cy="19" r="1.8" /><circle cx="17.5" cy="19" r="1.8" /><path d="M16 10v3h5" /></svg><span>Items from different sellers may arrive separately. Follow each seller's order updates in My orders.</span></div>
             </div>
           </div>
         </div>
