@@ -13,7 +13,7 @@ function StoreLogo({ store }) {
   const name = store?.name || "Seller";
   return (
     <span className="lm-storebar__logo">
-      {store?.logo ? <img src={getImageUrl(store.logo)} alt="" /> : name.slice(0, 1).toUpperCase()}
+      {store?.logo ? <img src={getImageUrl(store.logo, 96)} alt="" /> : name.slice(0, 1).toUpperCase()}
     </span>
   );
 }
@@ -114,7 +114,7 @@ export default function Cart() {
                     const changed = l.priceAtSelection != null && l.priceAtSelection !== l.unitPrice;
                     return (
                       <div key={lineKey(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
-                        <img className="lm-line__img" src={getImageUrl(l.image)} alt="" />
+                        <img className="lm-line__img" src={getImageUrl(l.image, 180)} alt="" />
                         <div>
                           <Link className="lm-line__title" to={`/products/${l.productId}`}>{l.title}</Link>
                           <div className="lm-line__meta">{[...Object.entries(l.attributes || {}).map(([key, value]) => key.replace(/_/g, " ") + ": " + value), l.color, l.size].filter(Boolean).join(" · ") || "Standard"}</div>
@@ -158,7 +158,7 @@ export default function Cart() {
                     const v = p.variants?.[0];
                     return (
                       <div key={p._id} className="lm-mini">
-                        <Link to={`/products/${p._id}`}><img src={getImageUrl(p.imgUrl)} alt="" loading="lazy" /></Link>
+                        <Link to={`/products/${p._id}`}><img src={getImageUrl(p.imgUrl, 320)} alt="" loading="lazy" /></Link>
                         <div className="lm-mini__body">
                           <Link className="lm-mini__title" to={`/products/${p._id}`}>{p.title}</Link>
                           {p.store?.name && <span className="lm-mini__store">{p.store.name}</span>}
