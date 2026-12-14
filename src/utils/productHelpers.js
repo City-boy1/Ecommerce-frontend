@@ -12,14 +12,15 @@ const PLACEHOLDER =
 export const formatPrice = (n) =>
   new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY }).format(Number(n) || 0);
 
-export const getImageUrl = (path) => {
+export const getImageUrl = (path, width = 1600) => {
   if (!path) return PLACEHOLDER;
   if (typeof path !== "string") {
     path = path?.imgUrl || path?.image || path?.url || "";
   }
   if (typeof path !== "string") path = "";
   if (/^https:\/\/res\.cloudinary\.com\//i.test(path) && path.includes("/image/upload/")) {
-    return path.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_limit,w_1600/");
+    const safeWidth = Math.max(120, Math.min(2000, Math.round(Number(width) || 1600)));
+    return path.replace("/image/upload/", `/image/upload/f_auto,q_auto,c_limit,w_${safeWidth}/`);
   }
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
   return `${API_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
