@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getCategories, getProducts, getBestSellingProducts } from "../services/shopService";
 import { categoryImageFor } from "../utils/categoryImage";
@@ -84,8 +84,6 @@ function ProductRow({ eyebrow, title, description, to, linkLabel, products, load
 export default function HomePage() {
   const { user } = useAuth();
   const notify = useNotify();
-  const navigate = useNavigate();
-  const [heroSearch, setHeroSearch] = useState("");
   const [categories, setCategories] = useState([]);
   const [newest, setNewest] = useState([]);
   const [bestSelling, setBestSelling] = useState([]);
@@ -176,17 +174,6 @@ export default function HomePage() {
             Fashion, home and everyday finds from independent sellers across
             Ghana, all in one place.
           </p>
-
-          <form className="home-market-search" onSubmit={(event) => {
-            event.preventDefault();
-            const query = heroSearch.trim();
-            if (query) navigate(`/shop?search=${encodeURIComponent(query)}`);
-          }}>
-            <label className="home-visually-hidden" htmlFor="home-market-search">Search the marketplace</label>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
-            <input id="home-market-search" type="search" value={heroSearch} onChange={(event) => setHeroSearch(event.target.value)} placeholder="What are you looking for?" />
-            <button type="submit">Search</button>
-          </form>
 
           <div className="home-hero-actions">
             <Link to="/shop" className="home-button home-button-dark">
