@@ -203,7 +203,7 @@ export default function ProductPage() {
 
             {attributeKeys.map((key) => {
               const values = unique(variants.map((item) => item.attributes?.[key]));
-              const label = key.replace(/_/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+              const label = key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
               const isColor = /colou?r/i.test(key);
               return (
                 <div className="lm-opt" key={key}>
