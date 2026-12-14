@@ -11,6 +11,11 @@ import "../css/tokens.css";
 import "../css/shop.css";
 
 const unique = (arr) => [...new Set(arr.filter(Boolean))];
+const colorHex = (value) => {
+  const normalized = String(value || "").trim().toLowerCase();
+  const named = { black: "#171717", white: "#ffffff", red: "#dc3434", blue: "#3478c8", navy: "#172b52", green: "#27845a", yellow: "#e7c544", orange: "#ed8a32", purple: "#8052a4", pink: "#e88eaf", brown: "#805333", grey: "#929292", gray: "#929292", silver: "#c5c8cc", gold: "#c9a34a", beige: "#d7c6a5" };
+  return named[normalized] || (/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(normalized) ? normalized : null);
+};
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -198,7 +203,8 @@ export default function ProductPage() {
 
             {attributeKeys.map((key) => {
               const values = unique(variants.map((item) => item.attributes?.[key]));
-              const label = key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+              const label = key.replace(/_/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+              const isColor = /colou?r/i.test(key);
               return (
                 <div className="lm-opt" key={key}>
                   <h3>{label}<b>{selectedAttributes[key] || "Choose"}</b></h3>
@@ -208,8 +214,9 @@ export default function ProductPage() {
                         attributeKeys.every((otherKey) => otherKey === key || String(item.attributes?.[otherKey] || "") === String(selectedAttributes[otherKey] || ""))
                       );
                       const available = compatible.some((item) => String(item.attributes?.[key] || "") === String(value) && item.stock > 0);
+                      const swatch = isColor ? colorHex(value) : null;
                       return (
-                        <button key={value} type="button" className="lm-chip" aria-pressed={selectedAttributes[key] === value} disabled={!available} onClick={() => {
+                        <button key={value} type="button" className={swatch ? "lm-color-swatch" : "lm-chip"} aria-label={isColor ? "Colour " + value : undefined} aria-pressed={selectedAttributes[key] === value} disabled={!available} onClick={() => {
                           const next = compatible.find((item) => String(item.attributes?.[key] || "") === String(value) && item.stock > 0)
                             || compatible.find((item) => String(item.attributes?.[key] || "") === String(value));
                           if (!next) return;
@@ -217,7 +224,7 @@ export default function ProductPage() {
                           const gallery = product.images?.length ? product.images : [product.imgUrl].filter(Boolean);
                           const index = next.imageUrl ? gallery.indexOf(next.imageUrl) : -1;
                           if (index >= 0) setImgIndex(index);
-                        }}>{value}</button>
+                        }}>{swatch ? <span style={{ backgroundColor: swatch }} /> : value}</button>
                       );
                     })}
                   </div>
