@@ -96,6 +96,10 @@ export default function Navbar() {
   const [mobileCatOpen, setMobileCatOpen] = useState(false);
   const catRef = useRef(null);
   const accountRef = useRef(null);
+  const floatingCartRef = useRef(null);
+  const dragRef = useRef(null);
+  const movedCartRef = useRef(false);
+  const [cartPosition, setCartPosition] = useState({ right: 22, bottom: 24 });
 
   const cartCount = Number(cartItems) || 0;
   const role = user?.role;
@@ -148,6 +152,27 @@ export default function Navbar() {
       document.removeEventListener("keydown", onKey);
     };
   }, [catOpen, accountOpen]);
+
+  function startCartDrag(event) {
+    if (event.button !== 0) return;
+    const rect = floatingCartRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    movedCartRef.current = false;
+    dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+  function moveCartDrag(event) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) movedCartRef.current = true;
+    if (!movedCartRef.current) return;
+    const width = floatingCartRef.current?.offsetWidth || 54, height = floatingCartRef.current?.offsetHeight || 54;
+    const left = Math.max(8, Math.min(window.innerWidth - width - 8, drag.left + dx));
+    const top = Math.max(8, Math.min(window.innerHeight - height - 8, drag.top + dy));
+    setCartPosition({ right: Math.max(8, window.innerWidth - left - width), bottom: Math.max(8, window.innerHeight - top - height) });
+  }
+  function endCartDrag(event) { if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null; }
 
   function handleSearch(event) {
     event.preventDefault();
@@ -271,10 +296,6 @@ export default function Navbar() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
-          <button type="submit" className="navbar-search-submit">
-            <Icon name="search" size={16} />
-            <span>Search</span>
-          </button>
         </form>
 
         {/* Right-side actions */}
@@ -316,16 +337,6 @@ export default function Navbar() {
             {wishCount > 0 && <span className="cart-count">{badge(wishCount)}</span>}
           </Link>
 
-          <Link
-            to="/cart"
-            className="navbar-icon-button cart-button nav-badge-host"
-            aria-label={`Shopping cart, ${cartCount} items`}
-          >
-            <Icon name="cart" />
-            {cartCount > 0 && (
-              <span className="cart-count">{badge(cartCount)}</span>
-            )}
-          </Link>
 
           {/* Account dropdown */}
           {user ? (
@@ -400,6 +411,26 @@ export default function Navbar() {
           </button>
         </div>
       </nav>
+
+      {canBuy && (
+        <Link
+          ref={floatingCartRef}
+          to="/cart"
+          className="lm-floating-cart"
+          style={{ right: cartPosition.right, bottom: cartPosition.bottom }}
+          aria-label={`Open shopping cart, ${cartCount} items`}
+          title="Shopping cart — drag to move"
+          onPointerDown={startCartDrag}
+          onPointerMove={moveCartDrag}
+          onPointerUp={endCartDrag}
+          onPointerCancel={endCartDrag}
+          onClick={(event) => { if (movedCartRef.current) { event.preventDefault(); movedCartRef.current = false; } }}
+        >
+          <Icon name="cart" size={23} />
+          <span>Cart</span>
+          {cartCount > 0 && <b>{badge(cartCount)}</b>}
+        </Link>
+      )}
 
       {/* Compact mobile search */}
       {searchOpen && (
@@ -489,14 +520,6 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
               >
                 Dashboard
-              </Link>
-              <Link
-                to="/dashboard/notifications"
-                className="mobile-menu-link"
-                onClick={() => setMenuOpen(false)}
-              >
-                Notifications
-                {unread > 0 && <span className="nav-mobile-count">{badge(unread)}</span>}
               </Link>
               <Link
                 to="/dashboard/profile"
