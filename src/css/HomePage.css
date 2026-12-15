@@ -563,3 +563,40 @@
   }
   .home-hero-editorial .home-hero-actions .home-text-link { font-size: 12px; }
 }
+
+
+/* Consistent paired calls to action in the homepage hero. */
+.home-hero-editorial .home-hero-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.home-hero-editorial .home-button-secondary {
+  min-height: 50px;
+  padding: 14px 20px;
+  border: 1px solid #ded8d0;
+  border-radius: 8px;
+  background: #fff;
+  color: #292521;
+  justify-content: center;
+}
+.home-hero-editorial .home-button-secondary:hover {
+  border-color: #a58a6c;
+  background: #f8f5f1;
+  color: #292521;
+}
+@media (max-width: 680px) {
+  .home-hero-editorial .home-hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .home-hero-editorial .home-hero-actions > .home-button {
+    width: 100%;
+    min-height: 50px;
+    justify-content: center;
+    text-align: center;
+  }
+}
