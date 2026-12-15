@@ -4,6 +4,7 @@ import { useCart } from "../context/CartContext";
 import { resolveCart } from "../services/orderService";
 import { formatPrice, getImageUrl, getMinPrice, hasPriceRange } from "../utils/productHelpers";
 import StoreIdentity from "../components/shop/StoreIdentity";
+import ProductImage from "../components/shop/ProductImage";
 import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/checkout.css";
@@ -110,7 +111,7 @@ export default function Cart() {
                     const changed = l.priceAtSelection != null && l.priceAtSelection !== l.unitPrice;
                     return (
                       <div key={lineKey(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
-                        <img className="lm-line__img" src={getImageUrl(l.image, 180)} alt="" />
+                        <ProductImage className="lm-line__img" src={l.image ? getImageUrl(l.image, 180) : ""} alt={l.title} />
                         <div>
                           <Link className="lm-line__title" to={`/products/${l.productId}`}>{l.title}</Link>
                           <div className="lm-line__meta">{[...Object.entries(l.attributes || {}).map(([key, value]) => key.replace(/_/g, " ") + ": " + value), l.color, l.size].filter(Boolean).join(" · ") || "Standard"}</div>
@@ -154,7 +155,7 @@ export default function Cart() {
                     const v = p.variants?.[0];
                     return (
                       <div key={p._id} className="lm-mini">
-                        <Link to={`/products/${p._id}`}><img src={getImageUrl(p.imgUrl, 320)} alt="" loading="lazy" /></Link>
+                        <Link to={`/products/${p._id}`}><ProductImage src={p.imgUrl ? getImageUrl(p.imgUrl, 320) : ""} alt={p.title} /></Link>
                         <div className="lm-mini__body">
                           <Link className="lm-mini__title" to={`/products/${p._id}`}>{p.title}</Link>
                           {p.store?.name && <span className="lm-mini__store">{p.store.name}</span>}
