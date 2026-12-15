@@ -455,6 +455,13 @@ export default function ProductPage() {
           </div>
         </section>
 
+        {marketplaceRelated.length > 0 && (
+          <section className="lm-section">
+            <h2>You may also like</h2>
+            <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
+          </section>
+        )
+
         <section className="lm-section" id="reviews">
           <h2>Reviews {product.ratingCount ? `(${product.ratingCount})` : ""}</h2>
           <ReviewForm productId={product._id} onChanged={refreshDetail} />
@@ -474,12 +481,7 @@ export default function ProductPage() {
           )}
         </section>
 
-        {marketplaceRelated.length > 0 && (
-          <section className="lm-section">
-            <h2>You may also like</h2>
-            <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
-          </section>
-        )}
+}
       </div>
     </div>
   );
