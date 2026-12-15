@@ -464,7 +464,7 @@ export default function ProductPage() {
             <h2>You may also like</h2>
             <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
           </section>
-        )
+        )}
 
         <section className="lm-section" id="reviews">
           <h2>Reviews {product.ratingCount ? `(${product.ratingCount})` : ""}</h2>
