@@ -108,35 +108,26 @@ export default function ProductPage() {
 
   const product = detail?.product;
 
-  // Recommendations come from the wider marketplace, not just this seller.
+  // Recommendations are drawn from the full marketplace, not restricted to the current seller.
   useEffect(() => {
     if (!product?._id) return undefined;
     let cancelled = false;
-    const categoryId = typeof product.category === "object"
-      ? product.category?._id
-      : product.category;
-    const loadRecommendations = async () => {
-      try {
-        const params = { sort: "newest", page: 1, limit: 16, inStock: true };
-        if (categoryId) params.category = categoryId;
-        let result = await getProducts(params);
-        let candidates = Array.isArray(result?.products) ? result.products : [];
-        if (!candidates.some((item) => String(item._id || item.id) !== String(product._id))) {
-          result = await getProducts({ sort: "newest", page: 1, limit: 16, inStock: true });
-          candidates = Array.isArray(result?.products) ? result.products : [];
-        }
-        if (!cancelled) {
-          setMarketplaceRelated(candidates
-            .filter((item) => String(item._id || item.id) !== String(product._id))
-            .slice(0, 8));
-        }
-      } catch {
+
+    getProducts({ sort: "newest", page: 1, limit: 24, inStock: true })
+      .then((result) => {
+        if (cancelled) return;
+        const currentId = String(product._id);
+        const recommendations = (Array.isArray(result?.products) ? result.products : [])
+          .filter((item) => String(item._id || item.id) !== currentId)
+          .slice(0, 8);
+        setMarketplaceRelated(recommendations);
+      })
+      .catch(() => {
         if (!cancelled) setMarketplaceRelated([]);
-      }
-    };
-    loadRecommendations();
+      });
+
     return () => { cancelled = true; };
-  }, [product?._id, product?.category]);
+  }, [product?._id]);
 
   const variants = useMemo(() => product?.variants || [], [product?.variants]);
   const hasSelectableVariants = variants.length > 1 || variants.some((item) => hasMeaningfulVariantValue(item.color) || hasMeaningfulVariantValue(item.size) || Object.values(item.attributes || {}).some(hasMeaningfulVariantValue));
@@ -479,10 +470,10 @@ export default function ProductPage() {
           )}
         </section>
 
-        {related.length > 0 && (
+        {marketplaceRelated.length > 0 && (
           <section className="lm-section">
             <h2>You may also like</h2>
-            <div className="lm-grid">{related.map((p) => <ProductCard key={p._id} product={p} />)}</div>
+            <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
           </section>
         )}
       </div>
