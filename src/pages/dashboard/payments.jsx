@@ -17,11 +17,11 @@ const money = (n) => formatPrice(Number(n) || 0);
 const label = (s) => String(s || "unknown").replaceAll("_", " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
 function SummaryItem({ title, value, detail, tone = "" }) {
+  const symbols = { "Gross captured": "↗", "Awaiting payment": "◷", "Refunds needing review": "↩", "Failed payments": "!" };
   return (
     <div className={`lm-pay-summary__item ${tone ? `is-${tone}` : ""}`}>
-      <span>{title}</span>
-      <strong>{value}</strong>
-      <small>{detail}</small>
+      <span className="lm-pay-summary__icon" aria-hidden="true">{symbols[title] || "•"}</span>
+      <div className="lm-pay-summary__copy"><span>{title}</span><strong>{value}</strong><small>{detail}</small></div>
     </div>
   );
 }
@@ -188,7 +188,7 @@ export default function Payments() {
       </section>
 
       <section className="lm-pay-activity lm-pay-settlements">
-        <div className="lm-pay-activity__head"><div><span className="lm-pay-eyebrow">SELLER PAYOUTS</span><h2>Payouts</h2><p>Pay eligible sellers directly from LUMORA and track Paystack confirmation here.</p></div>
+        <div className="lm-pay-activity__head"><div><span className="lm-pay-eyebrow">SETTLEMENT OPERATIONS</span><h2>Seller payouts</h2><p>Review eligibility, destination details and transfer confirmation before releasing seller funds.</p></div>
           <label><span>Status</span><select className="lm-select" value={payoutStatus} onChange={e => { setPayoutStatus(e.target.value); setPayoutPage(1); }}><option value="">All payouts</option><option value="eligible">Ready to pay</option><option value="queued">Awaiting record</option><option value="held">On hold</option><option value="cancelled">Cancelled / refunded</option><option value="paid">Paid</option></select></label>
         </div>
         {payoutMessage && <p role="status" className="lm-pay-disclaimer">{payoutMessage}</p>}
