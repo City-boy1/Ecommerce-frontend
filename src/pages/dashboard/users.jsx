@@ -39,10 +39,16 @@ export default function Users() {
   const users = data?.users || [];
   return <div className="lm-d lm-users">
     <PageHeader title="Users" subtitle="Manage everyone using LUMORA — buyers, sellers and administrators." />
-    <div className="lm-pay-summary lm-users-summary">
-      {["buyer", "seller", "admin"].map((key) => <div className="lm-pay-summary__item" key={key}><span>{moneyRole(key)}s</span><strong>{counts[key] || 0}</strong></div>)}
-    </div>
-    <div className="lm-users-directory-head"><div><span className="lm-users-kicker">ACCOUNT DIRECTORY</span><h2>All platform users</h2><p>Find an account, check its status or open its full profile.</p></div><span className="lm-users-total">{data?.total || 0} matching accounts</span></div>\n    <div className="lm-ao-toolbar lm-users-toolbar">
+    <section className="lm-users-overview" aria-label="User account totals">
+      {["buyer", "seller", "admin"].map((key) => <div className={`lm-users-role lm-users-role--${key}`} key={key}>
+        <span className="lm-users-role__icon" aria-hidden="true">{key === "buyer" ? "♙" : key === "seller" ? "▣" : "⚙"}</span>
+        <span className="lm-users-role__label">{moneyRole(key)} accounts</span>
+        <strong>{counts[key] || 0}</strong>
+        <small>{key === "buyer" ? "Customer accounts" : key === "seller" ? "Marketplace merchants" : "Platform administrators"}</small>
+      </div>)}
+    </section>
+    <div className="lm-users-directory-head"><div><span className="lm-users-kicker">ACCOUNT DIRECTORY</span><h2>All platform users</h2><p>Find an account, check its status or open its full profile.</p></div><span className="lm-users-total">{data?.total || 0} matching accounts</span></div>
+    <div className="lm-ao-toolbar lm-users-toolbar">
       <input className="lm-input lm-ao-search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search name, email or phone" aria-label="Search users" />
       <select className="lm-select" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} aria-label="Filter by user type">
         <option value="">All users</option><option value="buyer">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option>
