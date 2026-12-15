@@ -102,6 +102,9 @@ function SellerView({ data }) {
         <Metric label="New orders" value={n(s.newOrders)} hint="Waiting for confirmation" to="/dashboard/sales" icon="clipboard" tone="blue" />
         <Metric label="To ship" value={n(s.toShip)} hint="Confirmed or packed" to="/dashboard/sales" icon="store" tone="violet" />
         <Metric label="Sales this month" value={formatPrice(s.revenueMonth)} hint="Non-cancelled order value" to="/dashboard/finances" icon="wallet" tone="green" />
+        <Metric label="Ready to pay" value={formatPrice(s.readyPayout)} hint="Eligible or queued" to="/dashboard/finances" icon="walletCards" tone="blue" />
+        <Metric label="Paid out" value={formatPrice(s.paidOut)} hint="Successfully settled" to="/dashboard/finances" icon="approval" tone="green" />
+        <Metric label="Payouts on hold" value={formatPrice(s.heldPayout)} hint="Held pending fulfilment" to="/dashboard/finances" icon="shield" tone="amber" />
         <Metric label="Low stock" value={n(s.lowStock)} hint="Variants with 5 or fewer left" to="/dashboard/inventory" icon="inventory" tone="amber" />
         <Metric label="Awaiting review" value={n(s.pendingReview)} hint="Products with the admin" to="/dashboard/inventory" icon="approval" tone="rose" />
       </div>
@@ -177,7 +180,7 @@ function AdminView({ data }) {
 export default function Overview() {
   const { user } = useAuth();
   const role = user?.role;
-  const { data, loading, error, reload } = useFetch(getSummary, [role], { interval: 60000 });
+  const { data, loading, error, reload } = useFetch(getSummary, [role], { interval: 30000 });
   const name = user?.name || user?.firstName || user?.username || "";
   const subtitle = { buyer: "A clear view of your orders and shopping.", seller: "A clear view of your store and daily operations.", admin: "A clear view of marketplace performance and exceptions." }[role] || "";
   return (
