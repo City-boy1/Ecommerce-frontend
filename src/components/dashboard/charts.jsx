@@ -120,12 +120,12 @@ export function BarsChart({ data, xKey, yKey, valueFormat, valueLabel, horizonta
           </>
         )}
         <Tooltip cursor={{ fill: "rgba(17,17,17,0.04)" }} content={<ChartTooltip valueFormat={valueFormat} valueLabel={valueLabel} />} />
-        <Bar
-          dataKey={yKey}
-          fill={BRONZE}
-          radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
-          maxBarSize={horizontal ? 18 : 28}
-        />
+        <Bar dataKey={yKey} radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]} maxBarSize={horizontal ? 18 : 28}>
+          {data.map((entry, index) => {
+            const palette = { placed: "#e0a23b", pending: "#e0a23b", confirmed: "#5485c7", packed: "#6c8fc4", shipped: "#8067bd", delivered: "#2e9b72", approved: "#2e9b72", cancelled: "#d46b67", rejected: "#d46b67" };
+            return <Cell key={entry.status || entry.label || index} fill={palette[entry.status] || ["#5485c7", "#2e9b72", "#d49a43", "#8067bd", "#d46b67"][index % 5]} />;
+          })}
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   );
