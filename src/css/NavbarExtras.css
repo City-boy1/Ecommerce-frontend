@@ -75,3 +75,14 @@
 @media (max-width: 400px) {
   .nav-bell { display: inline-flex; flex: 0 0 35px; }
 }
+
+/* Keep the notification glyph unboxed even after navbar extras load. */
+.navbar-icon-button.nav-bell,
+.navbar-icon-button.nav-bell:hover,
+.navbar-icon-button.nav-bell:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0;
+}
+.navbar-icon-button.nav-bell .cart-count { background: #21834b; color: #fff; }
