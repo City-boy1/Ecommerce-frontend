@@ -5,6 +5,7 @@ import { saveMyStore } from "../../services/dashboardService";
 import { useNotify } from "../../hooks/useNotify";
 import { PageHeader, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { getImageUrl } from "../../utils/productHelpers";
+import StorePlaceholder from "../../components/shop/StorePlaceholder";
 import { compressImage } from "../../utils/imageCompression";
 import "../../css/tokens.css";
 import "../../css/shop.css";
@@ -107,7 +108,7 @@ export default function StorePage() {
             <div className="lm-d-field">
               <label>Logo</label>
               <div className="lm-logo-pick">
-                <span className="lm-logo">{logoSrc ? <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} /> : previewName.slice(0, 1).toUpperCase()}</span>
+                <span className="lm-logo">{logoSrc ? <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} /> : <StorePlaceholder name={previewName} />}</span>
                 <div>
                   <input id="logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
                   <div className="lm-hint"><span>Square image, PNG, JPG or WebP, up to 2 MB</span></div>
@@ -146,7 +147,7 @@ export default function StorePage() {
             <div className="lm-d-card__head"><h2>Preview</h2></div>
             <div className="lm-d-card__body">
               <div className="lm-seller">
-                <div className="lm-seller__logo">{logoSrc ? <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} /> : previewName.slice(0, 1).toUpperCase()}</div>
+                <div className="lm-seller__logo">{logoSrc ? <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} /> : <StorePlaceholder name={previewName} />}</div>
                 <div>
                   <div className="lm-seller__name">{previewName}</div>
                   <div className="lm-seller__meta">{form.address.trim() || "Add your location"}</div>
