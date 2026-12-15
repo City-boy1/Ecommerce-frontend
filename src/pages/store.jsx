@@ -3,13 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { getStore } from "../services/dashboardService";
 import { useFetch } from "../hooks/useFetch";
 import ProductCard from "../components/shop/ProductCard";
-import StarRating from "../components/shop/StarRating";
 import { getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/dashboardUi.css";
 
-function StoreMark({ name }) {
+function StoreMark() {
   return (
     <span className="lm-store-mark" aria-hidden="true">
       <svg viewBox="0 0 48 48" fill="none">
@@ -94,7 +93,7 @@ export default function StorePublic() {
           </div>
           <div className="lm-store-identity">
             <div className="lm-store-avatar">
-              {store.logo ? <img src={getImageUrl(store.logo, 240)} alt={store.name + " logo"} /> : <StoreMark name={store.name} />}
+              {store.logo ? <img src={getImageUrl(store.logo, 240)} alt={store.name + " logo"} /> : <StoreMark />}
             </div>
             <div className="lm-store-title-group">
               <span className="lm-store-eyebrow">Independent marketplace store</span>
