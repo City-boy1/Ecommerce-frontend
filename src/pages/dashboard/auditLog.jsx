@@ -28,7 +28,9 @@ const OUTCOME_LABEL = {
   closed: "Closed",
 };
 
-const when = (d) => new Date(d).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });\nconst ACTION_TONE = (action = "") => /refund|deletion|suspend|reject|cancel|delete/i.test(action) ? "risk" : /approve|reinstate|resolve|create|update/i.test(action) ? "positive" : "neutral";\nconst ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|reject|cancel|delete/i.test(action) ? "!" : /approve|reinstate|resolve/i.test(action) ? "✓" : /create|update/i.test(action) ? "+" : "•";
+const when = (d) => new Date(d).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });
+const ACTION_TONE = (action = "") => /refund|deletion|suspend|reject|cancel|delete/i.test(action) ? "risk" : /approve|reinstate|resolve|create|update/i.test(action) ? "positive" : "neutral";
+const ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|reject|cancel|delete/i.test(action) ? "!" : /approve|reinstate|resolve/i.test(action) ? "✓" : /create|update/i.test(action) ? "+" : "•";
 
 export default function AuditLog() {
   const [area, setArea] = useState("");
