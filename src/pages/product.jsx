@@ -11,6 +11,10 @@ import "../css/tokens.css";
 import "../css/shop.css";
 
 const unique = (arr) => [...new Set(arr.filter(Boolean))];
+const hasMeaningfulVariantValue = (value) => {
+  const normalized = String(value || "").trim().toLowerCase();
+  return Boolean(normalized) && !["default", "one size", "one-size", "onesize", "n/a", "na"].includes(normalized);
+};
 const colorHex = (value) => {
   const normalized = String(value || "").trim().toLowerCase();
   const named = { black: "#171717", white: "#ffffff", red: "#dc3434", blue: "#3478c8", navy: "#172b52", green: "#27845a", yellow: "#e7c544", orange: "#ed8a32", purple: "#8052a4", pink: "#e88eaf", brown: "#805333", grey: "#929292", gray: "#929292", silver: "#c5c8cc", gold: "#c9a34a", beige: "#d7c6a5" };
@@ -59,7 +63,7 @@ export default function ProductPage() {
 
   const product = detail?.product;
   const variants = product?.variants || [];
-  const hasSelectableVariants = variants.length > 1;
+  const hasSelectableVariants = variants.length > 1 || variants.some((item) => hasMeaningfulVariantValue(item.color) || hasMeaningfulVariantValue(item.size) || Object.values(item.attributes || {}).some(hasMeaningfulVariantValue));
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants]);
   const attributeKeys = useMemo(() => unique(variants.flatMap((v) => Object.keys(v.attributes || {}))), [variants]);
   const sizesForColor = useMemo(
