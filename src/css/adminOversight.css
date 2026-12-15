@@ -124,3 +124,50 @@
 .lm-audit-card .lm-ao-audit__who{display:grid;gap:3px;font-size:12px;font-weight:650;color:#514c60}
 .lm-audit-card .lm-ao-audit__who small{font-size:11px;font-weight:400;color:#8a8695}
 @media(max-width:600px){.lm-audit-card{padding:2px 14px}.lm-audit-card .lm-ao-audit{gap:10px;flex-direction:column;padding:14px 0 14px 18px}.lm-audit-card .lm-ao-audit__who{text-align:left;white-space:normal}.lm-audit-mark{top:19px}}
+
+/* Admin user directory and audit timeline refinement */
+.lm-users{gap:19px}
+.lm-users-summary{box-shadow:0 3px 14px rgba(28,31,42,.025)}
+.lm-users-summary .lm-pay-summary__item{padding:17px 20px}
+.lm-users-summary .lm-pay-summary__item>strong{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.045em}
+.lm-users-toolbar{padding:14px 16px;border:1px solid #e8e8ed;border-radius:13px;background:#fff}
+.lm-users-toolbar .lm-select{min-width:155px}
+.lm-users-table{box-shadow:0 3px 14px rgba(28,31,42,.025)}
+.lm-users-table .lm-ao-table{min-width:900px}
+.lm-users-table .lm-ao-table tbody tr{transition:background .14s}
+.lm-users-table .lm-ao-table tbody tr:hover{background:#f8f9fc}
+.lm-users-table .lm-ao-table td:first-child strong{font-size:13px}
+.lm-users-table .lm-ao-table td:first-child .lm-ao-sub{margin-top:3px;overflow-wrap:anywhere}
+.lm-users-table .lm-ao-badge{display:inline-flex;align-items:center;gap:6px}
+.lm-users-table .lm-ao-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.lm-users-table .lm-ao-badge--active{background:#eaf6ef;color:#26734e}
+.lm-users-table .lm-ao-badge--suspended{background:#fff0ef;color:#b84a43}
+.lm-users-table .lm-ao-badge--pending{background:#fff5e5;color:#a66b16}
+.lm-audit-page{gap:18px}
+.lm-audit-filters{padding:10px 13px;border:1px solid #e8e7ed;border-radius:13px;background:#fff;box-shadow:0 2px 10px rgba(30,27,48,.025)}
+.lm-audit-page .lm-d-tabs{gap:5px;border:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+.lm-audit-page .lm-d-tab{flex:none;border:0;border-radius:8px;margin:0;padding:9px 12px;font-size:12px;white-space:nowrap}
+.lm-audit-page .lm-d-tab[aria-selected="true"]{background:#f0edf8;color:#5d4a91}
+.lm-audit-page .lm-audit-card{position:relative;padding:5px 22px 5px 24px;border:1px solid #e8e7ed;box-shadow:0 3px 14px rgba(30,27,48,.025)}
+.lm-audit-page .lm-audit-card::before{content:"";position:absolute;left:35px;top:26px;bottom:26px;width:1px;background:#e9e5f1}
+.lm-audit-page .lm-audit-card .lm-ao-audit{z-index:1;padding:18px 0 18px 31px}
+.lm-audit-page .lm-audit-mark{left:8px;top:25px;width:9px;height:9px;background:#7665aa;box-shadow:0 0 0 4px #f2eff9}
+.lm-audit-page .lm-ao-audit__who{font-variant-numeric:tabular-nums}
+.lm-audit-page .lm-ao-audit__who small{margin-top:2px}
+@media(max-width:700px){
+ .lm-users-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lm-users-summary .lm-pay-summary__item{padding:13px 10px}
+ .lm-users-summary .lm-pay-summary__item>strong{font-size:23px}
+ .lm-users-toolbar{align-items:stretch}
+ .lm-users-toolbar .lm-ao-search{max-width:none}
+ .lm-users-toolbar .lm-select{width:100%}
+ .lm-audit-page .lm-audit-card{padding:3px 14px 3px 17px}
+ .lm-audit-page .lm-audit-card::before{left:28px}
+ .lm-audit-page .lm-audit-card .lm-ao-audit{padding:15px 0 15px 25px}
+ .lm-audit-page .lm-audit-mark{left:6px;top:21px}
+}
+@media(max-width:420px){
+ .lm-users-summary{grid-template-columns:1fr}
+ .lm-users-summary .lm-pay-summary__item{border-right:0;border-bottom:1px solid #e9e7ef}
+ .lm-users-summary .lm-pay-summary__item:last-child{border-bottom:0}
+}
