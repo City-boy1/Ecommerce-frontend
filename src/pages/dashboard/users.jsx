@@ -42,7 +42,7 @@ export default function Users() {
     <div className="lm-pay-summary lm-users-summary">
       {["buyer", "seller", "admin"].map((key) => <div className="lm-pay-summary__item" key={key}><span>{moneyRole(key)}s</span><strong>{counts[key] || 0}</strong></div>)}
     </div>
-    <div className="lm-ao-toolbar lm-users-toolbar">
+    <div className="lm-users-directory-head"><div><span className="lm-users-kicker">ACCOUNT DIRECTORY</span><h2>All platform users</h2><p>Find an account, check its status or open its full profile.</p></div><span className="lm-users-total">{data?.total || 0} matching accounts</span></div>\n    <div className="lm-ao-toolbar lm-users-toolbar">
       <input className="lm-input lm-ao-search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search name, email or phone" aria-label="Search users" />
       <select className="lm-select" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} aria-label="Filter by user type">
         <option value="">All users</option><option value="buyer">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option>
@@ -56,9 +56,9 @@ export default function Users() {
         <thead><tr><th>User</th><th>Type</th><th>Shop</th><th>Orders</th><th>Joined</th><th>Status</th></tr></thead>
         <tbody>{users.map((user) => <tr key={user._id} onClick={() => navigate(`/dashboard/users/${user._id}`)} style={{ cursor: "pointer" }}>
           <td><strong>{user.name}</strong><span className="lm-ao-sub">{user.email}{user.phone ? ` · ${user.phone}` : ""}</span></td>
-          <td>{moneyRole(user.role)}</td><td>{user.store?.name || (user.role === "seller" ? "Shop not created" : "—")}{user.store?.status === "suspended" && <span className="lm-ao-sub">Shop suspended</span>}</td>
+          <td><span className={`lm-users-role-pill lm-users-role-pill--${user.role || "buyer"}`}>{user.role === "seller" ? "▣ " : user.role === "admin" ? "⚙ " : "♙ "}{moneyRole(user.role)}</span></td><td>{user.store?.name || (user.role === "seller" ? "Shop not created" : "—")}{user.store?.status === "suspended" && <span className="lm-ao-sub">Shop suspended</span>}</td>
           <td>{user.orderCount || 0}</td><td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}</td>
-          <td><span className={`lm-ao-badge lm-ao-badge--${user.accountStatus || "active"}`}>{user.accountStatus || "Active"}</span></td>
+          <td><span className={`lm-ao-badge lm-ao-badge--${user.accountStatus || "active"}`}>{user.accountStatus === "suspended" ? "● " : "● "}{user.accountStatus || "Active"}</span></td>
         </tr>)}</tbody>
       </table></div>
       {(data?.pages || 1) > 1 && <div className="lm-ao-pager"><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button><span>Page {page} of {data.pages}</span><button className="lm-btn lm-btn--ghost lm-btn--sm" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>Next</button></div>}
