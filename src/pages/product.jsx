@@ -15,6 +15,17 @@ const hasMeaningfulVariantValue = (value) => {
   const normalized = String(value || "").trim().toLowerCase();
   return Boolean(normalized) && !["default", "one size", "one-size", "onesize", "n/a", "na"].includes(normalized);
 };
+function SpecificationIcon({ type }) {
+  const paths = {
+    category: <><path d="M20 13 11 22l-9-9V2h11l9 9a1.4 1.4 0 0 1-2 2Z" /><circle cx="7" cy="7" r="1.2" /></>,
+    stock: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8" /></>,
+    color: <><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3c0-5.1-4-9.2-9-9.2Z" /><circle cx="7.5" cy="10" r="1" /><circle cx="11" cy="7" r="1" /><circle cx="15.5" cy="9" r="1" /></>,
+    size: <><path d="M4 7h16M4 17h16M7 4v6M11 4v3M15 4v6M7 14v6M11 17v3M15 14v6" /></>,
+    detail: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+  };
+  return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[type] || paths.detail}</svg>;
+}
+
 const colorHex = (value) => {
   const normalized = String(value || "").trim().toLowerCase();
   const named = { black: "#171717", white: "#ffffff", red: "#dc3434", blue: "#3478c8", navy: "#172b52", green: "#27845a", yellow: "#e7c544", orange: "#ed8a32", purple: "#8052a4", pink: "#e88eaf", brown: "#805333", grey: "#929292", gray: "#929292", silver: "#c5c8cc", gold: "#c9a34a", beige: "#d7c6a5" };
@@ -153,6 +164,23 @@ export default function ProductPage() {
       {hasPriceRange(product) && <span style={{ color: "var(--inv-muted)", fontWeight: 500 }}> – {formatPrice(getMaxPrice(product))}</span>}
     </>
   );
+
+  const specificationRows = [
+    ...(category ? [{ label: "Category", value: category, icon: "category" }] : []),
+    { label: "Availability", value: variant?.stock > 0 ? `${variant.stock} available` : "Currently unavailable", icon: "stock" },
+    ...attributeKeys.map((key) => {
+      const values = unique(variants.map((item) => item.attributes?.[key]).filter(hasMeaningfulVariantValue));
+      return values.length ? {
+        label: key.replace(/_/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()),
+        value: values.join(", "),
+        icon: /colou?r/i.test(key) ? "color" : /size|dimension/i.test(key) ? "size" : "detail",
+      } : null;
+    }).filter(Boolean),
+    ...(!attributeKeys.length ? [
+      ...unique(variants.map((item) => item.color).filter(hasMeaningfulVariantValue)).map((value) => ({ label: "Colour", value, icon: "color" })),
+      ...unique(variants.map((item) => item.size).filter(hasMeaningfulVariantValue)).map((value) => ({ label: "Size", value, icon: "size" })),
+    ] : []),
+  ];
 
   const stockBadge = !variant
     ? null
@@ -323,16 +351,32 @@ export default function ProductPage() {
               {storeId && <Link to={`/stores/${storeId}`} state={{ from: `/products/${product._id}` }}>Visit store</Link>}
             </div>
 
-            <div className="lm-trust">
+            <div className="lm-trust" aria-label="Shopping information">
               <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg><span>Our server checks current prices and stock before your order is placed.</span></div>
               <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z" /><circle cx="7.5" cy="19" r="1.8" /><circle cx="17.5" cy="19" r="1.8" /><path d="M16 10v3h5" /></svg><span>Items from different sellers may arrive separately. Follow each seller's order updates in My orders.</span></div>
             </div>
           </div>
         </div>
 
-        <section className="lm-section">
-          <h2>Description</h2>
-          <p className="lm-desc">{product.description || "The seller hasn't added a description yet."}</p>
+        <section className="lm-product-details" aria-label="Product information">
+          <div className="lm-detail-section">
+            <h2>Product specifications</h2>
+            {specificationRows.length ? (
+              <dl className="lm-spec-list">
+                {specificationRows.map((item) => (
+                  <div className="lm-spec-row" key={item.label}>
+                    <span className="lm-spec-icon"><SpecificationIcon type={item.icon} /></span>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : <p className="lm-sub">The seller hasn't added specifications for this product yet.</p>}
+          </div>
+          <div className="lm-detail-section lm-description-section">
+            <h2>Description</h2>
+            <p className="lm-desc">{product.description || "The seller hasn't added a description yet."}</p>
+          </div>
         </section>
 
         <section className="lm-section" id="reviews">
