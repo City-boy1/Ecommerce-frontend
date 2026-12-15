@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 import HeartButton from "./heartButton";
@@ -15,12 +16,14 @@ export default function ProductCard({ product }) {
   const out = !isInStock(product);
   const storeName = product.store?.name || product.createdBy?.storeName || "";
   const category = product.category?.name || (typeof product.category === "string" ? product.category : "");
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSource = product.images?.[0] || product.imgUrl;
 
   return (
     <div className="lm-card-wrap">
     <Link to={`/products/${id}`} className="lm-card">
       <div className="lm-card__media">
-        <img src={getImageUrl(product.imgUrl, 480)} alt={product.title} loading="lazy" />
+        {!imageFailed ? <img src={getImageUrl(imageSource, 480)} alt={product.title} loading="lazy" onError={() => setImageFailed(true)} /> : <div className="lm-card__image-fallback" role="img" aria-label={`${product.title} image unavailable`}>Image unavailable</div>}
         {(out || isLowStock(product)) && (
           <div className="lm-badges">
             {out ? (
