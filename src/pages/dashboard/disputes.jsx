@@ -213,7 +213,7 @@ export default function Disputes() {
                 <div className="lm-ao-imgs">
                   {d.images.map((src, i) => (
                     <a key={i} href={getImageUrl(src)} target="_blank" rel="noreferrer">
-                      <img src={getImageUrl(src)} alt={`Evidence ${i + 1}`} />
+                      <img src={getImageUrl(src, 800)} alt={`Evidence ${i + 1}`} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
                     </a>
                   ))}
                 </div>
