@@ -181,12 +181,13 @@ export default function HomePage() {
             </Link>
 
             {canBecomeSeller || isSeller ? (
-              <Link {...sellerLinkProps} className="home-text-link">
+              <Link {...sellerLinkProps} className="home-button home-button-secondary">
                 {isSeller ? "Manage your store" : "Become a seller"}
+                <span aria-hidden="true">↗</span>
               </Link>
             ) : (
-              <Link to="/shop?sort=newest" className="home-text-link">
-                See what's new
+              <Link to="/shop?sort=newest" className="home-button home-button-secondary">
+                See what's new <span aria-hidden="true">↗</span>
               </Link>
             )}
           </div>
