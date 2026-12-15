@@ -18,7 +18,7 @@ export async function compressImage(file, { maxDimension = 1600, maxBytes = 2 * 
     if (!blob) throw new Error("Image compression failed. Try another image.");
     if (blob.size > maxBytes) blob = await toBlob(Math.max(0.68, quality - 0.12));
     if (!blob || blob.size > maxBytes) throw new Error("This image is still too large after compression.");
-    const name = (file.name || "image").replace(/\\.[^.]+$/, "") || "image";
+    const name = (file.name || "image").replace(/\.[^.]+$/, "") || "image";
     return new File([blob], name + ".webp", { type: "image/webp", lastModified: Date.now() });
   } finally {
     bitmap.close?.();
