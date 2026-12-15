@@ -37,7 +37,7 @@ export default function StorePublic() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
-  const products = data?.products || [];
+  const products = useMemo(() => data?.products || [], [data?.products]);
   const categories = useMemo(() => {
     const seen = new Map();
     products.forEach((product) => {
