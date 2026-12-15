@@ -84,3 +84,11 @@
 .lm-checkout-save span{display:grid;gap:3px}
 .lm-checkout-save strong{font-size:12px;font-weight:650}
 .lm-checkout-save small{font-size:11px;color:var(--inv-muted);line-height:1.45}
+
+.lm-storebar__logo { flex:0 0 30px; width:30px; height:30px; min-width:30px; min-height:30px; padding:0; background:transparent; overflow:hidden; }
+.lm-storebar__logo .lm-store-placeholder { min-width:0; min-height:0; }
+.lm-group-title { display:flex; align-items:center; gap:9px; }
+.lm-checkout-store-mark { width:28px; height:28px; flex:0 0 28px; border-radius:9px; overflow:hidden; }
+.lm-checkout-store-mark .lm-store-placeholder { min-width:0; min-height:0; }
+.lm-checkout-product-image { width:52px; height:52px; flex:0 0 52px; border-radius:6px; }
+.lm-mini-item .lm-product-image > img { object-fit:contain; padding:2px; }
