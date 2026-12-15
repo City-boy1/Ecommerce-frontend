@@ -1533,3 +1533,19 @@
 .inventory-review-variant span { color: var(--inv-muted); font-size: 13px; }
 .inventory-review-variant img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
 @media (max-width: 600px) { .inventory-review-modal { padding: 0; } .inventory-review-variant { align-items: flex-start; } }
+
+
+
+/* Compact optional product specifications editor. */
+.inventory-specifications-field { margin-top: 18px; }
+.inventory-specifications-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.inventory-specifications-heading > div { display: grid; gap: 4px; }
+.inventory-specifications-heading > div > label { font-weight: 650; }
+.inventory-specification-row { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr) auto; align-items: center; gap: 9px; margin-top: 9px; }
+.inventory-specification-row input { width: 100%; min-width: 0; }
+.inventory-specification-row .inventory-remove-variant { white-space: nowrap; }
+@media (max-width: 600px) {
+  .inventory-specifications-heading { align-items: flex-start; }
+  .inventory-specification-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .inventory-specification-row .inventory-remove-variant { grid-column: 2; justify-self: end; }
+}
