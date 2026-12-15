@@ -484,8 +484,6 @@ export default function ProductPage() {
             ))
           )}
         </section>
-
-}
       </div>
     </div>
   );
