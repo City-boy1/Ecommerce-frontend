@@ -5,6 +5,7 @@ import { useCart } from "../context/CartContext";
 import StarRating from "../components/shop/StarRating";
 import HeartButton from "../components/shop/heartButton";
 import ProductCard from "../components/shop/ProductCard";
+import StorePlaceholder from "../components/shop/StorePlaceholder";
 import ReviewForm from "../components/shop/ReviewForm";
 import { formatPrice, getImageUrl, getMinPrice, getMaxPrice, hasPriceRange } from "../utils/productHelpers";
 import "../css/tokens.css";
@@ -414,7 +415,7 @@ export default function ProductPage() {
             <div className="lm-seller">
               {storeId ? (
                 <Link to={`/stores/${storeId}`} state={{ from: `/products/${product._id}` }} className="lm-seller__logo lm-seller__logo-link" aria-label={`Visit ${storeName}`}>
-                  {store?.logo && !storeLogoFailed ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" onError={() => setStoreLogoFailed(true)} /> : storeName.slice(0, 1).toUpperCase()}
+                  {store?.logo && !storeLogoFailed ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" onError={() => setStoreLogoFailed(true)} /> : <StorePlaceholder name={storeName} />}
                 </Link>
               ) : (
                 <div className="lm-seller__logo">
@@ -459,13 +460,6 @@ export default function ProductPage() {
           </div>
         </section>
 
-        {marketplaceRelated.length > 0 && (
-          <section className="lm-section">
-            <h2>You may also like</h2>
-            <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
-          </section>
-        )}
-
         <section className="lm-section" id="reviews">
           <h2>Reviews {product.ratingCount ? `(${product.ratingCount})` : ""}</h2>
           <ReviewForm productId={product._id} onChanged={refreshDetail} />
@@ -484,6 +478,13 @@ export default function ProductPage() {
             ))
           )}
         </section>
+
+        {marketplaceRelated.length > 0 && (
+          <section className="lm-section">
+            <h2>You may also like</h2>
+            <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
+          </section>
+        )}
       </div>
     </div>
   );
