@@ -5,6 +5,7 @@ import { saveMyStore } from "../../services/dashboardService";
 import { useNotify } from "../../hooks/useNotify";
 import { PageHeader, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { getImageUrl } from "../../utils/productHelpers";
+import { compressImage } from "../../utils/imageCompression";
 import "../../css/tokens.css";
 import "../../css/shop.css";
 import "../../css/dashboardUi.css";
@@ -36,14 +37,18 @@ export default function StorePage() {
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const pickFile = (e) => {
+  const pickFile = async (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (!/^image\/(png|jpe?g|webp)$/i.test(f.type)) return setErrors((x) => ({ ...x, logo: "Use a PNG, JPG or WebP image." }));
-    if (f.size > MAX_LOGO) return setErrors((x) => ({ ...x, logo: "Logo must be under 2 MB." }));
-    setErrors((x) => ({ ...x, logo: undefined }));
-    setFile(f);
-    setLogoFailed(false);
+    try {
+      const compressed = await compressImage(f, { maxDimension: 900, maxBytes: MAX_LOGO, quality: 0.86 });
+      setErrors((x) => ({ ...x, logo: undefined }));
+      setFile(compressed);
+      setLogoFailed(false);
+    } catch (error) {
+      setErrors((x) => ({ ...x, logo: error.message || "Logo preparation failed." }));
+    }
   };
 
   const validate = () => {
