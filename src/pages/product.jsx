@@ -304,9 +304,15 @@ export default function ProductPage() {
             </div>
 
             <div className="lm-seller">
-              <div className="lm-seller__logo">
-                {store?.logo ? <img src={getImageUrl(store.logo)} alt="" /> : storeName.slice(0, 1).toUpperCase()}
-              </div>
+              {storeId ? (
+                <Link to={`/stores/${storeId}`} state={{ from: `/products/${product._id}` }} className="lm-seller__logo lm-seller__logo-link" aria-label={`Visit ${storeName}`}>
+                  {store?.logo ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" /> : storeName.slice(0, 1).toUpperCase()}
+                </Link>
+              ) : (
+                <div className="lm-seller__logo">
+                  {store?.logo ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" /> : storeName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
               <div>
                 <div className="lm-seller__name">{storeName}</div>
                 <div className="lm-seller__meta">
@@ -314,7 +320,7 @@ export default function ProductPage() {
                 </div>
                 {store?.ratingCount > 0 && <StarRating value={store.ratingAverage} count={store.ratingCount} />}
               </div>
-              {storeId && <Link to={`/stores/${storeId}`}>Visit store</Link>}
+              {storeId && <Link to={`/stores/${storeId}`} state={{ from: `/products/${product._id}` }}>Visit store</Link>}
             </div>
 
             <div className="lm-trust">
