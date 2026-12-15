@@ -205,11 +205,6 @@ export default function HomePage() {
             fetchPriority="high"
           />
 
-          <div className="home-hero-caption">
-            <span>DISCOVER YOUR NEXT FAVOURITE</span>
-            <span>LUMORA / GHANA</span>
-          </div>
-          <span className="home-hero-stamp" aria-hidden="true">L.</span>
         </div>
       </section>
 
