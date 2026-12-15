@@ -47,10 +47,10 @@ export default function AuditLog() {
   };
 
   return (
-    <div className="lm-d">
+    <div className="lm-d lm-audit-page">
       <PageHeader title="Audit log" subtitle="Every admin decision, with who made it and why. Entries can't be edited or deleted." />
 
-      <Tabs
+      <div className="lm-audit-filters"><Tabs
         label="Filter by area"
         value={area}
         onChange={changeArea}
@@ -64,7 +64,7 @@ export default function AuditLog() {
                     { value: "accounts", label: "Accounts" },
           { value: "finance", label: "Finance" },
         ]}
-      />
+      /></div>
 
       {loading && !data && <RowSkeleton rows={5} height={64} />}
       {!loading && error && !data && <ErrorState onRetry={reload} />}
