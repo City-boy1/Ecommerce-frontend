@@ -66,14 +66,14 @@ const axisProps = {
 };
 
 // One series over time: thin line, light area, hover crosshair + tooltip.
-export function TrendChart({ data, xKey, yKey, valueFormat, valueLabel, yTickFormat }) {
+export function TrendChart({ data, xKey, yKey, valueFormat, valueLabel, yTickFormat, color = BRONZE }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
         <defs>
           <linearGradient id="lm-trend-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={BRONZE} stopOpacity={0.22} />
-            <stop offset="100%" stopColor={BRONZE} stopOpacity={0} />
+            <stop offset="0%" stopColor={color} stopOpacity={0.22} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke={GRID} />
@@ -86,11 +86,11 @@ export function TrendChart({ data, xKey, yKey, valueFormat, valueLabel, yTickFor
         <Area
           type="monotone"
           dataKey={yKey}
-          stroke={BRONZE}
+          stroke={color}
           strokeWidth={2}
           fill="url(#lm-trend-fill)"
           dot={false}
-          activeDot={{ r: 5, fill: BRONZE, stroke: "#ffffff", strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: color, stroke: "#ffffff", strokeWidth: 2 }}
         />
       </AreaChart>
     </ResponsiveContainer>
