@@ -977,3 +977,25 @@
 @media (max-width: 560px) {
   .lm-product-page .lm-seller > a:last-child { min-height: 38px; padding: 0 14px; }
 }
+
+/* Shared store identity system and complete product photography fit. */
+.lm-store-placeholder { position:relative; }
+.lm-store-placeholder__spark { position:absolute; right:12%; top:8%; font-size:clamp(8px, 1.3vw, 13px); opacity:.42; }
+.lm-store-placeholder--motif-1::before { width:84%; border-radius:28%; transform:rotate(22deg); }
+.lm-store-placeholder--motif-2::before { width:65%; border-radius:18%; transform:rotate(45deg); }
+.lm-store-placeholder--motif-3::before { width:88%; border-style:dashed; }
+.lm-store-placeholder--4 { color:#8a6541; background:linear-gradient(145deg,#f7f0df,#eadfbf); }
+.lm-store-placeholder--5 { color:#745b83; background:linear-gradient(145deg,#f2edf6,#e4d9ee); }
+.lm-store-placeholder--6 { color:#526d82; background:linear-gradient(145deg,#eaf2f6,#d8e6ee); }
+.lm-store-placeholder--7 { color:#7b5c66; background:linear-gradient(145deg,#f7edf0,#ecd9df); }
+.lm-store-identity { display:inline-grid; place-items:center; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; border-radius:inherit; }
+.lm-store-identity > img { display:block; width:100%; height:100%; object-fit:cover; }
+.lm-store-identity > .lm-store-placeholder { width:100%; height:100%; }
+.lm-product-image { display:grid; place-items:center; min-width:0; min-height:0; overflow:hidden; background:#f5f3ef; }
+.lm-product-image > img { display:block; width:100%; height:100%; object-fit:contain; }
+.lm-product-image__fallback { display:grid; place-items:center; width:100%; height:100%; min-height:48px; color:#aaa39a; background:linear-gradient(145deg,#f8f7f4,#eeece7); }
+.lm-product-image__fallback svg { width:32px; height:32px; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; }
+.lm-product-page .lm-gallery__main { aspect-ratio:1 / 1; min-height:clamp(320px, 42vw, 680px); }
+.lm-product-page .lm-gallery__main > img { box-sizing:border-box; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; object-position:center; padding:clamp(6px, 1.2vw, 14px); mix-blend-mode:normal; }
+@media (max-width:820px) { .lm-product-page .lm-gallery__main { min-height:0; aspect-ratio:1 / 1; } }
+@media (max-width:560px) { .lm-product-page .lm-gallery__main { aspect-ratio:1 / 1; min-height:0; } .lm-product-page .lm-gallery__main > img { padding:6px; } }
