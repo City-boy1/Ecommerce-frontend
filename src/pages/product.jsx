@@ -72,6 +72,8 @@ export default function ProductPage() {
   const [marketplaceRelated, setMarketplaceRelated] = useState([]);
   const [status, setStatus] = useState("loading");
   const [imgIndex, setImgIndex] = useState(0);
+  const [galleryImageFailed, setGalleryImageFailed] = useState(false);
+  const [storeLogoFailed, setStoreLogoFailed] = useState(false);
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
   const [selectedAttributes, setSelectedAttributes] = useState({});
@@ -84,6 +86,8 @@ export default function ProductPage() {
     let cancelled = false;
     setStatus("loading");
     setImgIndex(0);
+    setGalleryImageFailed(false);
+    setStoreLogoFailed(false);
     setAdded(false);
     getProductDetail(id)
       .then((d) => {
@@ -283,7 +287,7 @@ export default function ProductPage() {
                 if (Math.abs(delta) > 40) setImgIndex((index) => (index + (delta < 0 ? 1 : -1) + images.length) % images.length);
                 setTouchStartX(null);
               }}>
-              <img src={getImageUrl(images[imgIndex], 1200)} alt={`${product.title} — image ${imgIndex + 1} of ${images.length}`} fetchPriority="high" decoding="async" />
+              {!galleryImageFailed ? <img src={getImageUrl(images[imgIndex], 1200)} alt={`${product.title} — image ${imgIndex + 1} of ${images.length}`} fetchPriority="high" decoding="async" onError={() => setGalleryImageFailed(true)} /> : <div className="lm-gallery-image-fallback" role="img" aria-label={`${product.title} image unavailable`}>Product image unavailable</div>}
               {!hasSelectableVariants && images.length > 1 && <>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--prev" onClick={() => setImgIndex((index) => (index - 1 + images.length) % images.length)} aria-label="Previous product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--next" onClick={() => setImgIndex((index) => (index + 1) % images.length)} aria-label="Next product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -410,7 +414,7 @@ export default function ProductPage() {
             <div className="lm-seller">
               {storeId ? (
                 <Link to={`/stores/${storeId}`} state={{ from: `/products/${product._id}` }} className="lm-seller__logo lm-seller__logo-link" aria-label={`Visit ${storeName}`}>
-                  {store?.logo ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" /> : storeName.slice(0, 1).toUpperCase()}
+                  {store?.logo && !storeLogoFailed ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" onError={() => setStoreLogoFailed(true)} /> : storeName.slice(0, 1).toUpperCase()}
                 </Link>
               ) : (
                 <div className="lm-seller__logo">
