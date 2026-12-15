@@ -727,3 +727,24 @@
 }
 .nav-bell:hover { background: #e0f1e5; color: #185f32; }
 .nav-bell .cart-count { background: #237a43; color: #fff; }
+
+
+/* Notification is a clean standalone icon: no filled circle or outline. */
+.navbar-icon-button.nav-bell {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: inherit;
+  border-radius: 0;
+}
+.navbar-icon-button.nav-bell:hover,
+.navbar-icon-button.nav-bell:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #21834b;
+}
+.navbar-icon-button.nav-bell .cart-count {
+  background: #21834b;
+  color: #fff;
+}
