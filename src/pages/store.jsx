@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getStore } from "../services/dashboardService";
 import { useFetch } from "../hooks/useFetch";
 import ProductCard from "../components/shop/ProductCard";
@@ -31,6 +31,8 @@ function StoreFactIcon({ type }) {
 
 export default function StorePublic() {
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { data, loading, error } = useFetch(() => getStore(id), [id], { refetchOnFocus: false });
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -81,9 +83,20 @@ export default function StorePublic() {
   return (
     <div className="lm-page lm-store-page">
       <div className="lm-wrap">
-        <nav className="lm-crumbs" aria-label="Breadcrumb">
-          <Link to="/shop">Shop</Link><span>/</span><span aria-current="page">{store.name}</span>
-        </nav>
+        <div className="lm-store-back-row">
+          <button type="button" className="lm-store-back" onClick={() => {
+            const previous = location.state?.from;
+            if (previous && typeof previous === "string" && previous.startsWith("/")) navigate(previous);
+            else if (window.history.length > 1) navigate(-1);
+            else navigate("/shop");
+          }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12" /></svg>
+            <span>Back to product</span>
+          </button>
+          <nav className="lm-crumbs" aria-label="Breadcrumb">
+            <Link to="/shop">Shop</Link><span>/</span><span aria-current="page">{store.name}</span>
+          </nav>
+        </div>
 
         <header className="lm-store-hero">
           <div className="lm-store-cover" aria-hidden="true">
