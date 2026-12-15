@@ -419,7 +419,7 @@ export default function ProductPage() {
                 </Link>
               ) : (
                 <div className="lm-seller__logo">
-                  {store?.logo ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" /> : storeName.slice(0, 1).toUpperCase()}
+                  {store?.logo && !storeLogoFailed ? <img src={getImageUrl(store.logo, 160)} alt="" loading="lazy" onError={() => setStoreLogoFailed(true)} /> : <StorePlaceholder name={storeName} />}
                 </div>
               )}
               <div>
