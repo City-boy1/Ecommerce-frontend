@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { resolveCart } from "../services/orderService";
 import { formatPrice, getImageUrl, getMinPrice, hasPriceRange } from "../utils/productHelpers";
+import StoreIdentity from "../components/shop/StoreIdentity";
 import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/checkout.css";
@@ -10,12 +11,7 @@ import "../css/checkout.css";
 const lineKey = (l) => l.variantId ? `${l.productId}|variant:${l.variantId}` : `${l.productId}|${l.color || ""}|${l.size || ""}`;
 
 function StoreLogo({ store }) {
-  const name = store?.name || "Seller";
-  return (
-    <span className="lm-storebar__logo">
-      {store?.logo ? <img src={getImageUrl(store.logo, 96)} alt="" /> : name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+  return <StoreIdentity store={store} className="lm-storebar__logo" />;
 }
 
 export default function Cart() {
