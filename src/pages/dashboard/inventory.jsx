@@ -10,6 +10,7 @@ const emptyVariant = () => ({ color: "", size: "", attributes: {}, price: "", st
 const emptyForm = () => ({
   title: "",
   description: "",
+  specifications: [],
   images: [],
   category: "",
   hasVariants: "no",
@@ -215,6 +216,7 @@ export default function Inventory() {
     setForm({
       title: product.title || "",
       description: product.description || "",
+      specifications: (product.specifications || []).map((item) => ({ label: item.label || "", value: item.value || "" })),
       images: (product.images?.length ? product.images : [product.imgUrl].filter(Boolean)).map((url) => ({ url })),
       category: String(product.category?._id || product.category || ""),
       hasVariants: ((categories.find((item) => String(item._id) === String(product.category?._id || product.category))?.variantAttributes || []).length || (!isSimple && variants.length)) ? "yes" : "no",
@@ -255,6 +257,20 @@ export default function Inventory() {
 
   const addVariant = () =>
     setForm((cur) => ({ ...cur, variants: [...cur.variants, emptyVariant()] }));
+
+  const updateSpecification = (index, field, value) =>
+    setForm((cur) => ({
+      ...cur,
+      specifications: cur.specifications.map((item, i) => i === index ? { ...item, [field]: value } : item),
+    }));
+
+  const addSpecification = () =>
+    setForm((cur) => cur.specifications.length >= 20
+      ? cur
+      : { ...cur, specifications: [...cur.specifications, { label: "", value: "" }] });
+
+  const removeSpecification = (index) =>
+    setForm((cur) => ({ ...cur, specifications: cur.specifications.filter((_, i) => i !== index) }));
 
   const removeVariant = (index) =>
     setForm((cur) => ({ ...cur, variants: cur.variants.filter((_, i) => i !== index) }));
@@ -338,9 +354,22 @@ export default function Inventory() {
       ];
     }
 
+    const specifications = form.specifications
+      .map((item) => ({ label: item.label.trim(), value: item.value.trim() }))
+      .filter((item) => item.label || item.value);
+    if (specifications.some((item) => !item.label || !item.value)) {
+      notify("error", "Complete both the specification name and value, or remove the empty row.");
+      return;
+    }
+    if (specifications.length > 20) {
+      notify("error", "A product can have up to 20 specifications.");
+      return;
+    }
+
     const payload = new FormData();
     payload.append("title", title);
     payload.append("description", description);
+    payload.append("specifications", JSON.stringify(specifications));
     payload.append("category", form.category);
     payload.append("variants", JSON.stringify(variants));
     payload.append("existingImages", JSON.stringify(form.images.filter((image) => image.url).map((image) => image.url)));
@@ -616,6 +645,37 @@ export default function Inventory() {
                   <label htmlFor="product-description">Description <em>*</em></label>
                   <textarea id="product-description" value={form.description} onChange={(e) => setField("description", e.target.value)} placeholder="Describe the product, its materials, fit, or key features…" rows={4} required />
                   <span className="inventory-help">Keep it clear and helpful for your customers.</span>
+                </div>
+
+                <div className="inventory-field inventory-specifications-field">
+                  <div className="inventory-specifications-heading">
+                    <div>
+                      <label>Product specifications</label>
+                      <span className="inventory-help">Optional details buyers may compare, such as material, model, capacity, dimensions or compatibility.</span>
+                    </div>
+                    <button type="button" className="inventory-secondary-btn" onClick={addSpecification} disabled={form.specifications.length >= 20}>
+                      <Icon name="plus" size={15} /> Add detail
+                    </button>
+                  </div>
+                  {form.specifications.map((item, index) => (
+                    <div className="inventory-specification-row" key={index}>
+                      <input
+                        aria-label={`Specification name ${index + 1}`}
+                        value={item.label}
+                        onChange={(event) => updateSpecification(index, "label", event.target.value)}
+                        placeholder="e.g. Material"
+                        maxLength={60}
+                      />
+                      <input
+                        aria-label={`Specification value ${index + 1}`}
+                        value={item.value}
+                        onChange={(event) => updateSpecification(index, "value", event.target.value)}
+                        placeholder="e.g. Genuine leather"
+                        maxLength={180}
+                      />
+                      <button type="button" className="inventory-remove-variant" onClick={() => removeSpecification(index)} aria-label={`Remove specification ${index + 1}`}>Remove</button>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="inventory-field">
