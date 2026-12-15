@@ -28,7 +28,7 @@ const OUTCOME_LABEL = {
   closed: "Closed",
 };
 
-const when = (d) => new Date(d).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });
+const when = (d) => new Date(d).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });\nconst ACTION_TONE = (action = "") => /refund|deletion|suspend|reject|cancel|delete/i.test(action) ? "risk" : /approve|reinstate|resolve|create|update/i.test(action) ? "positive" : "neutral";\nconst ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|reject|cancel|delete/i.test(action) ? "!" : /approve|reinstate|resolve/i.test(action) ? "✓" : /create|update/i.test(action) ? "+" : "•";
 
 export default function AuditLog() {
   const [area, setArea] = useState("");
@@ -76,14 +76,14 @@ export default function AuditLog() {
         <section className="lm-d-card lm-audit-card">
           {entries.map((e) => (
             <div className="lm-ao-audit" key={e._id}>
-              <span className="lm-audit-mark" aria-hidden="true" />
+              <span className={`lm-audit-mark lm-audit-mark--${ACTION_TONE(e.action)}`} aria-hidden="true">{ACTION_ICON(e.action)}</span>
               <div>
                 <strong>{ACTION_LABEL[e.action] || e.action}</strong>
                 {e.targetLabel && <> · {e.targetLabel}</>}
                 {e.meta?.outcome && <> · {OUTCOME_LABEL[e.meta.outcome] || e.meta.outcome}</>}
                 {e.reason && <p className="lm-ao-audit__reason">{e.reason}</p>}
               </div>
-              <div className="lm-ao-audit__who">
+              <div className="lm-ao-audit__who"><span className="lm-audit-actor-label">ADMIN ACTION</span>
                 {e.actor?.name}
                 <small>{when(e.createdAt)}</small>
               </div>
