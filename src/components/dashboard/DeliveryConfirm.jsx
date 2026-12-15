@@ -4,6 +4,7 @@ import { confirmReceived, reportProblem } from "../../services/disputeService";
 import { CONFIRM_WINDOW_DAYS, DISPUTE_STATUS_LABEL, REPORT_REASONS } from "../../utils/disputeLabels";
 import { formatShort } from "../../utils/dateHelpers";
 import apiMessage from "../../utils/apiMessage";
+import { compressImage } from "../../utils/imageCompression";
 import "../../css/adminOversight.css";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -39,7 +40,7 @@ function ReportDialog({ orderId, subOrder, onClose, onDone }) {
 
   const photoRequired = PHOTO_REQUIRED.includes(reason);
 
-  const addPhotos = (e) => {
+  const addPhotos = async (e) => {
     const picked = Array.from(e.target.files || []);
     e.target.value = ""; // lets the same file be chosen again
     if (!picked.length) return;
@@ -48,7 +49,11 @@ function ReportDialog({ orderId, subOrder, onClose, onDone }) {
       if (!OK_TYPES.includes(f.type)) return setErr("Photos must be PNG, JPG or WebP.");
       if (f.size > MAX_BYTES) return setErr("Each photo must be 5 MB or smaller.");
       if (next.length >= MAX_PHOTOS) return setErr(`You can add up to ${MAX_PHOTOS} photos.`);
-      next.push(f);
+      try {
+        next.push(await compressImage(f, { maxDimension: 1600, maxBytes: 2 * 1024 * 1024, quality: 0.84 }));
+      } catch (error) {
+        return setErr(error.message || "Could not prepare this photo.");
+      }
     }
     setErr("");
     setPhotos(next);
