@@ -25,6 +25,7 @@ export default function StorePage() {
   const [file, setFile] = useState(null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     if (store) setForm({ name: store.name || "", description: store.description || "", address: store.address || "" });
@@ -42,6 +43,7 @@ export default function StorePage() {
     if (f.size > MAX_LOGO) return setErrors((x) => ({ ...x, logo: "Logo must be under 2 MB." }));
     setErrors((x) => ({ ...x, logo: undefined }));
     setFile(f);
+    setLogoFailed(false);
   };
 
   const validate = () => {
@@ -81,7 +83,7 @@ export default function StorePage() {
   if (loading) return <div className="lm-d"><PageHeader title="My store" /><RowSkeleton rows={2} height={200} /></div>;
   if (error) return <div className="lm-d"><PageHeader title="My store" /><ErrorState onRetry={reload} /></div>;
 
-  const logoSrc = localPreview || (store?.logo ? getImageUrl(store.logo) : "");
+  const logoSrc = localPreview || (!logoFailed && store?.logo ? getImageUrl(store.logo, 240) : "");
   const previewName = form.name.trim() || "Your store name";
   const done = (k) => (k === "logo" ? !!(logoSrc) : !!String((k in form ? form[k] : "") || "").trim());
 
@@ -100,7 +102,7 @@ export default function StorePage() {
             <div className="lm-d-field">
               <label>Logo</label>
               <div className="lm-logo-pick">
-                <span className="lm-logo">{logoSrc ? <img src={logoSrc} alt="" /> : previewName.slice(0, 1).toUpperCase()}</span>
+                <span className="lm-logo">{logoSrc ? <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} /> : previewName.slice(0, 1).toUpperCase()}</span>
                 <div>
                   <input id="logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
                   <div className="lm-hint"><span>Square image, PNG, JPG or WebP, up to 2 MB</span></div>
