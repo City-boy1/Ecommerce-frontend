@@ -600,3 +600,52 @@
     text-align: center;
   }
 }
+
+
+/* Paired hero actions: equal alignment and deliberate spacing on every screen. */
+.home-hero-editorial .home-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.home-hero-editorial .home-hero-actions > .home-button {
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  line-height: 1.15;
+}
+.home-hero-editorial .home-hero-actions > .home-button-secondary {
+  border: 1px solid #d8d2ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #292521;
+  padding: 14px 18px;
+  white-space: nowrap;
+}
+.home-hero-editorial .home-hero-actions > .home-button-secondary:hover {
+  border-color: #a58a6c;
+  background: #f8f6f3;
+}
+@media (max-width: 680px) {
+  .home-hero-editorial .home-hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+  .home-hero-editorial .home-hero-actions > .home-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 10px 8px;
+    white-space: normal;
+    text-align: center;
+    font-size: clamp(12px, 3.4vw, 14px);
+  }
+}
