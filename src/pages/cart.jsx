@@ -155,7 +155,7 @@ export default function Cart() {
                     const v = p.variants?.[0];
                     return (
                       <div key={p._id} className="lm-mini">
-                        <Link to={`/products/${p._id}`}><ProductImage src={p.imgUrl ? getImageUrl(p.imgUrl, 320) : ""} alt={p.title} /></Link>
+                        <Link to={`/products/${p._id}`}><img src={getImageUrl(p.imgUrl, 320)} alt="" loading="lazy" /></Link>
                         <div className="lm-mini__body">
                           <Link className="lm-mini__title" to={`/products/${p._id}`}>{p.title}</Link>
                           {p.store?.name && <span className="lm-mini__store">{p.store.name}</span>}
