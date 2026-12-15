@@ -485,3 +485,15 @@
   .lm-product-page .lm-trust { padding: 12px; }
   .lm-product-page .lm-section { margin-top: 19px; padding: 18px; }
 }
+
+
+/* Store return navigation and responsive branded storefront controls. */
+.lm-store-back-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 6px 0 16px; }
+.lm-store-back-row .lm-crumbs { margin: 0; padding: 0; }
+.lm-store-back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; border: 1px solid #e7e0d6; border-radius: 10px; background: #fff; color: #554b40; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: border-color .16s, background .16s, transform .16s; }
+.lm-store-back:hover { border-color: #b58a60; background: #fbf7f1; transform: translateX(-2px); }
+.lm-store-back svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lm-store-back:focus-visible { outline: 3px solid rgba(166,108,53,.25); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .lm-store-back-row { align-items: flex-start; flex-direction: column; gap: 9px; }
+}
