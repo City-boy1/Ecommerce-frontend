@@ -160,24 +160,24 @@ export default function HomePage() {
   return (
     <main className="home-page">
       {/* HERO */}
-      <section className="home-hero">
+      <section className="home-hero home-hero-editorial">
         <div className="home-hero-content">
-          <span className="home-eyebrow">MADE BY INDEPENDENT SELLERS</span>
+          <span className="home-eyebrow">A MARKETPLACE WITH A PERSONAL TOUCH</span>
 
           <h1>
-            Shop local.
+            Everything you need,
             <br />
-            <em>Find what feels like you.</em>
+            <em>all in one place.</em>
           </h1>
 
           <p>
-            Fashion, home and everyday finds from independent sellers across
-            Ghana, all in one place.
+            Discover thoughtful finds from independent sellers across Ghana —
+            from everyday essentials to pieces that feel uniquely yours.
           </p>
 
           <div className="home-hero-actions">
             <Link to="/shop" className="home-button home-button-dark">
-              Shop now <span aria-hidden="true">↗</span>
+              Explore products <span aria-hidden="true">↗</span>
             </Link>
 
             {canBecomeSeller || isSeller ? (
@@ -193,21 +193,23 @@ export default function HomePage() {
 
           <div className="home-hero-note">
             <span className="home-note-line" />
-            Every purchase supports a small business.
+            Good finds. Independent shops. One place to explore.
           </div>
         </div>
 
-        <div className="home-hero-visual">
+        <div className="home-hero-visual home-hero-lifestyle">
           <img
-            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=78"
-            alt="A carefully arranged retail collection"
+            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=82"
+            alt="Friends enjoying a day of shopping together"
             className="home-hero-image"
+            fetchPriority="high"
           />
 
           <div className="home-hero-caption">
-            <span>CURATED FOR YOU</span>
-            <span>01 / THE COLLECTION</span>
+            <span>DISCOVER YOUR NEXT FAVOURITE</span>
+            <span>LUMORA / GHANA</span>
           </div>
+          <span className="home-hero-stamp" aria-hidden="true">L.</span>
         </div>
       </section>
 
