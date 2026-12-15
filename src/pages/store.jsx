@@ -3,21 +3,11 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getStore } from "../services/dashboardService";
 import { useFetch } from "../hooks/useFetch";
 import ProductCard from "../components/shop/ProductCard";
+import StorePlaceholder from "../components/shop/StorePlaceholder";
 import { getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/dashboardUi.css";
-
-function StoreMark() {
-  return (
-    <span className="lm-store-mark" aria-hidden="true">
-      <svg viewBox="0 0 48 48" fill="none">
-        <path d="M8 20 12 9h24l4 11v19H8V20Z" />
-        <path d="M6 20h36M15 20v19m18-19v19M18 9l-2 11m14-11 2 11" />
-      </svg>
-    </span>
-  );
-}
 
 function StoreFactIcon({ type }) {
   const paths = {
@@ -107,7 +97,7 @@ export default function StorePublic() {
           </div>
           <div className="lm-store-identity">
             <div className="lm-store-avatar">
-              {store.logo && !logoFailed ? <img src={getImageUrl(store.logo, 240)} alt={store.name + " logo"} onError={() => setLogoFailed(true)} /> : <StoreMark />}
+              {store.logo && !logoFailed ? <img src={getImageUrl(store.logo, 240)} alt={store.name + " logo"} onError={() => setLogoFailed(true)} /> : <StorePlaceholder name={store.name} />}
             </div>
             <div className="lm-store-title-group">
               <span className="lm-store-eyebrow">Independent marketplace store</span>
@@ -149,7 +139,7 @@ export default function StorePublic() {
 
           {products.length === 0 ? (
             <div className="lm-store-empty">
-              <span className="lm-store-empty-icon"><StoreMark name={store.name} /></span>
+              <span className="lm-store-empty-icon"><StorePlaceholder name={store.name} /></span>
               <h3>This store is getting ready</h3>
               <p>There are no approved products available to buy here yet. Check back soon.</p>
               <Link to="/shop" className="lm-btn">Explore all products</Link>
