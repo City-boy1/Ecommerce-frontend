@@ -59,7 +59,7 @@ export default function ProductPage() {
 
   const product = detail?.product;
   const variants = product?.variants || [];
-  const hasSelectableVariants = variants.length > 1 || variants.some((item) => item.color || item.size || Object.keys(item.attributes || {}).length > 0);
+  const hasSelectableVariants = variants.length > 1;
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants]);
   const attributeKeys = useMemo(() => unique(variants.flatMap((v) => Object.keys(v.attributes || {}))), [variants]);
   const sizesForColor = useMemo(
@@ -201,6 +201,7 @@ export default function ProductPage() {
 
             <div className="lm-pd__price">{price}</div>
 
+            {hasSelectableVariants && <>
             {attributeKeys.map((key) => {
               const values = unique(variants.map((item) => item.attributes?.[key]));
               const label = key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -272,6 +273,7 @@ export default function ProductPage() {
                 </div>
               </div>
             )}
+            </>}
 
             <div>{stockBadge}</div>
 
