@@ -36,6 +36,7 @@ export default function StorePublic() {
   const { data, loading, error } = useFetch(() => getStore(id), [id], { refetchOnFocus: false });
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const products = useMemo(() => data?.products || [], [data?.products]);
   const categories = useMemo(() => {
@@ -106,7 +107,7 @@ export default function StorePublic() {
           </div>
           <div className="lm-store-identity">
             <div className="lm-store-avatar">
-              {store.logo ? <img src={getImageUrl(store.logo, 240)} alt={store.name + " logo"} /> : <StoreMark />}
+              {store.logo && !logoFailed ? <img src={getImageUrl(store.logo, 240)} alt={store.name + " logo"} onError={() => setLogoFailed(true)} /> : <StoreMark />}
             </div>
             <div className="lm-store-title-group">
               <span className="lm-store-eyebrow">Independent marketplace store</span>
