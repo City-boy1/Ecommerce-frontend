@@ -159,7 +159,6 @@ export default function Inventory() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadCategories();
     loadProducts();
   }, [loadCategories, loadProducts]);
