@@ -37,12 +37,12 @@ export default function Users() {
 
   const counts = data?.counts || {};
   const users = data?.users || [];
-  return <div>
+  return <div className="lm-d lm-users">
     <PageHeader title="Users" subtitle="Manage everyone using LUMORA — buyers, sellers and administrators." />
-    <div className="lm-pay-summary" style={{ marginBottom: 20 }}>
+    <div className="lm-pay-summary lm-users-summary">
       {["buyer", "seller", "admin"].map((key) => <div className="lm-pay-summary__item" key={key}><span>{moneyRole(key)}s</span><strong>{counts[key] || 0}</strong></div>)}
     </div>
-    <div className="lm-ao-toolbar">
+    <div className="lm-ao-toolbar lm-users-toolbar">
       <input className="lm-input lm-ao-search" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search name, email or phone" aria-label="Search users" />
       <select className="lm-select" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} aria-label="Filter by user type">
         <option value="">All users</option><option value="buyer">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option>
@@ -52,7 +52,7 @@ export default function Users() {
     {!loading && error && <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />}
     {!loading && !error && users.length === 0 && <EmptyState title="No users found" text="Try another search or user type." />}
     {!loading && !error && users.length > 0 && <>
-      <div className="lm-ao-tablewrap"><table className="lm-ao-table">
+      <div className="lm-ao-tablewrap lm-users-table"><table className="lm-ao-table">
         <thead><tr><th>User</th><th>Type</th><th>Shop</th><th>Orders</th><th>Joined</th><th>Status</th></tr></thead>
         <tbody>{users.map((user) => <tr key={user._id} onClick={() => navigate(`/dashboard/users/${user._id}`)} style={{ cursor: "pointer" }}>
           <td><strong>{user.name}</strong><span className="lm-ao-sub">{user.email}{user.phone ? ` · ${user.phone}` : ""}</span></td>
