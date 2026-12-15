@@ -256,3 +256,7 @@ a.lm-d-row:hover { background: var(--inv-page); }
   .lm-d-metric__copy { min-width:0; }
   .lm-d-metric__value { font-size:19px; }
 }
+
+.lm-d--seller .lm-d-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (max-width:1180px) { .lm-d--seller .lm-d-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:760px) { .lm-d--seller .lm-d-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
