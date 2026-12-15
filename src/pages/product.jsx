@@ -73,7 +73,7 @@ export default function ProductPage() {
   }, [id]);
 
   const product = detail?.product;
-  const variants = product?.variants || [];
+  const variants = useMemo(() => product?.variants || [], [product?.variants]);
   const hasSelectableVariants = variants.length > 1 || variants.some((item) => hasMeaningfulVariantValue(item.color) || hasMeaningfulVariantValue(item.size) || Object.values(item.attributes || {}).some(hasMeaningfulVariantValue));
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants]);
   const attributeKeys = useMemo(() => unique(variants.flatMap((v) => Object.keys(v.attributes || {}))), [variants]);
