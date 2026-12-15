@@ -141,7 +141,7 @@ export default function StorePage() {
             <div className="lm-d-card__head"><h2>Preview</h2></div>
             <div className="lm-d-card__body">
               <div className="lm-seller">
-                <div className="lm-seller__logo">{logoSrc ? <img src={logoSrc} alt="" /> : previewName.slice(0, 1).toUpperCase()}</div>
+                <div className="lm-seller__logo">{logoSrc ? <img src={logoSrc} alt="" onError={() => setLogoFailed(true)} /> : previewName.slice(0, 1).toUpperCase()}</div>
                 <div>
                   <div className="lm-seller__name">{previewName}</div>
                   <div className="lm-seller__meta">{form.address.trim() || "Add your location"}</div>
