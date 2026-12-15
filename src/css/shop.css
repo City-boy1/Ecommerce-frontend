@@ -411,3 +411,9 @@
   .lm-store-browse-link { width: 100%; justify-content: center; margin: 2px 0 0; }
   .lm-store-fact { gap: 7px; }
 }
+
+
+/* Trust cues use familiar positive green, without claiming verification badges. */
+.lm-trust { background: #f4fbf6; border-color: #d8ecde; color: #405d49; }
+.lm-trust svg { stroke: #23834a; }
+.lm-trust div { gap: 11px; }
