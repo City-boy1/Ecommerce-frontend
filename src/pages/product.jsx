@@ -108,26 +108,30 @@ export default function ProductPage() {
 
   const product = detail?.product;
 
-  // Recommendations are drawn from the full marketplace, not restricted to the current seller.
+  // Recommendations use the dedicated cross-seller marketplace query. The detail
+  // endpoint's same-category suggestions are a resilient fallback if the catalogue request fails.
   useEffect(() => {
     if (!product?._id) return undefined;
     let cancelled = false;
+    setMarketplaceRelated([]);
 
-    getProducts({ sort: "newest", page: 1, limit: 24, inStock: true })
+    getProducts({ sort: "newest", page: 1, limit: 24 })
       .then((result) => {
         if (cancelled) return;
         const currentId = String(product._id);
-        const recommendations = (Array.isArray(result?.products) ? result.products : [])
+        const items = Array.isArray(result?.products) ? result.products : [];
+        const recommendations = items
           .filter((item) => String(item._id || item.id) !== currentId)
           .slice(0, 8);
-        setMarketplaceRelated(recommendations);
+        const fallback = Array.isArray(detail?.related) ? detail.related : [];
+        setMarketplaceRelated(recommendations.length ? recommendations : fallback.slice(0, 8));
       })
       .catch(() => {
-        if (!cancelled) setMarketplaceRelated([]);
+        if (!cancelled) setMarketplaceRelated((detail?.related || []).slice(0, 8));
       });
 
     return () => { cancelled = true; };
-  }, [product?._id]);
+  }, [product?._id, detail?.related]);
 
   const variants = useMemo(() => product?.variants || [], [product?.variants]);
   const hasSelectableVariants = variants.length > 1 || variants.some((item) => hasMeaningfulVariantValue(item.color) || hasMeaningfulVariantValue(item.size) || Object.values(item.attributes || {}).some(hasMeaningfulVariantValue));
