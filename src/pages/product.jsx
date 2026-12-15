@@ -21,10 +21,43 @@ function SpecificationIcon({ type }) {
     stock: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8" /></>,
     color: <><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3c0-5.1-4-9.2-9-9.2Z" /><circle cx="7.5" cy="10" r="1" /><circle cx="11" cy="7" r="1" /><circle cx="15.5" cy="9" r="1" /></>,
     size: <><path d="M4 7h16M4 17h16M7 4v6M11 4v3M15 4v6M7 14v6M11 17v3M15 14v6" /></>,
+    material: <><path d="M12 3 4 8v8l8 5 8-5V8l-8-5Z" /><path d="m4 8 8 5 8-5M12 13v8" /></>,
+    model: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h5M8 16h8" /></>,
+    dimensions: <><path d="M4 20 20 4M7 4h13v13M4 7v13h13" /></>,
+    weight: <><path d="M5 8h14l2 13H3L5 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></>,
+    warranty: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
+    battery: <><rect x="3" y="7" width="17" height="10" rx="2" /><path d="M22 10v4M7 10v4M11 10v4M15 10v4" /></>,
+    storage: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h10M7 16h5" /></>,
+    display: <><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></>,
+    camera: <><path d="M3 8h4l2-3h6l2 3h4v11H3V8Z" /><circle cx="12" cy="13" r="3" /></>,
+    connectivity: <><path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0M11 15a2 2 0 0 1 2 0M12 19h.01" /></>,
+    power: <><path d="M12 2v10" /><path d="M6.2 5.8a8 8 0 1 0 11.6 0" /></>,
+    compatibility: <><path d="M9 12a4 4 0 0 1 0-6l1-1a4 4 0 0 1 6 6l-1 1M15 12a4 4 0 0 1 0 6l-1 1a4 4 0 0 1-6-6l1-1M9 15l6-6" /></>,
+    brand: <><path d="M12 3 15 9l6 1-4.5 4.5 1 6.5L12 18l-5.5 3 1-6.5L3 10l6-1 3-6Z" /></>,
     detail: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
   };
-  return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[type] || paths.detail}</svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[type] || paths.detail}</svg>;
 }
+const specificationIconFor = (label = "") => {
+  const key = String(label).toLowerCase();
+  if (/categor/.test(key)) return "category";
+  if (/stock|availab/.test(key)) return "stock";
+  if (/colou?r/.test(key)) return "color";
+  if (/size|dimension|length|width|height/.test(key)) return "dimensions";
+  if (/material|fabric|finish/.test(key)) return "material";
+  if (/model|series|sku|part number/.test(key)) return "model";
+  if (/weight/.test(key)) return "weight";
+  if (/warrant|guarantee/.test(key)) return "warranty";
+  if (/battery/.test(key)) return "battery";
+  if (/storage|memory|ram|capacity/.test(key)) return "storage";
+  if (/screen|display|resolution/.test(key)) return "display";
+  if (/camera|lens/.test(key)) return "camera";
+  if (/connect|bluetooth|wi.?fi|network/.test(key)) return "connectivity";
+  if (/power|voltage|watt/.test(key)) return "power";
+  if (/compatib/.test(key)) return "compatibility";
+  if (/brand|manufacturer/.test(key)) return "brand";
+  return "detail";
+};
 
 const colorHex = (value) => {
   const normalized = String(value || "").trim().toLowerCase();
@@ -171,14 +204,14 @@ export default function ProductPage() {
     ...(product.specifications || []).map((item) => ({
       label: item.label,
       value: item.value,
-      icon: /colou?r/i.test(item.label) ? "color" : /size|dimension/i.test(item.label) ? "size" : "detail",
+      icon: specificationIconFor(item.label),
     })),
     ...attributeKeys.map((key) => {
       const values = unique(variants.map((item) => item.attributes?.[key]).filter(hasMeaningfulVariantValue));
       return values.length ? {
         label: key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()),
         value: values.join(", "),
-        icon: /colou?r/i.test(key) ? "color" : /size|dimension/i.test(key) ? "size" : "detail",
+        icon: specificationIconFor(key),
       } : null;
     }).filter(Boolean),
     ...(!attributeKeys.length ? [
@@ -208,6 +241,14 @@ export default function ProductPage() {
         <div className="lm-pd">
           <div className="lm-gallery">
             <div className={"lm-gallery__main" + (!hasSelectableVariants && images.length > 1 ? " lm-gallery__main--carousel" : "")}
+              role="group"
+              aria-label="Product image gallery. Use the arrow keys to change images."
+              tabIndex={images.length > 1 ? 0 : undefined}
+              onKeyDown={(event) => {
+                if (hasSelectableVariants || images.length < 2) return;
+                if (event.key === "ArrowRight") setImgIndex((index) => (index + 1) % images.length);
+                if (event.key === "ArrowLeft") setImgIndex((index) => (index - 1 + images.length) % images.length);
+              }}
               onTouchStart={(event) => { if (!hasSelectableVariants && images.length > 1) setTouchStartX(event.changedTouches[0].clientX); }}
               onTouchEnd={(event) => {
                 if (touchStartX == null || hasSelectableVariants || images.length < 2) return;
@@ -215,13 +256,16 @@ export default function ProductPage() {
                 if (Math.abs(delta) > 40) setImgIndex((index) => (index + (delta < 0 ? 1 : -1) + images.length) % images.length);
                 setTouchStartX(null);
               }}>
-              <img src={getImageUrl(images[imgIndex], 1200)} alt={product.title} fetchPriority="high" />
+              <img src={getImageUrl(images[imgIndex], 1200)} alt={`${product.title} — image ${imgIndex + 1} of ${images.length}`} fetchPriority="high" decoding="async" />
               {!hasSelectableVariants && images.length > 1 && <>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--prev" onClick={() => setImgIndex((index) => (index - 1 + images.length) % images.length)} aria-label="Previous product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
                 <button type="button" className="lm-gallery-arrow lm-gallery-arrow--next" onClick={() => setImgIndex((index) => (index + 1) % images.length)} aria-label="Next product image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
                 <span className="lm-gallery-count">{imgIndex + 1} / {images.length}</span>
               </>}
             </div>
+            {!hasSelectableVariants && images.length > 1 && <div className="lm-thumbs lm-thumbs--carousel" aria-label="Choose product image">
+              {images.map((src, i) => <button key={i} className="lm-thumb" aria-current={i === imgIndex} aria-label={`Show image ${i + 1}`} onClick={() => setImgIndex(i)}><img src={getImageUrl(src, 180)} alt="" loading="lazy" decoding="async" /></button>)}
+            </div>}
             {hasSelectableVariants && images.length > 1 && <div className="lm-thumbs">
               {images.map((src, i) => <button key={i} className="lm-thumb" aria-current={i === imgIndex} aria-label={`Show image ${i + 1}`} onClick={() => setImgIndex(i)}><img src={getImageUrl(src, 180)} alt="" loading="lazy" /></button>)}
             </div>}
