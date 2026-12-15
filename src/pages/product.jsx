@@ -170,7 +170,7 @@ export default function ProductPage() {
   }
 
   const refreshDetail = () => getProductDetail(id).then(setDetail).catch(() => {});
-  const { seller, store, reviews, moreFromStore, related } = detail;
+  const { seller, store, reviews, related } = detail;
   const images = product.images?.length ? product.images : [product.imgUrl];
   const storeName = store?.name || seller?.name || "Independent seller";
   const storeId = store?._id;
@@ -446,13 +446,6 @@ export default function ProductPage() {
             ))
           )}
         </section>
-
-        {moreFromStore.length > 0 && (
-          <section className="lm-section">
-            <h2>More from {storeName}</h2>
-            <div className="lm-grid">{moreFromStore.map((p) => <ProductCard key={p._id} product={p} />)}</div>
-          </section>
-        )}
 
         {related.length > 0 && (
           <section className="lm-section">
