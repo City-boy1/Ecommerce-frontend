@@ -65,7 +65,7 @@ function BuyerView({ data }) {
         <Metric label="Shopping cart" value={cartCount ?? 0} hint="Items ready for checkout" to="/cart" icon="cart" tone="amber" />
       </div>
       <ChartCard title="Your spending" subtitle="A six-month view of completed, non-cancelled purchases" data={data.spendingByMonth} xKey="month" yKey="total" xLabel="Month" yLabel="Spent" valueFormat={formatPrice} empty="Your spending overview will appear after your first purchase.">
-        <TrendChart data={data.spendingByMonth} xKey="month" yKey="total" valueFormat={formatPrice} yTickFormat={compactMoney} />
+        <TrendChart data={data.spendingByMonth} xKey="month" yKey="total" valueFormat={formatPrice} yTickFormat={compactMoney} color="#4d79b8" />
       </ChartCard>
       <div className="lm-d-grid2">
         <section className="lm-d-card">
@@ -110,7 +110,7 @@ function SellerView({ data }) {
       </div>
       {n(s.rejected) > 0 && <div className="lm-d-alert lm-d-alert--warn"><span className="lm-d-alert__symbol">!</span><span>{s.rejected} {s.rejected === 1 ? "product needs" : "products need"} changes before it can be listed.</span><Link to="/dashboard/inventory">Review feedback →</Link></div>}
       <ChartCard title="Sales activity" subtitle="Daily sales over the last 14 days" data={salesByDay} xKey="day" yKey="revenue" xLabel="Day" yLabel="Sales" valueFormat={formatPrice} empty="Your sales trend will appear as soon as orders come in.">
-        <TrendChart data={salesByDay} xKey="day" yKey="revenue" valueFormat={formatPrice} yTickFormat={compactMoney} />
+        <TrendChart data={salesByDay} xKey="day" yKey="revenue" valueFormat={formatPrice} yTickFormat={compactMoney} color="#2e9871" />
       </ChartCard>
       <div className="lm-d-grid2">
         <ChartCard title="Order pipeline" subtitle="All orders by current status" data={statuses} xKey="label" yKey="count" xLabel="Status" yLabel="Orders" valueLabel="orders" empty="Your order pipeline will appear here.">
@@ -164,7 +164,7 @@ function AdminView({ data }) {
       </div>
       <div className="lm-d-grid2">
         <ChartCard title="Order activity" subtitle="Marketplace orders over the last 14 days" data={ordersByDay} xKey="day" yKey="orders" xLabel="Day" yLabel="Orders" valueLabel="orders" empty="No orders recorded in this period.">
-          <TrendChart data={ordersByDay} xKey="day" yKey="orders" valueLabel="orders" yTickFormat={compactMoney} />
+          <TrendChart data={ordersByDay} xKey="day" yKey="orders" valueLabel="orders" yTickFormat={compactMoney} color="#8067bd" />
         </ChartCard>
         <ChartCard title="Product catalogue" subtitle={`${n(s.totalProducts)} products in the database`} data={products} xKey="label" yKey="count" xLabel="Review status" yLabel="Products" valueLabel="products" empty="No products have been submitted yet.">
           <BarsChart data={products} xKey="label" yKey="count" horizontal valueLabel="products" />
