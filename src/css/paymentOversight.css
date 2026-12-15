@@ -175,3 +175,54 @@
  .lm-payments .lm-pay-settlements .lm-pay-activity__head{gap:12px}
  .lm-payments .lm-pay-settlements .lm-ao-table td:last-child{min-width:245px}
 }
+
+
+/* Finance operations: ledger-inspired hierarchy and responsive settlement workspace. */
+.lm-payments{max-width:100%;padding-bottom:22px}
+.lm-payments>.lm-d-head{margin-bottom:2px}
+.lm-payments .lm-pay-summary{gap:0;border-radius:16px;box-shadow:0 5px 22px rgba(27,25,43,.035)}
+.lm-payments .lm-pay-summary__item{display:flex;align-items:center;gap:13px;min-height:112px;padding:18px 16px}
+.lm-pay-summary__icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#f0edf8;color:#6957a2;font-size:19px;font-weight:750}
+.lm-pay-summary__copy{display:grid;gap:5px;min-width:0}
+.lm-pay-summary__copy>span{font-size:10px;font-weight:750;letter-spacing:.065em;text-transform:uppercase;color:var(--pay-muted)}
+.lm-pay-summary__copy>strong{font-size:clamp(18px,2vw,25px);line-height:1.2;letter-spacing:-.04em;overflow-wrap:anywhere}
+.lm-pay-summary__copy>small{font-size:10px;color:var(--pay-muted);line-height:1.4}
+.lm-payments .lm-pay-summary__item.is-success .lm-pay-summary__icon{background:#eaf6ef;color:#27825a}
+.lm-payments .lm-pay-summary__item.is-warning .lm-pay-summary__icon{background:#fff5e5;color:#a66b16}
+.lm-payments .lm-pay-summary__item.is-danger .lm-pay-summary__icon{background:#fff0ef;color:#bd5149}
+.lm-payments .lm-pay-settlements{border-color:#e5e2ed;box-shadow:0 7px 26px rgba(35,29,57,.045)}
+.lm-payments .lm-pay-settlements .lm-pay-activity__head{padding:22px 24px;background:linear-gradient(115deg,#f3f0fa 0%,#fbfaff 52%,#fff 100%)}
+.lm-payments .lm-pay-settlements .lm-pay-eyebrow{color:#7767a7}
+.lm-payments .lm-pay-settlements .lm-ao-table{min-width:980px}
+.lm-payments .lm-pay-settlements .lm-ao-table th{padding:14px 16px;background:#f8f7fb;color:#777286;font-size:10px;letter-spacing:.08em}
+.lm-payments .lm-pay-settlements .lm-ao-table td{padding:15px 16px;font-size:12px}
+.lm-payments .lm-pay-settlements .lm-ao-table tbody tr{transition:background .15s}
+.lm-payments .lm-pay-settlements .lm-ao-table tbody tr:hover{background:#faf9fd}
+.lm-payments .lm-pay-settle-action{flex-wrap:wrap;min-width:250px}
+.lm-payments .lm-pay-settle-action .lm-input{flex:1 1 130px;width:auto}
+.lm-payments .lm-pay-activity:not(.lm-pay-settlements){border-radius:16px}
+.lm-payments .lm-pay-transactions-head{background:#fbfbfd}
+.lm-payments .lm-pay-controls{background:#fff}
+.lm-payments .lm-pay-controls .lm-input:focus,.lm-payments .lm-pay-controls .lm-select:focus{border-color:#9485bc;box-shadow:0 0 0 3px #f0edf8}
+.lm-payments .lm-pay-state{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:750}
+.lm-payments .lm-pay-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.lm-payments .lm-pay-activity .lm-ao-table tbody tr:hover{background:#faf9fc}
+.lm-payments .lm-pay-disclaimer{background:#faf9fc;color:#6e6a7c}
+.lm-payments .lm-pay-settle-action .lm-btn{min-height:36px}
+@media(min-width:1500px){.lm-payments{gap:24px}.lm-payments .lm-pay-activity__head{padding:24px 28px}.lm-payments .lm-pay-summary__item{padding:22px 20px}}
+@media(max-width:900px){.lm-payments .lm-pay-summary__item{min-height:100px}}
+@media(max-width:600px){
+ .lm-payments{gap:15px}
+ .lm-payments .lm-pay-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lm-payments .lm-pay-summary__item{min-height:92px;padding:13px 10px;gap:9px}
+ .lm-pay-summary__icon{flex-basis:31px;width:31px;height:31px;border-radius:10px;font-size:16px}
+ .lm-pay-summary__copy>strong{font-size:18px}
+ .lm-pay-summary__copy>span{font-size:9px;letter-spacing:.04em}
+ .lm-pay-summary__copy>small{font-size:9px}
+ .lm-payments .lm-pay-settlements .lm-pay-activity__head{padding:17px}
+ .lm-payments .lm-pay-settlements .lm-ao-table{min-width:900px}
+ .lm-payments .lm-pay-settle-action{min-width:220px}
+ .lm-payments .lm-pay-controls{gap:9px;padding:12px}
+ .lm-payments .lm-pay-activity__head h2{font-size:18px}
+}
+@media(max-width:360px){.lm-payments .lm-pay-summary__item{align-items:flex-start}.lm-pay-summary__icon{flex-basis:28px;width:28px;height:28px}.lm-pay-summary__copy>strong{font-size:16px}}
