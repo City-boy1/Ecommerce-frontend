@@ -168,6 +168,11 @@ export default function ProductPage() {
   const specificationRows = [
     ...(category ? [{ label: "Category", value: category, icon: "category" }] : []),
     { label: "Availability", value: variant?.stock > 0 ? `${variant.stock} available` : "Currently unavailable", icon: "stock" },
+    ...(product.specifications || []).map((item) => ({
+      label: item.label,
+      value: item.value,
+      icon: /colou?r/i.test(item.label) ? "color" : /size|dimension/i.test(item.label) ? "size" : "detail",
+    })),
     ...attributeKeys.map((key) => {
       const values = unique(variants.map((item) => item.attributes?.[key]).filter(hasMeaningfulVariantValue));
       return values.length ? {
