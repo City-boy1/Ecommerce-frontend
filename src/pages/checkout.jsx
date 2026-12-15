@@ -5,6 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { axiosPrivate } from "../api/axios";
 import { resolveCart, placeOrder, initializePayment } from "../services/orderService";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
+import StoreIdentity from "../components/shop/StoreIdentity";
+import ProductImage from "../components/shop/ProductImage";
 import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/checkout.css";
@@ -224,10 +226,10 @@ export default function Checkout() {
             <div className="lm-panel__body">
               {groups.map((g, gi) => (
                 <div key={g.store?._id || gi}>
-                  <div className="lm-group-title">{g.store?.name || "Independent seller"}</div>
+                  <div className="lm-group-title"><StoreIdentity store={g.store} className="lm-checkout-store-mark" /><span>{g.store?.name || "Independent seller"}</span></div>
                   {g.lines.map((l) => (
                     <div key={`${l.productId}|${l.color}|${l.size}`} className="lm-mini-item">
-                      <img src={getImageUrl(l.image)} alt="" />
+                      <ProductImage src={l.image ? getImageUrl(l.image, 160) : ""} alt={l.title} className="lm-checkout-product-image" />
                       <div>{l.title}<small>{[l.color, l.size].filter(Boolean).join(" · ")} · Qty {l.quantity}</small></div>
                       <strong>{formatPrice(l.unitPrice * l.quantity)}</strong>
                     </div>
