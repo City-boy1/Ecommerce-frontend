@@ -691,7 +691,7 @@ export default function Inventory() {
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(88px,1fr))", gap: 10, marginTop: 12 }}>
                       {galleryPreview.map((src, index) => (
                         <div key={index} style={{ border: "1px solid var(--inv-border,#ddd)", borderRadius: 10, padding: 6 }}>
-                          <img src={src} alt={`Product view ${index + 1}`} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 6 }} />
+                          <img src={src} alt={`Product view ${index + 1}`} loading="lazy" onError={(event) => { event.currentTarget.style.opacity = "0.25"; event.currentTarget.alt = "Image unavailable"; }} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 6 }} />
                           <small>{index === 0 ? "Main image" : `Image ${index + 1}`}</small>
                           <button type="button" className="inventory-remove-variant" onClick={() => removeGalleryImage(index)} aria-label={`Remove image ${index + 1}`}>Remove</button>
                         </div>
