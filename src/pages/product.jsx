@@ -171,7 +171,7 @@ export default function ProductPage() {
     ...attributeKeys.map((key) => {
       const values = unique(variants.map((item) => item.attributes?.[key]).filter(hasMeaningfulVariantValue));
       return values.length ? {
-        label: key.replace(/_/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()),
+        label: key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()),
         value: values.join(", "),
         icon: /colou?r/i.test(key) ? "color" : /size|dimension/i.test(key) ? "size" : "detail",
       } : null;
