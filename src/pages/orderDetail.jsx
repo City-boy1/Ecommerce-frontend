@@ -104,7 +104,7 @@ export default function OrderDetail() {
           <div className="lm-items">
             {(so.items || []).map((it, i) => (
               <div key={i} className="lm-item">
-                <img src={getImageUrl(it.image)} alt="" />
+                <img src={getImageUrl(it.image, 480)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
                 <div>
                   {it.product ? <Link to={`/products/${it.product}`}>{it.title}</Link> : it.title}
                   <small>{[...Object.entries(it.attributes || {}).map(([key, value]) => key.replace(/_/g, " ") + ": " + value), it.color, it.size].filter(Boolean).join(" · ") || "Standard"} · Qty {it.quantity}</small>
