@@ -96,7 +96,7 @@ export default function ProductPage() {
 
   if (status === "loading") {
     return (
-      <div className="lm-page">
+      <div className="lm-page lm-product-page">
         <div className="lm-wrap">
           <div className="lm-pd">
             <div className="lm-skel" style={{ aspectRatio: "1/1" }} />
@@ -113,7 +113,7 @@ export default function ProductPage() {
 
   if (status !== "ready") {
     return (
-      <div className="lm-page">
+      <div className="lm-page lm-product-page">
         <div className="lm-wrap">
           <div className="lm-empty">
             <h3>{status === "missing" ? "This product isn't available" : "Something went wrong"}</h3>
@@ -163,7 +163,7 @@ export default function ProductPage() {
     : <span className="lm-badge lm-badge--ok">In stock</span>;
 
   return (
-    <div className="lm-page">
+    <div className="lm-page lm-product-page">
       <div className="lm-wrap">
         <nav className="lm-crumbs" aria-label="Breadcrumb">
           <Link to="/shop">Shop</Link>
