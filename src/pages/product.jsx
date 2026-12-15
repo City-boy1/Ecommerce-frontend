@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getProductDetail } from "../services/shopService";
+import { getProductDetail, getProducts } from "../services/shopService";
 import { useCart } from "../context/CartContext";
 import StarRating from "../components/shop/StarRating";
 import HeartButton from "../components/shop/heartButton";
@@ -69,6 +69,7 @@ export default function ProductPage() {
   const { id } = useParams();
   const { addItem } = useCart();
   const [detail, setDetail] = useState(null);
+  const [marketplaceRelated, setMarketplaceRelated] = useState([]);
   const [status, setStatus] = useState("loading");
   const [imgIndex, setImgIndex] = useState(0);
   const [color, setColor] = useState("");
@@ -106,6 +107,37 @@ export default function ProductPage() {
   }, [id]);
 
   const product = detail?.product;
+
+  // Recommendations come from the wider marketplace, not just this seller.
+  useEffect(() => {
+    if (!product?._id) return undefined;
+    let cancelled = false;
+    const categoryId = typeof product.category === "object"
+      ? product.category?._id
+      : product.category;
+    const loadRecommendations = async () => {
+      try {
+        const params = { sort: "newest", page: 1, limit: 16, inStock: true };
+        if (categoryId) params.category = categoryId;
+        let result = await getProducts(params);
+        let candidates = Array.isArray(result?.products) ? result.products : [];
+        if (!candidates.some((item) => String(item._id || item.id) !== String(product._id))) {
+          result = await getProducts({ sort: "newest", page: 1, limit: 16, inStock: true });
+          candidates = Array.isArray(result?.products) ? result.products : [];
+        }
+        if (!cancelled) {
+          setMarketplaceRelated(candidates
+            .filter((item) => String(item._id || item.id) !== String(product._id))
+            .slice(0, 8));
+        }
+      } catch {
+        if (!cancelled) setMarketplaceRelated([]);
+      }
+    };
+    loadRecommendations();
+    return () => { cancelled = true; };
+  }, [product?._id, product?.category]);
+
   const variants = useMemo(() => product?.variants || [], [product?.variants]);
   const hasSelectableVariants = variants.length > 1 || variants.some((item) => hasMeaningfulVariantValue(item.color) || hasMeaningfulVariantValue(item.size) || Object.values(item.attributes || {}).some(hasMeaningfulVariantValue));
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants]);
@@ -170,7 +202,7 @@ export default function ProductPage() {
   }
 
   const refreshDetail = () => getProductDetail(id).then(setDetail).catch(() => {});
-  const { seller, store, reviews, related } = detail;
+  const { seller, store, reviews } = detail;
   const images = product.images?.length ? product.images : [product.imgUrl];
   const storeName = store?.name || seller?.name || "Independent seller";
   const storeId = store?._id;
