@@ -524,3 +524,42 @@
   .home-hero-editorial .home-hero-actions .home-button { padding-inline: 14px; font-size: 13px; }
   .home-hero-editorial .home-text-link { font-size: 13px; }
 }
+
+
+/* Keep both hero actions on one aligned row on mobile. */
+@media (max-width: 680px) {
+  .home-hero-editorial .home-hero-actions {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    width: 100%;
+  }
+  .home-hero-editorial .home-hero-actions .home-button {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 13px;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .home-hero-editorial .home-hero-actions .home-text-link {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .home-hero-editorial .home-hero-actions { gap: 7px !important; }
+  .home-hero-editorial .home-hero-actions .home-button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .home-hero-editorial .home-hero-actions .home-text-link { font-size: 12px; }
+}
