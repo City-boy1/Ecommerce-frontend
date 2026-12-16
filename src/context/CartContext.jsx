@@ -170,6 +170,13 @@ export function CartProvider({ children }) {
 
   const clearCart = useCallback(() => commit([]), [commit]);
 
+  // Re-sync after server-side payment reconciliation removes purchased quantities.
+  const refreshCart = useCallback(async () => {
+    if (!userIdRef.current) return;
+    const response = await axiosPrivate.get("/cart");
+    if (userIdRef.current) setBoth(response.data?.items || []);
+  }, [setBoth]);
+
   // The server removed deleted products and capped quantities at stock.
   const applyServerFixes = useCallback(
     ({ remove = [], quantities = {} }) => {
@@ -188,7 +195,7 @@ export function CartProvider({ children }) {
   const count = useMemo(() => lines.reduce((sum, l) => sum + l.quantity, 0), [lines]);
 
   const value = useMemo(
-    () => ({ lines, count, ready, addItem, setQuantity, removeLine, clearCart, applyServerFixes }),
+    () => ({ lines, count, ready, addItem, setQuantity, removeLine, clearCart, refreshCart, applyServerFixes }),
     [lines, count, ready, addItem, setQuantity, removeLine, clearCart, applyServerFixes]
   );
 
