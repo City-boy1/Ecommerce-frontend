@@ -222,7 +222,6 @@
 @media (min-width:561px) and (max-width:900px) {
   .lm-checkout-wrap { width:min(100% - 48px,760px); }
   .lm-checkout-grid .lm-summary { order:-1; }
-  .lm-checkout-grid .lm-summary .lm-panel__body { display:grid; grid-template-columns:1fr 1fr; column-gap:26px; }
 }
 @media (max-width:560px) {
   .lm-checkout-wrap { padding-inline:14px; }
