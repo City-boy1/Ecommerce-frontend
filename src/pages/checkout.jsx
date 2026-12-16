@@ -162,15 +162,17 @@ export default function Checkout() {
 
 
   return (
-    <div className="lm-page">
-      <div className="lm-wrap">
-        <div className="lm-steps"><Link to="/cart" style={{ color: "inherit" }}>1 Cart</Link><i /><b>2 Checkout</b><i /><span>3 Confirmation</span></div>
-        <h1 className="lm-h1" style={{ marginBottom: 20 }}>Checkout</h1>
+    <div className="lm-page lm-checkout-page">
+      <div className="lm-wrap lm-checkout-wrap">
+        <div className="lm-checkout-top">
+          <div className="lm-steps"><Link to="/cart" style={{ color: "inherit" }}>Cart</Link><i /><b>Checkout</b><i /><span>Confirmation</span></div>
+          <h1 className="lm-h1">Complete your order</h1>
+        </div>
 
-        <form className="lm-two" onSubmit={submit} noValidate>
+        <form className="lm-two lm-checkout-grid" onSubmit={submit} noValidate>
           <div className="lm-stack">
             <section className="lm-panel">
-              <div className="lm-panel__head"><h2>Delivery details</h2></div>
+              <div className="lm-panel__head"><span className="lm-checkout-step">01</span><h2>Delivery address</h2></div>
               <div className="lm-panel__body lm-form">
                 <div className="lm-form-2">
                   <FieldBox errors={errors} name="fullName" label="Full name">
@@ -201,9 +203,9 @@ export default function Checkout() {
             </section>
 
             <section className="lm-panel">
-              <div className="lm-panel__head"><h2>Payment</h2></div>
+              <div className="lm-panel__head"><span className="lm-checkout-step">02</span><h2>Payment method</h2></div>
               <div className="lm-panel__body lm-form">
-                <div className="lm-alert lm-alert--info">Secure payment is processed by Paystack. Your order is confirmed only after Paystack verifies payment.</div>
+                <div className="lm-checkout-provider"><span aria-hidden="true">⌑</span><span>Secure payment powered by Paystack</span></div>
                 <div className="lm-pay" role="radiogroup" aria-label="Payment method">
                   <label>
                     <input type="radio" name="method" checked={form.method === "mobile_money"} onChange={() => setForm((f) => ({ ...f, method: "mobile_money" }))} />
@@ -215,14 +217,14 @@ export default function Checkout() {
                   </label>
                 </div>
                 {form.method === "mobile_money" && (
-                  <p className="lm-hint">Paystack will securely ask you to choose your Mobile Money network and enter the number on the next page.</p>
+                  <p className="lm-hint">Choose your network and enter your number securely on Paystack.</p>
                 )}
               </div>
             </section>
           </div>
 
           <aside className="lm-panel lm-summary" aria-label="Order summary">
-            <div className="lm-panel__head"><h2>Order summary</h2></div>
+            <div className="lm-panel__head"><h2>Order summary</h2><span className="lm-summary-count">{groups.reduce((n, g) => n + g.lines.reduce((q, l) => q + l.quantity, 0), 0)} items</span></div>
             <div className="lm-panel__body">
               {groups.map((g, gi) => (
                 <div key={g.store?._id || gi}>
@@ -241,7 +243,7 @@ export default function Checkout() {
                 <div className="lm-sum-row"><span>Delivery</span><span>{delivery == null ? "Confirmed on order" : delivery === 0 ? "Free" : formatPrice(delivery)}</span></div>
                 <div className="lm-sum-row"><span>Paystack processing fee (1.95%)</span><span>{formatPrice(processingFee)}</span></div>
                 <div className="lm-sum-total"><span>Total</span><span>{formatPrice(total)}</span></div>
-                <p className="lm-secure" style={{ textAlign: "left", marginTop: 8 }}>Paystack retains its processing fee when a payment is refunded. LUMORA refunds the eligible order amount; the provider fee is not returned to LUMORA.</p>
+                <p className="lm-checkout-fee-note">Paystack processing fees are non-refundable.</p>
               </div>
               {groups.length > 1 && <div className="lm-alert lm-alert--info" style={{ marginTop: 14, fontSize: 13 }}>Ships separately from {groups.length} sellers.</div>}
               {profileSaveWarning && <div className="lm-alert lm-alert--info" role="status" style={{ marginTop: 14 }}>{profileSaveWarning}</div>}
