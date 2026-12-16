@@ -105,6 +105,7 @@ export default function OrderConfirmation() {
   const addr = order.address || {};
   const pay = order.payment || {};
   const isPaid = pay.status === "paid";
+  const isExpired = pay.status === "cancelled";
 
   return (
     <div className="lm-page">
@@ -114,10 +115,11 @@ export default function OrderConfirmation() {
             <div className="lm-tick" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             </div>
-            <h1 className="lm-h1">{isPaid ? "Payment confirmed" : "Order awaiting payment"}</h1>
-            <p className="lm-sub">{isPaid ? "Paystack has verified your payment. Each seller will process their part of the order." : "Your order has been saved, but the payment is not confirmed yet. Sellers should not process it until payment is verified."}</p>
+            <h1 className="lm-h1">{isPaid ? "Payment confirmed" : isExpired ? "Payment session expired" : "Order awaiting payment"}</h1>
+            <p className="lm-sub">{isPaid ? "Paystack has verified your payment. Each seller will process their part of the order." : isExpired ? "This checkout expired before payment was confirmed. Your reserved stock has been released. Return to your cart to place a fresh order." : "Your order has been saved, but the payment is not confirmed yet. Sellers should not process it until payment is verified."}</p>
             {paymentMessage && <p className="lm-secure" role="status">{paymentMessage}</p>}
-            {!isPaid && <button type="button" className="lm-btn lm-btn--sm" onClick={retryPayment} disabled={retryingPayment}>{retryingPayment ? "Connecting to Paystack…" : "Continue to payment"}</button>}
+            {!isPaid && !isExpired && <button type="button" className="lm-btn lm-btn--sm" onClick={retryPayment} disabled={retryingPayment}>{retryingPayment ? "Connecting to Paystack…" : "Continue to payment"}</button>}
+            {isExpired && <Link to="/cart" className="lm-btn lm-btn--sm">Return to cart</Link>}
             <span className="lm-confirm__no">{order.orderNumber}</span>
           </div>
 
@@ -165,7 +167,7 @@ export default function OrderConfirmation() {
           </div>
 
           <div className="lm-actions">
-            <Link to="/dashboard/orders" className="lm-btn">{isPaid ? "Track my order" : "View order status"}</Link>
+            <Link to={isExpired ? "/cart" : "/dashboard/orders"} className="lm-btn">{isPaid ? "Track my order" : isExpired ? "Back to cart" : "View order status"}</Link>
             <Link to="/shop" className="lm-btn lm-btn--ghost">Continue shopping</Link>
           </div>
         </div>
