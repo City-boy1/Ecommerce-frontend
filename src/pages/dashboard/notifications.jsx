@@ -41,7 +41,6 @@ export default function Notifications() {
     <div className="lm-d">
       <PageHeader
         title="Notifications"
-        subtitle={unread ? `${unread} unread` : "You're all caught up."}
         actions={<div className="lm-note-actions">{unread > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={markAllRead}>Mark all as read</button>}{items.length > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm lm-note-delete" onClick={handleClearAll} disabled={deleting}>{deleting ? "Deleting…" : "Delete all"}</button>}</div>}
       />
 
@@ -59,7 +58,6 @@ export default function Notifications() {
       {!loading && shown.length === 0 && (
         <EmptyState
           title={tab === "unread" ? "No unread notifications" : "No notifications yet"}
-          text="Order updates, reviews and product decisions will show up here."
         />
       )}
 
