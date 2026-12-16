@@ -317,7 +317,8 @@ export default function Navbar() {
           {user && (
             <Link
               to="/dashboard/notifications"
-              className="navbar-icon-button nav-badge-host nav-bell"
+              className={`navbar-icon-button nav-badge-host nav-bell ${location.pathname === "/dashboard/notifications" ? "is-active" : ""}`}
+              aria-current={location.pathname === "/dashboard/notifications" ? "page" : undefined}
               aria-label={
                 unread > 0 ? `Notifications, ${unread} unread` : "Notifications"
               }
