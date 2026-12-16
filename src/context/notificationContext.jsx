@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "./AuthContext";
-import { getNotifications, markNotificationRead, markAllNotificationsRead } from "../services/dashboardService";
+import { getNotifications, markNotificationRead, markAllNotificationsRead, deleteAllNotifications } from "../services/dashboardService";
 
 const NotificationContext = createContext(null);
 const POLL_MS = 30000;
@@ -58,9 +58,14 @@ export function NotificationProvider({ children }) {
     }
   }, [load]);
 
+  const clearAll = useCallback(async () => {
+    await deleteAllNotifications();
+    setItems([]);
+  }, []);
+
   const value = useMemo(
-    () => ({ items, loading, unread: items.filter((n) => !n.read).length, reload: load, markRead, markAllRead }),
-    [items, loading, load, markRead, markAllRead]
+    () => ({ items, loading, unread: items.filter((n) => !n.read).length, reload: load, markRead, markAllRead, clearAll }),
+    [items, loading, load, markRead, markAllRead, clearAll]
   );
 
   return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;
