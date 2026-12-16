@@ -27,7 +27,7 @@ export default function OrderConfirmation() {
         let current = await getOrder(id);
         if (cancelled) return;
         setOrder(current);
-        if (current.payment?.status === "paid") await refreshCart();
+        if (current.payment?.status === "paid") await refreshCart().catch(() => {});
 
         if (reference && current.payment?.status !== "paid") {
           try {
@@ -36,7 +36,7 @@ export default function OrderConfirmation() {
             if (verified.paymentStatus === "paid") {
               current = await getOrder(id);
               setOrder(current);
-              await refreshCart();
+              await refreshCart().catch(() => {});
               setPaymentMessage("Payment confirmed by Paystack.");
             }
           } catch (error) {
@@ -59,7 +59,7 @@ export default function OrderConfirmation() {
         setOrder(latest);
         if (latest.payment?.status === "paid") {
           setPaymentMessage("Payment confirmed by Paystack.");
-          await refreshCart();
+          await refreshCart().catch(() => {});
           clearInterval(poll);
         }
       } catch { /* keep the last known order state; the buyer can refresh */ }
@@ -76,7 +76,7 @@ export default function OrderConfirmation() {
       if (result.paymentStatus === "paid") {
         const latest = await getOrder(id);
         setOrder(latest);
-        await refreshCart();
+        await refreshCart().catch(() => {});
         setPaymentMessage("Payment confirmed by Paystack.");
       } else if (result.authorizationUrl) {
         window.location.assign(result.authorizationUrl);
