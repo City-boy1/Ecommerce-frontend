@@ -269,3 +269,18 @@ a.lm-d-row:hover { background: var(--inv-page); }
 .lm-note-delete:disabled { opacity: .6; cursor: wait; }
 .lm-note-error { margin: 0 0 14px; color: #a12b2b; font-size: 13px; }
 @media (max-width: 560px) { .lm-note-actions { width: 100%; justify-content: flex-start; } }
+
+
+/* Notification list: minimal, responsive and consistent with the navbar controls. */
+.lm-note { align-items:center; min-height:70px; padding:15px 19px; gap:13px; transition:background .15s ease; }
+.lm-note:focus { outline:none; }
+.lm-note:focus-visible { outline:2px solid #777; outline-offset:-3px; border-radius:8px; }
+.lm-note > span:nth-child(2) { min-width:0; flex:1; display:grid; gap:4px; }
+.lm-note strong { color:#202020; line-height:1.4; }
+.lm-note span { line-height:1.45; }
+.lm-note time { flex:none; }
+.lm-note__dot { width:7px; height:7px; margin-top:0; background:transparent; }
+.lm-note.is-unread .lm-note__dot { background:#171717; box-shadow:0 0 0 3px #efefef; }
+@media (min-width:1200px) { .lm-note { padding:17px 22px; min-height:76px; } }
+@media (min-width:641px) and (max-width:900px) { .lm-note { padding:16px 17px; } }
+@media (max-width:640px) { .lm-note { display:grid; grid-template-columns:8px minmax(0,1fr); align-items:start; padding:14px 13px; gap:0 11px; } .lm-note > span:nth-child(2) { grid-column:2; } .lm-note time { grid-column:2; margin:5px 0 0; font-size:11px; } }
