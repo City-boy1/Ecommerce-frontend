@@ -124,3 +124,27 @@
 .navbar-icon-button.nav-bell:hover,.navbar-icon-button.nav-bell:active { color:var(--nav-text,#171717) !important; background:var(--nav-soft,#f5f5f5) !important; border:0 !important; box-shadow:none !important; }
 .navbar-icon-button.nav-bell:focus-visible { outline:2px solid #777 !important; outline-offset:3px; background:var(--nav-soft,#f5f5f5) !important; }
 .navbar-icon-button.nav-bell .cart-count { background:#171717 !important; color:#fff !important; }
+
+
+/* Notification active state mirrors the wishlist's circular hover surface. */
+.navbar-icon-button.nav-bell,
+.navbar-icon-button.nav-bell:visited {
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.navbar-icon-button.nav-bell:hover,
+.navbar-icon-button.nav-bell:active,
+.navbar-icon-button.nav-bell.is-active {
+  border-radius: 50% !important;
+  background: var(--nav-soft, #f5f5f5) !important;
+  color: var(--nav-text, #171717) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.navbar-icon-button.nav-bell:focus-visible {
+  border-radius: 50% !important;
+  outline: 2px solid #777 !important;
+  outline-offset: 3px;
+}
