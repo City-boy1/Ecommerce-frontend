@@ -35,3 +35,4 @@ export const getStore = (id) => axiosPublic.get(`/stores/${id}`).then((r) => r.d
 export const getNotifications = () => axiosPrivate.get("/notification").then((r) => list(r.data, "notifications"));
 export const markNotificationRead = (id) => axiosPrivate.patch(`/notification/${id}/read`);
 export const markAllNotificationsRead = () => axiosPrivate.patch("/notification/read-all");
+export const deleteAllNotifications = () => axiosPrivate.delete("/notification");
