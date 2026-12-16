@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getPaymentDetail } from "../../services/adminService";
+import { getPaymentDetail, reconcileBuyerPayment } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import { formatPrice } from "../../utils/productHelpers";
 import { formatDate } from "../../utils/dateHelpers";
@@ -28,6 +28,8 @@ export default function PaymentDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [reconciling, setReconciling] = useState(false);
+  const [reconcileMessage, setReconcileMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -45,6 +47,21 @@ export default function PaymentDetail() {
   if (!data) return <EmptyState title="Transaction not found" text="This transaction may no longer be available." />;
 
   const { buyer, payment = {}, sellers = [] } = data;
+  const canReconcile = ["pending", "cancelled"].includes(payment.status);
+  const reconcile = async () => {
+    if (reconciling) return;
+    setReconciling(true);
+    setReconcileMessage("");
+    try {
+      const result = await reconcileBuyerPayment(id);
+      setReconcileMessage(result?.message || "Payment status checked with Paystack.");
+      setAttempt((value) => value + 1);
+    } catch (err) {
+      setReconcileMessage(err?.response?.data?.message || "Paystack could not be checked. No payment status was changed.");
+    } finally {
+      setReconciling(false);
+    }
+  };
   return (
     <div className="lm-pay-detail">
       <p className="lm-pay-detail-back"><Link to="/dashboard/payments">← Back to transactions</Link></p>
@@ -67,6 +84,7 @@ export default function PaymentDetail() {
           <Field label="Initialization" value={label(payment.initializationStatus)} />
           <Field label="Gateway transaction ID" value={payment.gatewayTransactionId} />
           <Field label="Paid at" value={date(payment.paidAt)} />
+          {canReconcile && <div className="lm-pay-detail-action"><button type="button" className="lm-btn lm-btn--sm" onClick={reconcile} disabled={reconciling}>{reconciling ? "Checking Paystack…" : "Reconcile with Paystack"}</button>{reconcileMessage && <p role="status">{reconcileMessage}</p>}</div>}
         </DetailCard>
         <DetailCard title="Order totals">
           <Field label="Items subtotal" value={money(data.itemsTotal)} />
