@@ -260,3 +260,12 @@ a.lm-d-row:hover { background: var(--inv-page); }
 .lm-d--seller .lm-d-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
 @media (max-width:1180px) { .lm-d--seller .lm-d-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:760px) { .lm-d--seller .lm-d-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+/* Notification page actions and deletion feedback */
+.lm-note-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.lm-note-delete { color: #8b3434 !important; border-color: #ead7d7 !important; }
+.lm-note-delete:hover:not(:disabled) { background: #fbf1f1 !important; }
+.lm-note-delete:disabled { opacity: .6; cursor: wait; }
+.lm-note-error { margin: 0 0 14px; color: #a12b2b; font-size: 13px; }
+@media (max-width: 560px) { .lm-note-actions { width: 100%; justify-content: flex-start; } }
