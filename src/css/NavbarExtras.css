@@ -86,3 +86,8 @@
   border-radius: 0;
 }
 .navbar-icon-button.nav-bell .cart-count { background: #21834b; color: #fff; }
+
+
+/* Notification unread count matches the wishlist badge: solid black. */
+.navbar-icon-button.nav-bell .cart-count,
+.nav-bell .cart-count { background: #171717 !important; color: #fff; }
