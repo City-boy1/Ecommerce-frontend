@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { getOrder, verifyOrderPayment, initializePayment } from "../services/orderService";
+import { useCart } from "../context/CartContext";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
@@ -11,6 +12,7 @@ const STATUS_CLASS = { delivered: "lm-badge--ok", cancelled: "lm-badge--danger",
 
 export default function OrderConfirmation() {
   const { id } = useParams();
+  const { refreshCart } = useCart();
   const [searchParams] = useSearchParams();
   const reference = searchParams.get("reference") || "";
   const [order, setOrder] = useState(null);
@@ -25,6 +27,7 @@ export default function OrderConfirmation() {
         let current = await getOrder(id);
         if (cancelled) return;
         setOrder(current);
+        if (current.payment?.status === "paid") await refreshCart();
 
         if (reference && current.payment?.status !== "paid") {
           try {
@@ -33,6 +36,7 @@ export default function OrderConfirmation() {
             if (verified.paymentStatus === "paid") {
               current = await getOrder(id);
               setOrder(current);
+              await refreshCart();
               setPaymentMessage("Payment confirmed by Paystack.");
             }
           } catch (error) {
@@ -55,12 +59,13 @@ export default function OrderConfirmation() {
         setOrder(latest);
         if (latest.payment?.status === "paid") {
           setPaymentMessage("Payment confirmed by Paystack.");
+          await refreshCart();
           clearInterval(poll);
         }
       } catch { /* keep the last known order state; the buyer can refresh */ }
     }, 5000);
     return () => { cancelled = true; clearInterval(poll); };
-  }, [id, reference]);
+  }, [id, reference, refreshCart]);
 
   const retryPayment = async () => {
     if (retryingPayment) return;
@@ -71,6 +76,7 @@ export default function OrderConfirmation() {
       if (result.paymentStatus === "paid") {
         const latest = await getOrder(id);
         setOrder(latest);
+        await refreshCart();
         setPaymentMessage("Payment confirmed by Paystack.");
       } else if (result.authorizationUrl) {
         window.location.assign(result.authorizationUrl);
