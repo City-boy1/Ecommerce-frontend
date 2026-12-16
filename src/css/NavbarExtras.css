@@ -91,3 +91,29 @@
 /* Notification unread count matches the wishlist badge: solid black. */
 .navbar-icon-button.nav-bell .cart-count,
 .nav-bell .cart-count { background: #171717 !important; color: #fff; }
+
+
+/* Bell interaction mirrors the wishlist control; no green hover or focus ring. */
+.navbar-icon-button.nav-bell,
+.navbar-icon-button.nav-bell:visited {
+  color: var(--nav-text, #171717) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+.navbar-icon-button.nav-bell:hover,
+.navbar-icon-button.nav-bell:active {
+  color: var(--nav-text, #171717) !important;
+  background: var(--nav-soft, #f5f5f5) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.navbar-icon-button.nav-bell:focus-visible {
+  color: var(--nav-text, #171717) !important;
+  background: var(--nav-soft, #f5f5f5) !important;
+  outline: 2px solid #777 !important;
+  outline-offset: 3px;
+  box-shadow: none !important;
+}
+.navbar-icon-button.nav-bell .cart-count { background: #171717 !important; color: #fff !important; }
