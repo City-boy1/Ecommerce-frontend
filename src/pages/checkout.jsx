@@ -39,7 +39,7 @@ function FieldBox({ errors, name, label, hint, children }) {
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { lines, clearCart, ready: cartReady } = useCart();
+  const { lines, ready: cartReady } = useCart();
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -153,7 +153,6 @@ export default function Checkout() {
       if (!authorizationUrl && orderId) {
         const payment = await initializePayment(orderId);
         if (payment.paymentStatus === "paid") {
-          clearCart();
           navigate(`/orders/${orderId}/confirmation`, { replace: true });
           return;
         }
@@ -162,7 +161,6 @@ export default function Checkout() {
       if (!authorizationUrl) {
         throw new Error("Your order was saved, but Paystack has not returned a checkout link. Please try again.");
       }
-      clearCart();
       window.location.assign(authorizationUrl);
     } catch (err) {
       setServerError(err?.response?.data?.message || err?.message || "We couldn't start payment. Your order is saved if it was already created. Please try again.");
