@@ -117,3 +117,10 @@
   box-shadow: none !important;
 }
 .navbar-icon-button.nav-bell .cart-count { background: #171717 !important; color: #fff !important; }
+
+
+/* Notification control uses the same neutral states as the wishlist control. */
+.navbar-icon-button.nav-bell,.navbar-icon-button.nav-bell:visited { color:var(--nav-text,#171717) !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
+.navbar-icon-button.nav-bell:hover,.navbar-icon-button.nav-bell:active { color:var(--nav-text,#171717) !important; background:var(--nav-soft,#f5f5f5) !important; border:0 !important; box-shadow:none !important; }
+.navbar-icon-button.nav-bell:focus-visible { outline:2px solid #777 !important; outline-offset:3px; background:var(--nav-soft,#f5f5f5) !important; }
+.navbar-icon-button.nav-bell .cart-count { background:#171717 !important; color:#fff !important; }
