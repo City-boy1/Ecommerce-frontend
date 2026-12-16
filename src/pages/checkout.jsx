@@ -17,6 +17,16 @@ const REGIONS = [
 ];
 const PHONE_RE = /^(\+233|0)\d{9}$/;
 
+function CheckoutIcon({ name, size = 19 }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  const paths = {
+    shield: <><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-4.8" /></>,
+    wallet: <><rect x="3" y="6" width="18" height="14" rx="2.5" /><path d="M3 9V6a2 2 0 0 1 2-2h13" /><path d="M16 13h5" /><circle cx="16" cy="13" r=".7" /></>,
+    card: <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M3 9h18M7 15h3" /></>
+  };
+  return <svg {...common}>{paths[name] || paths.shield}</svg>;
+}
+
 function FieldBox({ errors, name, label, hint, children }) {
   return (
     <div className={`lm-field ${errors[name] ? "has-error" : ""}`}>
@@ -205,20 +215,17 @@ export default function Checkout() {
             <section className="lm-panel">
               <div className="lm-panel__head"><span className="lm-checkout-step">02</span><h2>Payment method</h2></div>
               <div className="lm-panel__body lm-form">
-                <div className="lm-checkout-provider"><span aria-hidden="true">⌑</span><span>Secure payment powered by Paystack</span></div>
+                <div className="lm-checkout-provider"><span className="lm-checkout-provider__icon"><CheckoutIcon name="shield" size={17} /></span><span>Secure payment by Paystack</span></div>
                 <div className="lm-pay" role="radiogroup" aria-label="Payment method">
                   <label>
                     <input type="radio" name="method" checked={form.method === "mobile_money"} onChange={() => setForm((f) => ({ ...f, method: "mobile_money" }))} />
-                    <span>Mobile Money<small>MTN, Telecel or AirtelTigo</small></span>
+                    <span className="lm-pay__copy"><span className="lm-pay__icon"><CheckoutIcon name="wallet" /></span><span>Mobile Money<small>MTN, Telecel or AirtelTigo</small></span></span>
                   </label>
                   <label>
                     <input type="radio" name="method" checked={form.method === "card"} onChange={() => setForm((f) => ({ ...f, method: "card" }))} />
-                    <span>Card<small>Visa or Mastercard</small></span>
+                    <span className="lm-pay__copy"><span className="lm-pay__icon"><CheckoutIcon name="card" /></span><span>Card<small>Visa or Mastercard</small></span></span>
                   </label>
                 </div>
-                {form.method === "mobile_money" && (
-                  <p className="lm-hint">Choose your network and enter your number securely on Paystack.</p>
-                )}
               </div>
             </section>
           </div>
@@ -241,7 +248,7 @@ export default function Checkout() {
               <div style={{ marginTop: 14 }}>
                 <div className="lm-sum-row"><span>Items</span><span>{formatPrice(subtotal)}</span></div>
                 <div className="lm-sum-row"><span>Delivery</span><span>{delivery == null ? "Confirmed on order" : delivery === 0 ? "Free" : formatPrice(delivery)}</span></div>
-                <div className="lm-sum-row"><span>Paystack processing fee (1.95%)</span><span>{formatPrice(processingFee)}</span></div>
+                <div className="lm-sum-row"><span>Payment processing</span><span>{formatPrice(processingFee)}</span></div>
                 <div className="lm-sum-total"><span>Total</span><span>{formatPrice(total)}</span></div>
                 <p className="lm-checkout-fee-note">Paystack processing fees are non-refundable.</p>
               </div>
@@ -251,7 +258,6 @@ export default function Checkout() {
               <button type="submit" className="lm-btn lm-btn--block" style={{ marginTop: 18 }} disabled={submitting}>
                 {submitting ? "Placing order…" : `Pay ${formatPrice(total)}`}
               </button>
-              <p className="lm-secure">🔒 Prices and stock are checked again when you pay</p>
             </div>
           </aside>
         </form>
