@@ -75,6 +75,11 @@ export async function getPaymentDetail(id) {
   return data;
 }
 
+export async function reconcileBuyerPayment(id) {
+  const { data } = await axiosPrivate.post(`/admin/payments/${id}/reconcile`);
+  return data;
+}
+
 /* Seller-by-seller payout settlement. "Paid" is only recorded after an external transfer. */
 export async function getSellerPayouts(params) {
   const { data } = await axiosPrivate.get("/admin/payouts", { params: clean(params) });
