@@ -8,11 +8,29 @@ import "../../css/shop.css";
 import "../../css/dashboardUi.css";
 
 export default function Notifications() {
-  const { items, loading, unread, markRead, markAllRead } = useNotifications();
+  const { items, loading, unread, markRead, markAllRead, clearAll } = useNotifications();
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [tab, setTab] = useState("all");
   const navigate = useNavigate();
 
   const shown = tab === "unread" ? items.filter((n) => !n.read) : items;
+
+  const handleClearAll = async () => {
+    if (!items.length || deleting) return;
+    const confirmed = window.confirm("Delete all your notifications permanently? This cannot be undone.");
+    if (!confirmed) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await clearAll();
+      setTab("all");
+    } catch (error) {
+      setDeleteError(error?.response?.data?.message || "Notifications could not be deleted. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const open = (n) => {
     if (!n.read) markRead(n._id);
@@ -24,8 +42,10 @@ export default function Notifications() {
       <PageHeader
         title="Notifications"
         subtitle={unread ? `${unread} unread` : "You're all caught up."}
-        actions={unread > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={markAllRead}>Mark all as read</button>}
+        actions={<div className="lm-note-actions">{unread > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={markAllRead}>Mark all as read</button>}{items.length > 0 && <button className="lm-btn lm-btn--ghost lm-btn--sm lm-note-delete" onClick={handleClearAll} disabled={deleting}>{deleting ? "Deleting…" : "Delete all"}</button>}</div>}
       />
+
+      {deleteError && <p className="lm-note-error" role="alert">{deleteError}</p>}
 
       <Tabs
         label="Filter notifications"
