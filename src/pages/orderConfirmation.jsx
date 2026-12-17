@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { getOrder, verifyOrderPayment, initializePayment } from "../services/orderService";
 import { useCart } from "../context/CartContext";
+import { clearCheckoutAttemptForOrder } from "../utils/checkoutIdempotency";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
 import "../css/tokens.css";
 import "../css/shop.css";
@@ -27,6 +28,7 @@ export default function OrderConfirmation() {
         let current = await getOrder(id);
         if (cancelled) return;
         setOrder(current);
+        if (["paid", "cancelled"].includes(current.payment?.status)) clearCheckoutAttemptForOrder(id);
         if (current.payment?.status === "paid") await refreshCart().catch(() => {});
 
         if (reference && current.payment?.status !== "paid") {
@@ -36,6 +38,7 @@ export default function OrderConfirmation() {
             if (verified.paymentStatus === "paid") {
               current = await getOrder(id);
               setOrder(current);
+              clearCheckoutAttemptForOrder(id);
               await refreshCart().catch(() => {});
               setPaymentMessage("Payment confirmed by Paystack.");
             }
@@ -58,6 +61,7 @@ export default function OrderConfirmation() {
         if (cancelled) return;
         setOrder(latest);
         if (latest.payment?.status === "paid") {
+          clearCheckoutAttemptForOrder(id);
           setPaymentMessage("Payment confirmed by Paystack.");
           await refreshCart().catch(() => {});
           clearInterval(poll);
@@ -74,6 +78,7 @@ export default function OrderConfirmation() {
     try {
       const result = await initializePayment(id);
       if (result.paymentStatus === "paid") {
+        clearCheckoutAttemptForOrder(id);
         const latest = await getOrder(id);
         setOrder(latest);
         await refreshCart().catch(() => {});
