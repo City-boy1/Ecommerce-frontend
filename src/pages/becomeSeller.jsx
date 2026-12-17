@@ -191,8 +191,23 @@ export default function BecomeSeller() {
   /* ---------- Wizard ---------- */
   return (
     <main className="bs-page">
-      <div className="bs-wrap">
-        <span className="bs-eyebrow">SELL ON LUMORA</span>
+      <div className="bs-shell">
+        <aside className="bs-aside" aria-label="Seller onboarding information">
+          <Link to="/" className="bs-brand">LUMORA<span>.</span></Link>
+          <div className="bs-aside-copy">
+            <span className="bs-aside-kicker">YOUR BUSINESS, YOUR WAY</span>
+            <h2>Turn what you love into a store people trust.</h2>
+            <p>Set up once. Manage your products, orders and earnings from one simple place.</p>
+          </div>
+          <div className="bs-benefits">
+            <div><span className="bs-benefit-icon">01</span><span><strong>A store that feels like yours</strong><small>Your name, your products, your story.</small></span></div>
+            <div><span className="bs-benefit-icon">02</span><span><strong>Clear order management</strong><small>Keep track of every order in your dashboard.</small></span></div>
+            <div><span className="bs-benefit-icon">03</span><span><strong>Protected account and payouts</strong><small>Important changes get extra care.</small></span></div>
+          </div>
+          <p className="bs-aside-foot">No application fee. You can keep shopping with the same account.</p>
+        </aside>
+        <div className="bs-wrap">
+          <span className="bs-eyebrow">SELL ON LUMORA</span>
         <Stepper step={step} />
 
         {step === 0 && (
@@ -304,6 +319,7 @@ export default function BecomeSeller() {
             </div>
           </section>
         )}
+      </div>
       </div>
     </main>
   );
