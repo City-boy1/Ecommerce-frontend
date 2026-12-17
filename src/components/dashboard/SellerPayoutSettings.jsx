@@ -6,6 +6,7 @@ import "../../css/sellerPayoutVerification.css";
 export default function SellerPayoutSettings() {
   const notify = useNotify();
   const [saved, setSaved] = useState(null);
+  const [payoutMode, setPayoutMode] = useState("STARTER_PIN");
   const [method, setMethod] = useState("mobile_money");
   const [providerName, setProviderName] = useState("");
   const [providerCode, setProviderCode] = useState("");
@@ -23,6 +24,7 @@ export default function SellerPayoutSettings() {
     axiosPrivate.get("/users/me/payout-destination")
       .then(({ data }) => {
         if (!active) return;
+        setPayoutMode(data.payoutMode || "STARTER_PIN");
         const destination = data.destination || null;
         setSaved(destination);
         if (destination) {
@@ -61,6 +63,7 @@ export default function SellerPayoutSettings() {
         confirmResponsibility: true,
       });
       setSaved(data.destination || null);
+      setPayoutMode(data.payoutMode || payoutMode);
       setProviderName(selectedProvider);
       setAccountNumber("");
       setConfirmResponsibility(false);
@@ -84,6 +87,11 @@ export default function SellerPayoutSettings() {
         <span className="lm-payout-eyebrow">SELLER SETTLEMENT</span>
         <h2 id="lm-payout-title">Where you receive payments</h2>
         <p>Enter the bank account or Mobile Money details where LUMORA should send your earnings.</p>
+        <p className="lm-payout-muted">
+          {payoutMode === "STARTER_PIN"
+            ? "Current payout setup: manual bank or Mobile Money payments after delivery and buyer receipt confirmation. Paystack Starter does not send seller transfers, so carefully confirm every detail; LUMORA uses the details you attest to."
+            : "Current payout setup: Paystack registered-business transfers after delivery and buyer receipt confirmation. Bank account names are checked before the destination is accepted."}
+        </p>
       </div></div>
       {loading ? <p className="lm-payout-muted">Loading payout details…</p> : <>
         {saved && <div className="lm-payout-saved">
