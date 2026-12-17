@@ -168,6 +168,13 @@ export default function BecomeSeller() {
             can still shop with the same login.
           </p>
 
+          {result.launchPromotion?.enrolled && <section className="bs-launch-offer bs-launch-offer--success">
+            <span>FOUNDING SELLER BOOST</span>
+            <strong>Your launch reward is reserved.</strong>
+            <p>Receive up to GHS 42 in waived Lumora commission on each of your first five completed orders.</p>
+            <small>Counted when each buyer confirms receipt. Cancelled orders do not use a reward.</small>
+          </section>}
+
           <ol className="bs-next">
             <li><strong>Secure your payouts</strong><span>Add and confirm your bank or Mobile Money details. Products cannot go live until payout details are set.</span></li>
             <li><strong>Finish your store and list a product</strong><span>Add your logo, product photos, accurate details, price and stock. Every product is reviewed before it goes live.</span></li>
