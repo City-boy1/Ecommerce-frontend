@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { axiosPrivate } from "../api/axios";
 import { resolveCart, placeOrder, initializePayment } from "../services/orderService";
 import { formatPrice, getImageUrl } from "../utils/productHelpers";
+import { getOrCreateCheckoutAttempt, attachCheckoutOrder, clearCheckoutAttempt } from "../utils/checkoutIdempotency";
 import StoreIdentity from "../components/shop/StoreIdentity";
 import ProductImage from "../components/shop/ProductImage";
 import "../css/tokens.css";
@@ -48,12 +49,7 @@ export default function Checkout() {
   const [profileSaveWarning, setProfileSaveWarning] = useState("");
   const [saveForNextTime, setSaveForNextTime] = useState(Boolean(user));
   const [errors, setErrors] = useState({});
-  const idempotencyKey = useRef("");
-  useEffect(() => {
-    idempotencyKey.current = typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : String(Date.now()) + Math.random();
-  }, []);
+  const idempotencyAttempt = useRef(null);
 
   // Prefilled from the buyer's saved profile (name, phone, address, delivery instructions).
   const [form, setForm] = useState(() => {
@@ -151,17 +147,21 @@ export default function Checkout() {
       }
       // CartContext saves are queued; flush them before the API reads the DB cart.
       await syncCart();
+      const attempt = getOrCreateCheckoutAttempt(user?._id || user?.id, lines);
+      idempotencyAttempt.current = attempt;
       const order = await placeOrder({
-        idempotencyKey: idempotencyKey.current,
+        idempotencyKey: attempt.key,
         address: { fullName: form.fullName.trim(), region: form.region, city: form.city.trim(), line1: form.address.trim(), notes: form.notes.trim() },
         phone: form.phone.replace(/\s/g, ""),
         payment: { method: form.method },
       });
       const orderId = order._id || order.id;
+      attachCheckoutOrder(attempt, orderId);
       let authorizationUrl = order.authorizationUrl || "";
       if (!authorizationUrl && orderId) {
         const payment = await initializePayment(orderId);
         if (payment.paymentStatus === "paid") {
+          clearCheckoutAttempt(attempt);
           navigate(`/orders/${orderId}/confirmation`, { replace: true });
           return;
         }
@@ -172,7 +172,14 @@ export default function Checkout() {
       }
       window.location.assign(authorizationUrl);
     } catch (err) {
-      setServerError(err?.response?.data?.message || err?.message || "We couldn't start payment. Your order is saved if it was already created. Please try again.");
+      const message = err?.response?.data?.message || err?.message || "We couldn't start payment. Your order is saved if it was already created. Please try again.";
+      if (err?.response?.status === 409 && /checkout has already ended/i.test(message) && idempotencyAttempt.current) {
+        clearCheckoutAttempt(idempotencyAttempt.current);
+        idempotencyAttempt.current = null;
+        setServerError("Your previous checkout expired. Your cart is still here; click Pay again to start a fresh checkout.");
+      } else {
+        setServerError(message);
+      }
       setSubmitting(false);
     }
   };
