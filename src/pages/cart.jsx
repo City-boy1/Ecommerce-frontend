@@ -2,14 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { resolveCart } from "../services/orderService";
+import { keyOf } from "../utils/localCart";
 import { formatPrice, getImageUrl, getMinPrice, hasPriceRange } from "../utils/productHelpers";
 import StoreIdentity from "../components/shop/StoreIdentity";
 import ProductImage from "../components/shop/ProductImage";
 import "../css/tokens.css";
 import "../css/shop.css";
 import "../css/checkout.css";
-
-const lineKey = (l) => l.variantId ? `${l.productId}|variant:${l.variantId}` : `${l.productId}|${l.color || ""}|${l.size || ""}`;
 
 function StoreLogo({ store }) {
   return <StoreIdentity store={store} className="lm-storebar__logo" />;
@@ -38,7 +37,7 @@ export default function Cart() {
         const quantities = {};
         for (const group of res.groups || []) {
           for (const line of group.lines || []) {
-            if (line.adjusted && line.quantity > 0) quantities[lineKey(line)] = line.quantity;
+            if (line.adjusted && line.quantity > 0) quantities[keyOf(line)] = line.quantity;
           }
         }
         if (Object.keys(quantities).length) applyServerFixes({ quantities });
