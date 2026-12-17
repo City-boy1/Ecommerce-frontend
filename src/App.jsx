@@ -19,6 +19,7 @@ const NotFound = lazy(() => import("./pages/notfound"));
 const About = lazy(() => import("./pages/about"));
 const Terms = lazy(() => import("./pages/terms"));
 const Privacy = lazy(() => import("./pages/privacy"));
+const Help = lazy(() => import("./pages/help"));
 const OrderDetail = lazy(() => import("./pages/orderDetail"));
 
 import Navbar from "./components/Navbar";
@@ -80,6 +81,7 @@ export default function App() {
                   <Route path="/about" element={<About />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/help" element={<Help />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
 
