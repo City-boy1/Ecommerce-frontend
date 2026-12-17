@@ -57,6 +57,23 @@ export default function Cart() {
   const itemCount = buyable.reduce((s, l) => s + l.quantity, 0);
   const hasProblems = allLines.some((l) => l.unavailable || (l.priceAtSelection != null && Math.round(l.priceAtSelection * 100) !== Math.round(l.unitPrice * 100)));
 
+  // Keep the visible cart in sync immediately while the server rechecks stock and price.
+  // The cart context persists the quantity; this optimistic update prevents stale resolved
+  // data from continuing to display the old quantity and subtotal during that recheck.
+  const changeQuantity = (lineRef, quantity) => {
+    const key = keyOf(lineRef);
+    setQuantity(lineRef, quantity);
+    setData((current) => ({
+      ...current,
+      groups: current.groups.map((group) => ({
+        ...group,
+        lines: (group.lines || []).map((line) =>
+          keyOf(line) === key ? { ...line, quantity } : line
+        ),
+      })),
+    }));
+  };
+
   if (status === "loading") {
     return (
       <div className="lm-page"><div className="lm-wrap">
@@ -136,9 +153,9 @@ export default function Cart() {
                           <div className="lm-line__actions">
                             {!l.unavailable && (
                               <div className="lm-qty" role="group" aria-label={`Quantity for ${l.title}`}>
-                                <button onClick={() => setQuantity(ref, l.quantity - 1)} disabled={l.quantity <= 1} aria-label="Decrease quantity">−</button>
+                                <button onClick={() => changeQuantity(ref, l.quantity - 1)} disabled={l.quantity <= 1} aria-label="Decrease quantity">−</button>
                                 <span>{l.quantity}</span>
-                                <button onClick={() => setQuantity(ref, l.quantity + 1)} disabled={l.quantity >= l.stock} aria-label="Increase quantity">+</button>
+                                <button onClick={() => changeQuantity(ref, l.quantity + 1)} disabled={l.quantity >= l.stock} aria-label="Increase quantity">+</button>
                               </div>
                             )}
                             <button className="lm-link" onClick={() => removeLine(ref)}>Remove</button>
