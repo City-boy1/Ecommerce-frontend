@@ -91,6 +91,7 @@ export default function Cart() {
       <div className="lm-wrap">
         <div className="lm-steps"><b>1 Cart</b><i /><span>2 Checkout</span><i /><span>3 Confirmation</span></div>
         <h1 className="lm-h1" style={{ marginBottom: 20 }}>Your cart <span className="lm-count">({itemCount} {itemCount === 1 ? "item" : "items"})</span></h1>
+        {status === "refreshing" && <p className="lm-secure" role="status" aria-live="polite">Updating your cart and checking live stock…</p>}
 
         <div className="lm-two">
           <div className="lm-stack">
