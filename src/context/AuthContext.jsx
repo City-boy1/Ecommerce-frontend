@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
       if (!mounted) return;
       setUser(data.user);
       await hydrate();
-    } catch (err) {
+    } catch {
       if (!mounted) return;
       setUser(null);
     }finally{
