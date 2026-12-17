@@ -136,3 +136,15 @@
   .bs-actions .bs-btn { width: 100%; }
   .bs-done { padding: 32px 20px; border-radius: 13px; }
 }
+
+.bs-launch-offer{display:grid;gap:7px;margin:25px 0 0;padding:16px 17px;border:1px solid rgba(205,170,128,.35);border-radius:12px;background:linear-gradient(135deg,rgba(197,154,100,.13),rgba(255,255,255,.035))}
+.bs-launch-offer>span{color:#d2ae84;font-size:9px;font-weight:750;letter-spacing:.16em}
+.bs-launch-offer>strong{color:#fff;font-size:14px;font-weight:650;letter-spacing:-.015em}
+.bs-launch-offer p{margin:0;color:#d0cec8;font-size:11px;line-height:1.55}
+.bs-launch-offer small{color:#aaa79f;font-size:10px;line-height:1.5}
+.bs-launch-offer--success{margin:0 0 25px;border-color:#e8ddce;background:linear-gradient(120deg,#fbf7f1,#fffdf9)}
+.bs-launch-offer--success>span{color:#98734c}
+.bs-launch-offer--success>strong{color:#29251f}
+.bs-launch-offer--success p{color:#5e574e}
+.bs-launch-offer--success small{color:#857b6e}
+@media(max-width:760px){.bs-launch-offer{margin-top:17px;padding:13px 14px}.bs-launch-offer>strong{font-size:13px}.bs-launch-offer p{font-size:10px}}
