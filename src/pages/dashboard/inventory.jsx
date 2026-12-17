@@ -127,6 +127,9 @@ export default function Inventory() {
   const selectedCategory = useMemo(() => categories.find((item) => String(item._id || item.id) === String(form.category)), [categories, form.category]);
   const categoryAttributes = selectedCategory?.variantAttributes || [];
   const categoryHasVariants = categoryAttributes.length > 0;
+  // Categories with structured attributes always use the variant price/stock rows.
+  // Keep submit validation and rendered controls on the same pricing mode.
+  const usesVariantPricing = categoryHasVariants || form.hasVariants === "yes";
   const selectableCategories = categories.filter((item) => !categories.some((child) => String(child.parent) === String(item._id)) || String(item._id) === String(form.category));
   const categoryLabel = (category) => category.parent ? ((categories.find((item) => String(item._id) === String(category.parent?._id || category.parent))?.name || "Category") + " / " + category.name) : category.name;
   const visibleSelectableCategories = selectableCategories.filter((category) => categoryLabel(category).toLowerCase().includes(categorySearch.trim().toLowerCase()));
@@ -317,7 +320,7 @@ export default function Inventory() {
 
     let variants;
 
-    if (form.hasVariants === "yes") {
+    if (usesVariantPricing) {
       const invalid = form.variants.some((v) => {
         const invalidAttribute = categoryAttributes.some((definition) =>
           definition.required !== false && !String(v.attributes?.[definition.key] || "").trim()
@@ -340,7 +343,7 @@ export default function Inventory() {
         imageIndex: v.imageIndex === "" ? null : Number(v.imageIndex),
       }));
     } else {
-      if (form.price === "" || Number(form.price) < 0) {
+      if (form.price.trim() === "" || !Number.isFinite(Number(form.price)) || Number(form.price) < 0) {
         notify("error", "Enter a valid price.");
         return;
       }
@@ -761,7 +764,7 @@ export default function Inventory() {
                 </fieldset>
                 )}
 
-                {form.hasVariants === "no" && !categoryHasVariants ? (
+                {!usesVariantPricing ? (
                   <div className="inventory-two-col">
                     <div className="inventory-field">
                       <label htmlFor="product-price">Price (GH₵) <em>*</em></label>
