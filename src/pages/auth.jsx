@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../context/AuthContext";
+import LoadingWave from "../components/Loading";
 import { useToast } from "../context/ToastContext";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { startSignup, verifySignup, resendSignupCode } from "../services/signupService";
@@ -135,7 +136,8 @@ export default function Auth() {
 
   const inCodeStep = isSignup && step === "code" && pendingSignup;
 
-  if (authLoading || user) return null;
+  if (authLoading) return <LoadingWave />;
+  if (user) return null;
 
   return (
     <div className="page auth-page">
