@@ -102,6 +102,11 @@ export default function Checkout() {
     );
   }
 
+  const resolvedLines = data.groups.flatMap((group) => group.lines || []);
+  const hasUnavailable = resolvedLines.some((line) => line.unavailable);
+  const hasPriceChanges = resolvedLines.some((line) =>
+    line.priceAtSelection != null && Math.round(line.priceAtSelection * 100) !== Math.round(line.unitPrice * 100)
+  );
   const groups = data.groups.map((g) => ({ ...g, lines: (g.lines || []).filter((l) => !l.unavailable) })).filter((g) => g.lines.length);
   const subtotal = groups.reduce((s, g) => s + g.lines.reduce((t, l) => t + l.unitPrice * l.quantity, 0), 0);
   const delivery = typeof data.deliveryFee === "number" ? data.deliveryFee : null;
@@ -231,6 +236,14 @@ export default function Checkout() {
           <aside className="lm-panel lm-summary" aria-label="Order summary">
             <div className="lm-panel__head"><h2>Order summary</h2><span className="lm-summary-count">{groups.reduce((n, g) => n + g.lines.reduce((q, l) => q + l.quantity, 0), 0)} items</span></div>
             <div className="lm-panel__body">
+              {(hasUnavailable || hasPriceChanges) && (
+                <div className="lm-alert lm-alert--warn" role="alert" style={{ marginBottom: 14 }}>
+                  {hasUnavailable
+                    ? "Some cart items are no longer available. Return to your cart to remove them."
+                    : "A product price changed. Return to your cart to review and accept the updated price before paying."}
+                  {" "}<Link to="/cart">Review cart</Link>
+                </div>
+              )}
               {groups.map((g, gi) => (
                 <div key={g.store?._id || gi}>
                   <div className="lm-group-title"><StoreIdentity store={g.store} className="lm-checkout-store-mark" /><span>{g.store?.name || "Independent seller"}</span></div>
@@ -253,7 +266,7 @@ export default function Checkout() {
               {groups.length > 1 && <div className="lm-alert lm-alert--info" style={{ marginTop: 14, fontSize: 13 }}>Ships separately from {groups.length} sellers.</div>}
               {profileSaveWarning && <div className="lm-alert lm-alert--info" role="status" style={{ marginTop: 14 }}>{profileSaveWarning}</div>}
               {serverError && <div className="lm-alert lm-alert--danger" role="alert" style={{ marginTop: 14 }}>{serverError}</div>}
-              <button type="submit" className="lm-btn lm-btn--block" style={{ marginTop: 18 }} disabled={submitting}>
+              <button type="submit" className="lm-btn lm-btn--block" style={{ marginTop: 18 }} disabled={submitting || hasUnavailable || hasPriceChanges || groups.length === 0}>
                 {submitting ? "Placing order…" : `Pay ${formatPrice(total)}`}
               </button>
             </div>
