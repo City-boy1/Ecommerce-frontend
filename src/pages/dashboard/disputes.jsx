@@ -16,7 +16,7 @@ import "../../css/adminOversight.css";
 // The three ways an admin can close a dispute (Part 3 §6.4).
 const OUTCOMES = [
   { value: "resolved_refund", title: "Refund buyer", text: "Return the selected amount. The remaining seller balance stays available for a separate payout decision." },
-  { value: "resolved_split", title: "Split between buyer and seller", text: "Refund the buyer's share, keep 15% commission on the seller's share, and pay the seller the remaining 85%." },
+  { value: "resolved_split", title: "Split between buyer and seller", text: "Refund the buyer's share, apply the saved progressive commission to the seller's remaining share and pay the seller the balance." },
   { value: "resolved_no_action", title: "Release seller payment", text: "The claim is not supported. Release the seller balance when payout conditions are met." },
   { value: "closed", title: "Close without a decision", text: "Close without a refund; any eligible seller balance can continue." },
 ];
@@ -120,7 +120,7 @@ function ResolveDialog({ dispute, onClose, onDone }) {
                 <input id="lm-rd-refund" className="lm-input" type="number" min="0.01" max={isResumingRefund ? dispute.resolution?.refundAmount : (dispute.subOrder?.refundableAmount || 0)} step="0.01" value={refundAmount} disabled={isResumingRefund || isResumingSplit} onChange={(e) => setRefundAmount(e.target.value)} />
               </>
             )}
-            {status === "resolved_split" ? <small>Buyer refund: {formatPrice(selectedRefund)} · Seller gross share: {formatPrice(sellerGrossShare)} · LUMORA 15% commission: {formatPrice(platformCommission)} · Seller net payout: {formatPrice(sellerNetPayout)}.</small> : <small>{isResumingRefund ? "The retry uses the previously approved refund: " + formatPrice(dispute.resolution?.refundAmount || 0) + "." : "Remaining seller-order value: " + formatPrice(remaining) + ". The exact refund amount is used."}</small>}
+            {status === "resolved_split" ? <small>Buyer refund: {formatPrice(selectedRefund)} · Seller gross share: {formatPrice(sellerGrossShare)} · LUMORA progressive commission: {formatPrice(platformCommission)} · Seller net payout: {formatPrice(sellerNetPayout)}.</small> : <small>{isResumingRefund ? "The retry uses the previously approved refund: " + formatPrice(dispute.resolution?.refundAmount || 0) + "." : "Remaining seller-order value: " + formatPrice(remaining) + ". The exact refund amount is used."}</small>}
             <small>{isResumingSplit ? dispute.subOrder?.refundStatus === "failed" ? "Paystack refund failed. In STARTER_PIN mode, record the external buyer refund in Payments; the seller payout stays locked until then." : "The split is awaiting Paystack's refund confirmation. The seller payout is locked until that succeeds." : status === "resolved_split" ? "After Paystack confirms the refund, REGISTERED_AUTO sends the seller's net automatically. STARTER_PIN requires the admin to send the MoMo/bank payout and record its transaction reference." : "The remaining seller balance stays held until the buyer refund is confirmed."}</small>
           </div>
         )}
@@ -226,7 +226,7 @@ export default function Disputes() {
                 </p>
               )}
 
-              {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{Number(d.resolution.sellerNetPayout || 0) > 0 ? ` · Seller net ${formatPrice(d.resolution.sellerNetPayout)} after 15% fee` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
+              {d.resolution?.outcome && <p className="lm-ao-note">Outcome: {d.resolution.outcome.replace(/_/g, " ")}{Number(d.resolution.refundAmount || 0) > 0 ? ` · Buyer refund ${formatPrice(d.resolution.refundAmount)}` : ""}{Number(d.resolution.sellerNetPayout || 0) > 0 ? ` · Seller net ${formatPrice(d.resolution.sellerNetPayout)} after progressive commission` : ""}{d.resolution.returnRequired ? ` · Return: ${d.resolution.returnDirection.replace(/_/g, " ")}` : " · No product return recorded"}{d.resolution.returnNote ? ` · ${d.resolution.returnNote}` : ""}</p>}
               {(d.status === "open" || d.status === "resolving_refund" || d.status === "resolving_split" || (d.status === "resolved_refund" && d.subOrder?.refundStatus === "failed")) && (
                 <div className="lm-ao-dfoot">
                   <button className="lm-btn lm-btn--sm" onClick={() => setTarget(d)}>{d.status === "resolving_split" ? "View split progress" : (d.status === "resolving_refund" || d.status === "resolved_refund") ? "Retry refund" : "Resolve"}</button>
