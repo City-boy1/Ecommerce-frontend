@@ -209,6 +209,13 @@ export default function BecomeSeller() {
             <div><span className="bs-benefit-icon">02</span><span><strong>Clear order management</strong><small>Keep track of every order in your dashboard.</small></span></div>
             <div><span className="bs-benefit-icon">03</span><span><strong>Carefully protected payouts</strong><small>Your payout details are confirmed before products can go live.</small></span></div>
           </div>
+          <section className="bs-launch-offer">
+            <span>LIMITED LAUNCH OFFER</span>
+            <strong>Keep more from your first sales.</strong>
+            <p>The first 50 sellers who open a store can receive up to GHS 42 in waived Lumora commission on each of their first five completed orders.</p>
+            <small>Places are limited. Your eligibility is confirmed when your store opens.</small>
+            <small>After the offer, commission is progressive per unit: 10% on the first GHS 100, 8% on the next GHS 400, 6% on the next GHS 1,500 and 5% above GHS 2,000. No monthly seller subscription.</small>
+          </section>
           <p className="bs-aside-foot">No application fee. Keep shopping with the same account. Lumora will never ask you to share your Mobile Money PIN or banking password.</p>
         </aside>
         <div className="bs-wrap">
