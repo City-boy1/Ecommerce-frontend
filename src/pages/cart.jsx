@@ -17,7 +17,7 @@ function StoreLogo({ store }) {
 
 export default function Cart() {
   const navigate = useNavigate();
-  const { lines, addItem, setQuantity, removeLine, acceptPrice } = useCart();
+  const { lines, addItem, setQuantity, removeLine, acceptPrice, applyServerFixes } = useCart();
   const [data, setData] = useState({ groups: [], suggestions: [], subtotal: 0 });
   const [status, setStatus] = useState("loading");
 
@@ -35,6 +35,13 @@ export default function Cart() {
     resolveCart(lines)
       .then((res) => {
         if (cancelled) return;
+        const quantities = {};
+        for (const group of res.groups || []) {
+          for (const line of group.lines || []) {
+            if (line.adjusted && line.quantity > 0) quantities[lineKey(line)] = line.quantity;
+          }
+        }
+        if (Object.keys(quantities).length) applyServerFixes({ quantities });
         setData(res);
         setStatus("ready");
       })
@@ -43,7 +50,7 @@ export default function Cart() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature]);
+  }, [signature, applyServerFixes]);
 
   const allLines = data.groups.flatMap((g) => g.lines || []);
   const buyable = allLines.filter((l) => !l.unavailable);
