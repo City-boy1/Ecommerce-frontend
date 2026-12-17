@@ -436,10 +436,12 @@ export default function Settings() {
                             {new Date(deletion.createdAt).toLocaleDateString("en-GH", { dateStyle: "medium" })} and is
                             waiting for review.
                           </p>
-                          {(deletion.openOrders > 0 || deletion.openDisputes > 0) && (
+                          {(deletion.openOrders > 0 || deletion.openDisputes > 0 || deletion.awaitingReceipt > 0 || deletion.unsettledPayouts > 0 || deletion.pendingRefunds > 0) && (
                             <p className="settings-muted">
-                              We can only close your account once your open orders ({deletion.openOrders}) and
-                              problem reports ({deletion.openDisputes}) are finished.
+                              We can only close your account after all activity is settled:
+                              {deletion.openOrders || 0} open order(s), {deletion.awaitingReceipt || 0} delivered order(s) awaiting receipt,
+                              {deletion.unsettledPayouts || 0} unsettled seller payout(s), {deletion.pendingRefunds || 0} pending refund(s),
+                              and {deletion.openDisputes || 0} open or resolving problem report(s).
                             </p>
                           )}
                           <button
