@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { axiosPrivate } from "../../api/axios";
+import { useNotify } from "../../hooks/useNotify";
 import "../../css/sellerPayoutVerification.css";
 
 export default function SellerPayoutSettings() {
+  const notify = useNotify();
   const [saved, setSaved] = useState(null);
   const [payoutMode, setPayoutMode] = useState("STARTER_PIN");
   const [method, setMethod] = useState("mobile_money");
