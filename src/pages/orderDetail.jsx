@@ -251,7 +251,7 @@ export default function OrderDetail() {
           </div>
           <div className="lm-od__row lm-od__row--total">
             <span>Total</span>
-            <strong>{formatPrice(order.grandTotal)}</strong>
+            <strong>{formatPrice(order.payment?.amount ?? order.grandTotal)}</strong>
           </div>
         </section>
       </div>
