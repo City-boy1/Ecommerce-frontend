@@ -115,7 +115,9 @@ export default function PaymentDetail() {
               {seller.cancelledAt && <Field label="Cancelled at" value={date(seller.cancelledAt)} />}
               {seller.cancellationReason && <Field label="Cancellation reason" value={seller.cancellationReason} />}
               <Field label="Subtotal" value={money(seller.subtotal)} />
-              <Field label="LUMORA fee" value={money(seller.platformFee)} />
+              <Field label="LUMORA commission (progressive)" value={money(seller.commissionBeforePromo ?? seller.platformFee)} />
+              {Number(seller.launchPromoDiscount) > 0 && <Field label="Founding seller commission waived" value={money(seller.launchPromoDiscount)} />}
+              <Field label="Net LUMORA fee" value={money(seller.platformFee)} />
               <Field label="Seller net" value={money(seller.sellerAmount)} />
               <Field label="Seller refund" value={money(seller.refundedSellerAmount)} />
               <Field label="Transfer status" value={label(seller.payoutTransferStatus)} />
