@@ -77,7 +77,7 @@ function BuyerView({ data }) {
         <section className="lm-d-card">
           <div className="lm-d-card__head"><div><h2>Recent orders</h2><p>Your latest purchases</p></div><Link to="/dashboard/orders">View all</Link></div>
           {recent.length === 0 ? <div className="lm-d-empty lm-d-empty--compact"><h3>Your order history starts here</h3><p>When you buy something, you’ll find its updates here.</p><Link to="/shop" className="lm-d-textlink">Browse products →</Link></div> : recent.map((o) => (
-            <Link key={o._id} to="/dashboard/orders" className="lm-d-row"><span>{o.orderNumber}<small>{formatDate(o.createdAt)} · {formatPrice(o.grandTotal)}</small></span><StatusBadge status={o.status || deriveOrderStatus(o.subOrders)} /></Link>
+            <Link key={o._id} to="/dashboard/orders" className="lm-d-row"><span>{o.orderNumber}<small>{formatDate(o.createdAt)} · {formatPrice(o.payment?.amount ?? o.grandTotal)}</small></span><StatusBadge status={o.status || deriveOrderStatus(o.subOrders)} /></Link>
           ))}
         </section>
       </div>
