@@ -125,7 +125,7 @@ export default function MyOrders() {
                   <div className="lm-order__meta">{formatDate(o.createdAt)} · {o.subOrders?.length || 0} {o.subOrders?.length === 1 ? "seller" : "sellers"}</div>
                 </div>
                 <div className="lm-order__right">
-                  <strong>{formatPrice(o.grandTotal)}</strong>
+                  <strong>{formatPrice(o.payment?.amount ?? o.grandTotal)}</strong>
                   <StatusBadge status={o.derived} />
                   <Link className="lm-linkbtn" to={`/orders/${o._id}`}>Full details</Link>
                   <button className="lm-linkbtn" onClick={() => setToggled((t) => ({ ...t, [o._id]: !open }))} aria-expanded={open}>
