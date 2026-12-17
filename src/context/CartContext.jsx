@@ -176,6 +176,20 @@ export function CartProvider({ children }) {
       [commit]
     );
 
+  // A buyer explicitly accepts the server's latest price before checkout.
+  const acceptPrice = useCallback(
+    (lineRef, price) => {
+      const amount = Number(price);
+      if (!Number.isFinite(amount) || amount < 0) return;
+      const key = toKey(lineRef);
+      const next = linesRef.current.map((line) =>
+        keyOf(line) === key ? { ...line, priceAtSelection: amount } : line
+      );
+      commit(next);
+    },
+    [commit]
+  );
+
   const clearCart = useCallback(() => commit([]), [commit]);
 
   // Re-sync after server-side payment reconciliation removes purchased quantities.
@@ -205,7 +219,7 @@ export function CartProvider({ children }) {
   const count = useMemo(() => lines.reduce((sum, l) => sum + l.quantity, 0), [lines]);
 
   const value = useMemo(
-    () => ({ lines, count, ready, addItem, setQuantity, removeLine, clearCart, refreshCart, applyServerFixes }),
+    () => ({ lines, count, ready, addItem, setQuantity, removeLine, acceptPrice, clearCart, refreshCart, applyServerFixes }),
     [lines, count, ready, addItem, setQuantity, removeLine, clearCart, applyServerFixes]
   );
 
