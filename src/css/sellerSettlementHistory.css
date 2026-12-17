@@ -39,3 +39,16 @@
 .lm-settlement-pagination button:disabled{opacity:.4;cursor:not-allowed}
 .lm-settlement-disclaimer{margin:13px 0 0;padding:11px 12px;border-radius:10px;background:#f4f1fa;color:#716a80;font-size:10px;line-height:1.6}
 @media(max-width:640px){.lm-settlement-head{align-items:flex-start}.lm-settlement-metrics{grid-template-columns:1fr;gap:8px}.lm-settlement-metric{grid-template-columns:1fr auto;align-items:center}.lm-settlement-metric small{grid-column:1/-1}.lm-settlement-controls{align-items:flex-start;flex-direction:column}.lm-settlement-controls select{width:100%}.lm-settlement-pagination{align-items:flex-start;flex-direction:column}.lm-settlement-pagination>div{width:100%;justify-content:space-between}}
+
+.lm-launch-promo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,.8fr);gap:20px;align-items:center;margin:18px 0;padding:20px;border:1px solid #e7dfd2;border-radius:16px;background:linear-gradient(120deg,#fffdf9 0%,#faf7f1 100%)}
+.lm-launch-promo__copy h3{margin:5px 0 7px;color:#26231f;font-size:17px;letter-spacing:-.025em}
+.lm-launch-promo__copy p{margin:0 0 7px;color:#514b43;font-size:12px;line-height:1.55}
+.lm-launch-promo__copy small,.lm-launch-promo__progress small{display:block;color:#81786c;font-size:10px;line-height:1.55}
+.lm-launch-promo__progress{display:grid;gap:7px;padding:14px;border:1px solid #eee7dc;border-radius:12px;background:#fff}
+.lm-launch-promo__progress>strong{color:#29251f;font-size:25px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.lm-launch-promo__progress>strong span{color:#9b9285;font-size:15px;font-weight:600}
+.lm-launch-promo__track{height:6px;overflow:hidden;border-radius:99px;background:#eee9e0}
+.lm-launch-promo__track span{display:block;height:100%;border-radius:99px;background:#a77b48;transition:width .2s ease}
+.lm-settlement-breakdown .is-promo{color:#84613b}
+.lm-settlement-breakdown .is-promo strong{color:#84613b}
+@media(max-width:640px){.lm-launch-promo{grid-template-columns:1fr;gap:14px;padding:16px}.lm-launch-promo__progress{grid-template-columns:1fr auto;align-items:center}.lm-launch-promo__progress .lm-launch-promo__track{grid-column:1/-1}.lm-launch-promo__progress small:last-child{grid-column:1/-1}}
