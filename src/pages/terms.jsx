@@ -26,11 +26,11 @@ export default function Terms() {
         <li>Delivery fees, where they apply, are confirmed on your order.</li>
       </ul>
 
-      <h2>3. Payments</h2>
-      <p>
-        Payment is currently in <strong>test mode</strong>: no real money is charged or refunded. We will tell you
-        clearly before real payments begin, and these terms will be updated at that point.
-      </p>
+      <h2>3. Payments, fees and seller settlements</h2>
+      <p>At the time of this update, Lumora's Paystack integration is configured for test transactions only. Test transactions do not move real money. Lumora must publish an updated payment notice before enabling live charges.</p>
+      <p>When live payments are enabled, buyers will be shown the item subtotal and any delivery and payment-processing charges before they confirm payment. The payment processor handles the checkout. Never share your card PIN, Mobile Money PIN or one-time passcode with a seller or with anyone claiming to be Lumora support.</p>
+      <p>Lumora records each seller's order allocation and may delay seller settlement while delivery is being confirmed or a dispute or refund is being reviewed. This internal process is not a regulated escrow or trust account. Seller settlement timing and method depend on the payment and payout arrangements available to Lumora.</p>
+      <p><strong>Seller commission:</strong> Lumora currently calculates commission progressively on each product item's price: 10% of the first GH₵100; 8% of the next GH₵400; 6% of the next GH₵1,500; and 5% of any amount above GH₵2,000. The applicable amount and estimated seller earnings are shown when a seller submits a product. Any promotion or waiver is shown separately before it applies.</p>
 
       <h2>4. Cancelling an order</h2>
       <ul>
@@ -65,25 +65,4 @@ export default function Terms() {
 
       <h2>8. Reviews</h2>
       <p>
-        Only buyers whose order has been delivered can review that product, and each buyer can review a product once.
-        Reviews should be honest and respectful.
-      </p>
-
-      <h2>9. Our responsibility</h2>
-      <p>
-        Lumora is a marketplace: sellers, not Lumora, are responsible for the products they sell. We do our best to
-        keep the service available and accurate, but we can't promise it will always be uninterrupted or error-free.
-        Nothing in these terms limits rights you have under Ghanaian consumer law.
-      </p>
-
-      <h2>10. Changes to these terms</h2>
-      <p>
-        We may update these terms. When we do, we will change the date at the top. If you keep using Lumora after an
-        update, you accept the new version.
-      </p>
-
-      <h2>11. Contact</h2>
-      <p>The marketplace operator’s legal name, physical address, telephone number and support email must be published here before live trading begins. These details are intentionally not guessed.</p>
-    </LegalPage>
-  );
-}
+        Only buyers whose order has been delivere
