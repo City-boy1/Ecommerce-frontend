@@ -120,19 +120,19 @@ export default function ProductPage() {
     let cancelled = false;
     setMarketplaceRelated([]);
 
-    getProducts({ sort: "newest", page: 1, limit: 24 })
+    getProducts({ sort: "newest", page: 1, limit: 8 })
       .then((result) => {
         if (cancelled) return;
         const currentId = String(product._id);
         const items = Array.isArray(result?.products) ? result.products : [];
         const recommendations = items
           .filter((item) => String(item._id || item.id) !== currentId)
-          .slice(0, 8);
+          .slice(0, 6);
         const fallback = Array.isArray(detail?.related) ? detail.related : [];
-        setMarketplaceRelated(recommendations.length ? recommendations : fallback.slice(0, 8));
+        setMarketplaceRelated(recommendations.length ? recommendations : fallback.slice(0, 6));
       })
       .catch(() => {
-        if (!cancelled) setMarketplaceRelated((detail?.related || []).slice(0, 8));
+        if (!cancelled) setMarketplaceRelated((detail?.related || []).slice(0, 6));
       });
 
     return () => { cancelled = true; };
@@ -482,7 +482,7 @@ export default function ProductPage() {
         {marketplaceRelated.length > 0 && (
           <section className="lm-section">
             <h2>You may also like</h2>
-            <div className="lm-grid">{marketplaceRelated.map((p) => <ProductCard key={p._id || p.id} product={p} />)}</div>
+            <div className="lm-related-rail" aria-label="Swipe to browse recommended products">{marketplaceRelated.map((p) => <div className="lm-related-rail__item" key={p._id || p.id}><ProductCard product={p} /></div>)}</div>
           </section>
         )}
       </div>
