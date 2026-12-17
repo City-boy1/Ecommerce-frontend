@@ -1,4 +1,42 @@
-ancelled. After delivery, use "Report a problem".</li>
+import { Link } from "react-router-dom";
+import LegalPage from "../components/LegalPage";
+
+const UPDATED = "17 December 2026";
+
+export default function Terms() {
+  return (
+    <LegalPage eyebrow="Legal" title="Terms of use" updated={UPDATED}>
+      <p className="lm-legal__note">
+        These terms explain how Lumora works for buyers and sellers. By creating an account or placing an order you
+        agree to them. Please read them, and our <Link to="/privacy">Privacy policy</Link>.
+      </p>
+
+      <h2>1. Your account</h2>
+      <ul>
+        <li>You must give accurate details and keep your password private. You are responsible for what happens on your account.</li>
+        <li>One person, one account. You can ask us to close your account any time from Settings. We review requests, and we can only close an account once its open orders and problem reports are finished.</li>
+        <li>We can suspend or close accounts that break these terms.</li>
+      </ul>
+
+      <h2>2. Buying</h2>
+      <ul>
+        <li>Prices are shown in Ghana cedis (GH₵). The price and stock we check when you place your order are the ones that count.</li>
+        <li>An order with items from several sellers is split into one order per seller. Each seller prepares, ships and updates their own part.</li>
+        <li>You can't buy your own products.</li>
+        <li>Delivery fees, where they apply, are confirmed on your order.</li>
+      </ul>
+
+      <h2>3. Payments</h2>
+      <p>
+        Payment is currently in <strong>test mode</strong>: no real money is charged or refunded. We will tell you
+        clearly before real payments begin, and these terms will be updated at that point.
+      </p>
+
+      <h2>4. Cancelling an order</h2>
+      <ul>
+        <li><strong>Before the seller confirms:</strong> you can cancel straight away.</li>
+        <li><strong>After the seller confirms:</strong> you can send a cancellation request. The seller can approve or refuse it. If they don't answer within 24 hours, the request is approved automatically.</li>
+        <li><strong>Once an order is packed or shipped:</strong> it can't be cancelled. After delivery, use "Report a problem".</li>
         <li>If a seller doesn't confirm your order within 48 hours, it is cancelled automatically and you are refunded.</li>
         <li>Sellers can also cancel an order. A seller who cancels after confirming it is recorded against their account.</li>
       </ul>
