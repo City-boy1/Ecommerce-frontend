@@ -812,12 +812,12 @@ export default function Inventory() {
                           )) : (
                             <>
                               <div className="inventory-field">
-                                <label htmlFor={"variant-color-" + index}>Color</label>
-                                <input id={"variant-color-" + index} value={variant.color} onChange={(e) => updateVariant(index, "color", e.target.value)} placeholder="e.g. Sand" />
+                                <label htmlFor={"variant-color-" + index}>Color <em>*</em></label>
+                                <input id={"variant-color-" + index} value={variant.color} onChange={(e) => updateVariant(index, "color", e.target.value)} placeholder="e.g. Sand" required />
                               </div>
                               <div className="inventory-field">
-                                <label htmlFor={"variant-size-" + index}>Size</label>
-                                <input id={"variant-size-" + index} value={variant.size} onChange={(e) => updateVariant(index, "size", e.target.value)} placeholder="e.g. Medium" />
+                                <label htmlFor={"variant-size-" + index}>Size <em>*</em></label>
+                                <input id={"variant-size-" + index} value={variant.size} onChange={(e) => updateVariant(index, "size", e.target.value)} placeholder="e.g. Medium" required />
                               </div>
                             </>
                           )}
