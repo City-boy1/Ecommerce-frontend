@@ -215,7 +215,7 @@ export default function ProductPage() {
       return;
     }
     try {
-      addItem({ productId: product._id, variantId: variant._id, attributes: variant.attributes || {}, color: variant.color || "", size: variant.size || "", quantity: qty });
+      addItem({ productId: product._id, variantId: variant._id, attributes: variant.attributes || {}, color: variant.color || "", size: variant.size || "", quantity: qty, priceAtSelection: variant.price });
       setAdded(true);
     } catch {
       setError("Could not add to cart. Please try again.");
