@@ -31,6 +31,7 @@ export default function Cart() {
       return;
     }
     let cancelled = false;
+    setStatus((current) => current === "ready" || current === "refreshing" ? "refreshing" : "loading");
     resolveCart(lines)
       .then((res) => {
         if (cancelled) return;
