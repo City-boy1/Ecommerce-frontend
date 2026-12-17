@@ -17,7 +17,7 @@ function StoreLogo({ store }) {
 
 export default function Cart() {
   const navigate = useNavigate();
-  const { lines, addItem, setQuantity, removeLine } = useCart();
+  const { lines, addItem, setQuantity, removeLine, acceptPrice } = useCart();
   const [data, setData] = useState({ groups: [], suggestions: [], subtotal: 0 });
   const [status, setStatus] = useState("loading");
 
@@ -49,7 +49,7 @@ export default function Cart() {
   const buyable = allLines.filter((l) => !l.unavailable);
   const subtotal = buyable.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
   const itemCount = buyable.reduce((s, l) => s + l.quantity, 0);
-  const hasProblems = allLines.some((l) => l.unavailable);
+  const hasProblems = allLines.some((l) => l.unavailable || (l.priceAtSelection != null && Math.round(l.priceAtSelection * 100) !== Math.round(l.unitPrice * 100)));
 
   if (status === "loading") {
     return (
@@ -96,7 +96,7 @@ export default function Cart() {
         <div className="lm-two">
           <div className="lm-stack">
             {hasProblems && (
-              <div className="lm-alert lm-alert--warn">Some items are unavailable and won't be included in your order. Remove them to continue.</div>
+              <div className="lm-alert lm-alert--warn">Some items are unavailable or have changed prices. Remove unavailable items and accept updated prices before continuing.</div>
             )}
 
             {data.groups.map((g, gi) => {
@@ -110,7 +110,7 @@ export default function Cart() {
                   </div>
                   {(g.lines || []).map((l) => {
                     const ref = { productId: l.productId, ...(l.variantId ? { variantId: l.variantId } : {}), color: l.color || "", size: l.size || "" };
-                    const changed = l.priceAtSelection != null && l.priceAtSelection !== l.unitPrice;
+                    const changed = l.priceAtSelection != null && Math.round(l.priceAtSelection * 100) !== Math.round(l.unitPrice * 100);
                     return (
                       <div key={lineKey(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
                         <ProductImage className="lm-line__img" src={l.image ? getImageUrl(l.image, 180) : ""} alt={l.title} />
@@ -120,7 +120,8 @@ export default function Cart() {
                           {l.unavailable && <div style={{ marginTop: 8 }}><span className="lm-badge lm-badge--danger">{l.reason || "Unavailable"}</span></div>}
                           {changed && !l.unavailable && (
                             <div style={{ marginTop: 8 }}>
-                              <span className="lm-badge lm-badge--warn">Price changed from {formatPrice(l.priceAtSelection)} to {formatPrice(l.unitPrice)}</span>
+                              <div><span className="lm-badge lm-badge--warn">Price changed from {formatPrice(l.priceAtSelection)} to {formatPrice(l.unitPrice)}</span></div>
+                              <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" style={{ marginTop: 8 }} onClick={() => acceptPrice(ref, l.unitPrice)}>Accept updated price</button>
                             </div>
                           )}
                           {l.adjusted && !l.unavailable && (
@@ -165,7 +166,7 @@ export default function Cart() {
                             {hasPriceRange(p) && <small>From</small>}{formatPrice(getMinPrice(p))}
                           </span>
                           {single ? (
-                            <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => addItem({ productId: p._id, variantId: v._id, color: v.color || "", size: v.size || "", quantity: 1 })}>
+                            <button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => addItem({ productId: p._id, variantId: v._id, color: v.color || "", size: v.size || "", quantity: 1, priceAtSelection: v.price })}>
                               Add to cart
                             </button>
                           ) : (
