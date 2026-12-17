@@ -34,7 +34,7 @@ export default function SellerSettlementHistory() {
   return (
     <section className="profile-card lm-settlement-history" aria-labelledby="lm-settlement-title">
       <header className="lm-settlement-head">
-        <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>See your seller earnings and payout records. Commission is calculated progressively per product unit: 10% on the first GHS 100, 8% on the next GHS 400, 6% on the next GHS 1,500 and 5% above GHS 2,000.</p></div>
+        <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>See your seller earnings and payout records. LUMORA commission is 15% of each product sale before any eligible launch promotion.</p></div>
         <button type="button" className="lm-settlement-refresh" onClick={load} disabled={loading}>↻ Refresh</button>
       </header>
       {data?.promotion && <section className="lm-launch-promo" aria-label="Founding seller promotion">
@@ -58,7 +58,7 @@ export default function SellerSettlementHistory() {
             <div className="lm-settlement-row__top"><div><strong>Order {row.orderNumber}</strong><small>{dateLabel(row.createdAt)}</small></div><span className={`lm-settlement-pill is-${row.payoutStatus}`}>{statusLabel(row.payoutStatus)}</span></div>
             <div className="lm-settlement-breakdown">
               <div><span>Product subtotal</span><strong>{money(row.subtotal)}</strong></div>
-              <div><span>LUMORA commission (progressive)</span><strong>−{money(row.commissionBeforePromo ?? row.platformFee)}</strong></div>
+              <div><span>LUMORA commission (15%)</span><strong>−{money(row.commissionBeforePromo ?? row.platformFee)}</strong></div>
               {Number(row.launchPromoDiscount) > 0 && <div className="is-promo"><span>Founding seller commission waived</span><strong>+{money(row.launchPromoDiscount)}</strong></div>}
               {Number(row.refundedSellerAmount) > 0 && <div><span>Refund deduction</span><strong>−{money(row.refundedSellerAmount)}</strong></div>}
               <div className="is-net"><span>Your seller allocation</span><strong>{money(row.sellerNet)}</strong></div>
