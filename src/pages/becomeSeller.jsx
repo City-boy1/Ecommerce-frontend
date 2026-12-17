@@ -97,7 +97,10 @@ export default function BecomeSeller() {
   useEffect(() => {
     if (result) return;
     try {
-      const { agreeTerms, agreeAccuracy, confirm, ...rest } = form;
+      const rest = { ...form };
+      delete rest.agreeTerms;
+      delete rest.agreeAccuracy;
+      delete rest.confirm;
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify(rest));
     } catch {
       /* storage unavailable: fine */
