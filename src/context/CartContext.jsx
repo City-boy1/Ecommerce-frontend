@@ -49,10 +49,18 @@ export function CartProvider({ children }) {
       setBoth(next);
 
       if (userIdRef.current) {
+        // A queued write belongs to the account that created it. Never let an
+        // old account's pending cart save run with a newly signed-in account's token.
+        const ownerId = userIdRef.current;
         queue.current = queue.current
-          .then(() => axiosPrivate.put("/cart", { items: next }))
+          .then(() => {
+            if (userIdRef.current !== ownerId) return undefined;
+            return axiosPrivate.put("/cart", { items: next });
+          })
           .catch(() => {
-            toastRef.current?.error?.("We couldn't save your cart. Check your connection.");
+            if (userIdRef.current === ownerId) {
+              toastRef.current?.error?.("We couldn't save your cart. Check your connection.");
+            }
           });
       } else {
         writeLocalCart(next);
@@ -172,9 +180,11 @@ export function CartProvider({ children }) {
 
   // Re-sync after server-side payment reconciliation removes purchased quantities.
   const refreshCart = useCallback(async () => {
-    if (!userIdRef.current) return;
+    const ownerId = userIdRef.current;
+    if (!ownerId) return;
     const response = await axiosPrivate.get("/cart");
-    if (userIdRef.current) setBoth(response.data?.items || []);
+    // Ignore a late response if the account changed while the request was in flight.
+    if (userIdRef.current === ownerId) setBoth(response.data?.items || []);
   }, [setBoth]);
 
   // The server removed deleted products and capped quantities at stock.
