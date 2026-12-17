@@ -29,6 +29,7 @@ jobs:
         run: npm audit fix
       - name: Audit production and development dependencies
         run: npm audit --audit-level=low
+      - run: npm test
       - run: npm run build
       # Lint all touched UI files. Two legacy hook rules are disabled here because
       # these existing fetch/ref patterns predate this work and are not part of the change.
