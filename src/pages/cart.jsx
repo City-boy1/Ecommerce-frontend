@@ -176,7 +176,7 @@ export default function Cart() {
               <section>
                 <h2 style={{ fontSize: 18, margin: "12px 0 14px" }}>You might also like</h2>
                 <div className="lm-rail">
-                  {data.suggestions.map((p) => {
+                  {data.suggestions.slice(0, 6).map((p) => {
                     const single = (p.variants || []).length === 1;
                     const v = p.variants?.[0];
                     return (
