@@ -159,6 +159,7 @@ useEffect(() => {
                   <div className="lm-seller-finance__grid">
                     <div><small>Product subtotal</small><strong>{formatPrice(o.subtotal)}</strong></div>
                     <div><small>LUMORA fee ({(Number(o.finance?.commissionRateBps ?? 1500) / 100).toString()}%)</small><strong>{formatPrice(o.finance?.platformFee || 0)}</strong></div>
+                    {Number(o.finance?.launchPromoDiscount) > 0 && <div><small>Founding seller commission waived</small><strong>+{formatPrice(o.finance.launchPromoDiscount)}</strong></div>}
                     <div><small>Your share ({(100 - Number(o.finance?.commissionRateBps ?? 1500) / 100).toFixed(2).replace(/\\.?0+$/, "")}%)</small><strong>{formatPrice(o.finance?.sellerAmount || 0)}</strong></div>
                     <div><small>Refunds deducted from your share</small><strong>{formatPrice(o.finance?.refundedSellerAmount || 0)}</strong></div>
                     {o.finance?.refundStatus && o.finance.refundStatus !== "none" && <div><small>Refund status</small><strong>{o.finance.refundStatus.replace(/_/g, " ")} · {formatPrice(o.finance.refundAmount || 0)}</strong></div>}
