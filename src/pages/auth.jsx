@@ -11,10 +11,16 @@ export default function Auth() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || "/";
-
-  const { login, setError } = useAuth();
+  const returnLocation = location.state?.from;
+  const requestedReturn = returnLocation && typeof returnLocation.pathname === "string"
+    ? `${returnLocation.pathname}${returnLocation.search || ""}${returnLocation.hash || ""}`
+    : "/dashboard";
+  const from = requestedReturn.startsWith("/auth") ? "/dashboard" : requestedReturn;
+  const { login, setError, user, authLoading } = useAuth();
   const toast = useToast();
+  useEffect(() => {
+    if (!authLoading && user) navigate(from, { replace: true });
+  }, [authLoading, user, from, navigate]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -109,7 +115,7 @@ export default function Auth() {
     } catch {
       // The account exists now; only the automatic login failed
       toast.success("Your email is verified. Please log in to continue.");
-      navigate("/auth/login", { replace: true });
+      navigate("/auth/login", { replace: true, state: { from: returnLocation } });
     } finally {
       setIsSubmitting(false);
     }
@@ -128,6 +134,8 @@ export default function Auth() {
   };
 
   const inCodeStep = isSignup && step === "code" && pendingSignup;
+
+  if (authLoading || user) return null;
 
   return (
     <div className="page auth-page">
@@ -394,12 +402,12 @@ export default function Auth() {
                   {isSignup ? (
                     <p>
                       Already have an account?{" "}
-                      <Link to="/auth/login">Sign in</Link>
+                      <Link to="/auth/login" state={location.state}>Sign in</Link>
                     </p>
                   ) : (
                     <p>
                       New here?{" "}
-                      <Link to="/auth/signup">Create an account</Link>
+                      <Link to="/auth/signup" state={location.state}>Create an account</Link>
                     </p>
                   )}
                 </div>

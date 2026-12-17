@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import LegalPage from "../components/LegalPage";
+import SupportPhone from "../components/SupportPhone";
 import "../css/shop.css";
 
 const steps = [
@@ -20,6 +21,6 @@ export default function About() {
     </section>
     <section className="lm-about-section lm-about-section--split"><div><span className="lm-about-kicker">FOR SHOPPERS</span><h2>Shop with more clarity</h2></div><div><p>Product pages provide the details sellers share about their items. Order updates help you follow what happens next. If something is wrong after delivery, use the order’s problem-reporting option within the stated reporting period so the marketplace team can review it.</p></div></section>
     <section className="lm-about-section lm-about-section--dark"><span className="lm-about-kicker">FOR INDEPENDENT SELLERS</span><h2>Your store. More room to grow.</h2><p>Set up your store, submit products for review and manage orders from your seller dashboard. Keep listings accurate, maintain stock information and communicate promptly with buyers.</p><Link to="/become-seller">Learn how to sell on Lumora ↗</Link></section>
-    <section className="lm-about-contact"><div><span className="lm-about-kicker">HERE TO HELP</span><h2>Questions? Talk to us.</h2><p>Our support team is based in Amasaman, Accra, Ghana.</p></div><div className="lm-about-contact__details"><a href="mailto:Kojokiani@gmail.com">Kojokiani@gmail.com</a><a href="tel:+233551680999">055 168 0999</a><span>Amasaman, Accra, Ghana</span></div></section>
+    <section className="lm-about-contact"><div><span className="lm-about-kicker">HERE TO HELP</span><h2>Questions? Talk to us.</h2><p>Our support team is based in Amasaman, Accra, Ghana.</p></div><div className="lm-about-contact__details"><a href="mailto:Kojokiani@gmail.com">Kojokiani@gmail.com</a><SupportPhone /><span>Amasaman, Accra, Ghana</span></div></section>
   </LegalPage>;
 }

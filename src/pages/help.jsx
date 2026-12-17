@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import SiteFooter from "../components/SiteFooter";
 import "../css/help.css";
 
@@ -12,6 +13,11 @@ const topics = [
 ];
 
 export default function Help() {
+  const { user, authLoading } = useAuth();
+  const navigate = useNavigate();
+  const goToAccount = () => user
+    ? navigate("/dashboard")
+    : navigate("/auth/login", { state: { from: { pathname: "/dashboard" } } });
   return <>
     <main className="lm-help">
       <div className="lm-help__hero">
@@ -27,7 +33,7 @@ export default function Help() {
       </section>
       <section className="lm-help__bottom">
         <div><h2>Need help with a specific order?</h2><p>Sign in, open the order and use the available order actions to request help or report an issue.</p></div>
-        <Link to="/auth/login">Go to your account ↗</Link>
+        <button type="button" onClick={goToAccount} disabled={authLoading}>{user ? "Open your account ↗" : "Sign in to your account ↗"}</button>
       </section>
       <p className="lm-help__legal">For full details, read our <Link to="/terms">Terms of use</Link> and <Link to="/privacy">Privacy policy</Link>.</p>
     </main>

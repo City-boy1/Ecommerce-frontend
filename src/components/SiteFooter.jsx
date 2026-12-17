@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import "../css/site-footer.css";
+import SupportPhone from "./SupportPhone";
 
 export default function SiteFooter() {
   return <footer className="lm-site-footer">
@@ -10,7 +11,7 @@ export default function SiteFooter() {
         <Link to="/shop" className="lm-site-footer__cta">Explore the marketplace ↗</Link>
         <div className="lm-site-footer__contact" aria-label="Lumora support contact">
           <a href="mailto:Kojokiani@gmail.com">Kojokiani@gmail.com</a>
-          <a href="tel:+233551680999">055 168 0999</a>
+          <SupportPhone />
           <span>Amasaman, Accra, Ghana</span>
         </div>
       </div>

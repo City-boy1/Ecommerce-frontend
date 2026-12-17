@@ -14,3 +14,6 @@
 .lm-site-footer__group a:hover{color:#c9a77f}
 .lm-site-footer__bottom{max-width:1240px;margin:54px auto 0;padding-top:18px;border-top:1px solid #3a3935;display:flex;justify-content:space-between;gap:16px;color:#aaa69f;font-size:12px}
 @media(max-width:900px){.lm-site-footer{padding:44px 22px 20px}.lm-site-footer__inner{grid-template-columns:1fr 1fr;gap:32px 20px}.lm-site-footer__brand{grid-column:1/-1}.lm-site-footer__bottom{margin-top:36px;flex-direction:column;gap:8px}}
+
+.lm-support-phone{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.lm-support-phone:hover{opacity:.72}
