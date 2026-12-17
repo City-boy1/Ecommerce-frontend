@@ -58,7 +58,7 @@ export default function SellerSettlementHistory() {
             <div className="lm-settlement-row__top"><div><strong>Order {row.orderNumber}</strong><small>{dateLabel(row.createdAt)}</small></div><span className={`lm-settlement-pill is-${row.payoutStatus}`}>{statusLabel(row.payoutStatus)}</span></div>
             <div className="lm-settlement-breakdown">
               <div><span>Product subtotal</span><strong>{money(row.subtotal)}</strong></div>
-              <div><span>LUMORA commission (effective)</span><strong>−{money(row.platformFee)}</strong></div>
+              <div><span>LUMORA commission (progressive)</span><strong>−{money(row.commissionBeforePromo ?? row.platformFee)}</strong></div>
               {Number(row.launchPromoDiscount) > 0 && <div className="is-promo"><span>Founding seller commission waived</span><strong>+{money(row.launchPromoDiscount)}</strong></div>}
               {Number(row.refundedSellerAmount) > 0 && <div><span>Refund deduction</span><strong>−{money(row.refundedSellerAmount)}</strong></div>}
               <div className="is-net"><span>Your seller allocation</span><strong>{money(row.sellerNet)}</strong></div>
