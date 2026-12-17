@@ -241,7 +241,7 @@ export function CartProvider({ children }) {
 
   const value = useMemo(
     () => ({ lines, count, ready, addItem, setQuantity, removeLine, acceptPrice, clearCart, refreshCart, syncCart, applyServerFixes }),
-    [lines, count, ready, addItem, setQuantity, removeLine, clearCart, applyServerFixes]
+    [lines, count, ready, addItem, setQuantity, removeLine, acceptPrice, clearCart, refreshCart, syncCart, applyServerFixes]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
