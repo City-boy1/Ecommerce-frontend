@@ -39,7 +39,7 @@ function FieldBox({ errors, name, label, hint, children }) {
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { lines, ready: cartReady } = useCart();
+  const { lines, ready: cartReady, syncCart } = useCart();
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -147,6 +147,8 @@ export default function Checkout() {
           setProfileSaveWarning("Your order can continue, but we couldn't update your saved delivery details.");
         }
       }
+      // CartContext saves are queued; flush them before the API reads the DB cart.
+      await syncCart();
       const order = await placeOrder({
         idempotencyKey: idempotencyKey.current,
         address: { fullName: form.fullName.trim(), region: form.region, city: form.city.trim(), line1: form.address.trim(), notes: form.notes.trim() },
