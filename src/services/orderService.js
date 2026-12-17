@@ -4,9 +4,11 @@ export async function resolveCart(lines) {
   const { data } = await axiosPublic.post("/cart/resolve", {
     lines: lines.map((l) => ({
       productId: l.productId,
+      ...(l.variantId ? { variantId: l.variantId } : {}),
       color: l.color || "",
       size: l.size || "",
       quantity: l.quantity,
+      ...(l.priceAtSelection != null ? { priceAtSelection: l.priceAtSelection } : {}),
     })),
   });
   return {
