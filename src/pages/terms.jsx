@@ -65,4 +65,25 @@ export default function Terms() {
 
       <h2>8. Reviews</h2>
       <p>
-        Only buyers whose order has been delivere
+        Only buyers whose order has been delivered can review that product, and each buyer can review a product once.
+        Reviews should be honest and respectful.
+      </p>
+
+      <h2>9. Our responsibility</h2>
+      <p>
+        Lumora is a marketplace: sellers, not Lumora, are responsible for the products they sell. We do our best to
+        keep the service available and accurate, but we can't promise it will always be uninterrupted or error-free.
+        Nothing in these terms limits rights you have under Ghanaian consumer law.
+      </p>
+
+      <h2>10. Changes to these terms</h2>
+      <p>
+        We may update these terms. When we do, we will change the date at the top. If you keep using Lumora after an
+        update, you accept the new version.
+      </p>
+
+      <h2>11. Contact</h2>
+      <p>The marketplace operator’s full legal name, legal status, registration details where applicable, physical address, telephone number and support email must be supplied and published here before live trading begins. These details are intentionally not guessed.</p>
+    </LegalPage>
+  );
+}
