@@ -515,6 +515,7 @@ export default function Navbar() {
           </Link>
 
           <div className="mobile-menu-section-label">Help & information</div>
+          <Link to="/help" className="mobile-menu-link" onClick={() => setMenuOpen(false)}>Help centre</Link>
           <Link to="/terms" className="mobile-menu-link" onClick={() => setMenuOpen(false)}>Terms of use</Link>
           <Link to="/privacy" className="mobile-menu-link" onClick={() => setMenuOpen(false)}>Privacy policy</Link>
 
