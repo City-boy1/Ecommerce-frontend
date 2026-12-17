@@ -106,7 +106,7 @@ export default function Auth() {
       setPendingSignup(null);
       toast.success("Your email is verified and your account is ready!");
       navigate(from, { replace: true });
-    } catch (err) {
+    } catch {
       // The account exists now; only the automatic login failed
       toast.success("Your email is verified. Please log in to continue.");
       navigate("/auth/login", { replace: true });
