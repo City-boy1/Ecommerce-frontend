@@ -47,7 +47,7 @@ export default function Wishlist() {
 
   const addToCart = (p) => {
     const v = p.variants[0];
-    addItem({ productId: p._id, color: v.color || "", size: v.size || "", quantity: 1 });
+    addItem({ productId: p._id, variantId: v._id, attributes: v.attributes || {}, color: v.color || "", size: v.size || "", quantity: 1, priceAtSelection: v.price });
     setAdded((a) => ({ ...a, [p._id]: true }));
   };
 
