@@ -4,6 +4,7 @@ import { useToast } from "../../context/ToastContext";
 import { getImageUrl, formatPrice } from "../../utils/productHelpers";
 import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
 import { isValidNonNegativeAmount, usesVariantPricing as getUsesVariantPricing } from "../../utils/inventoryPricing";
+import { estimateSellerCommission } from "../../utils/sellerCommission";
 import "../../css/inventory.css";
 
 const emptyVariant = () => ({ color: "", size: "", attributes: {}, price: "", stock: "", imageIndex: "" });
