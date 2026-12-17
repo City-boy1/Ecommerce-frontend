@@ -192,6 +192,27 @@ export function CartProvider({ children }) {
 
   const clearCart = useCallback(() => commit([]), [commit]);
 
+  // Flush every queued cart write before checkout creates an order from the database cart.
+  // If the buyer changes the cart while a save is in flight, repeat with the latest snapshot.
+  const syncCart = useCallback(async () => {
+    const ownerId = userIdRef.current;
+    if (!ownerId) throw new Error("Sign in again before placing your order.");
+
+    while (true) {
+      const pending = queue.current;
+      await pending;
+      if (userIdRef.current !== ownerId) throw new Error("Your account changed. Please review your cart again.");
+      if (pending !== queue.current) continue;
+
+      const snapshot = linesRef.current;
+      const write = axiosPrivate.put("/cart", { items: snapshot });
+      queue.current = write.catch(() => {});
+      await write;
+      if (userIdRef.current !== ownerId) throw new Error("Your account changed. Please review your cart again.");
+      if (snapshot === linesRef.current) return;
+    }
+  }, []);
+
   // Re-sync after server-side payment reconciliation removes purchased quantities.
   const refreshCart = useCallback(async () => {
     const ownerId = userIdRef.current;
@@ -219,7 +240,7 @@ export function CartProvider({ children }) {
   const count = useMemo(() => lines.reduce((sum, l) => sum + l.quantity, 0), [lines]);
 
   const value = useMemo(
-    () => ({ lines, count, ready, addItem, setQuantity, removeLine, acceptPrice, clearCart, refreshCart, applyServerFixes }),
+    () => ({ lines, count, ready, addItem, setQuantity, removeLine, acceptPrice, clearCart, refreshCart, syncCart, applyServerFixes }),
     [lines, count, ready, addItem, setQuantity, removeLine, clearCart, applyServerFixes]
   );
 
