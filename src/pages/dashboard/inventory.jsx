@@ -3,6 +3,7 @@ import { axiosPrivate } from "../../api/axios";
 import { useToast } from "../../context/ToastContext";
 import { getImageUrl, formatPrice } from "../../utils/productHelpers";
 import SellerPayoutSettings from "../../components/dashboard/SellerPayoutSettings";
+import { isValidNonNegativeAmount, usesVariantPricing as getUsesVariantPricing } from "../../utils/inventoryPricing";
 import "../../css/inventory.css";
 
 const emptyVariant = () => ({ color: "", size: "", attributes: {}, price: "", stock: "", imageIndex: "" });
@@ -129,7 +130,7 @@ export default function Inventory() {
   const categoryHasVariants = categoryAttributes.length > 0;
   // Categories with structured attributes always use the variant price/stock rows.
   // Keep submit validation and rendered controls on the same pricing mode.
-  const usesVariantPricing = categoryHasVariants || form.hasVariants === "yes";
+  const usesVariantPricing = getUsesVariantPricing({ categoryHasVariants, hasVariants: form.hasVariants });
   const selectableCategories = categories.filter((item) => !categories.some((child) => String(child.parent) === String(item._id)) || String(item._id) === String(form.category));
   const categoryLabel = (category) => category.parent ? ((categories.find((item) => String(item._id) === String(category.parent?._id || category.parent))?.name || "Category") + " / " + category.name) : category.name;
   const visibleSelectableCategories = selectableCategories.filter((category) => categoryLabel(category).toLowerCase().includes(categorySearch.trim().toLowerCase()));
@@ -343,7 +344,7 @@ export default function Inventory() {
         imageIndex: v.imageIndex === "" ? null : Number(v.imageIndex),
       }));
     } else {
-      if (form.price.trim() === "" || !Number.isFinite(Number(form.price)) || Number(form.price) < 0) {
+      if (!isValidNonNegativeAmount(form.price)) {
         notify("error", "Enter a valid price.");
         return;
       }
