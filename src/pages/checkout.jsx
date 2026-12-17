@@ -48,9 +48,12 @@ export default function Checkout() {
   const [profileSaveWarning, setProfileSaveWarning] = useState("");
   const [saveForNextTime, setSaveForNextTime] = useState(Boolean(user));
   const [errors, setErrors] = useState({});
-  const idempotencyKey = useRef(
-    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()
-  );
+  const idempotencyKey = useRef("");
+  useEffect(() => {
+    idempotencyKey.current = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : String(Date.now()) + Math.random();
+  }, []);
 
   // Prefilled from the buyer's saved profile (name, phone, address, delivery instructions).
   const [form, setForm] = useState(() => {
@@ -84,8 +87,7 @@ export default function Checkout() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartReady, lines]);
+    }, [cartReady, lines]);
 
   if (status === "loading") {
     return <div className="lm-page"><div className="lm-wrap"><div className="lm-two"><div className="lm-skel" style={{ height: 420 }} /><div className="lm-skel" style={{ height: 300 }} /></div></div></div>;
