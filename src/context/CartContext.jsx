@@ -26,11 +26,13 @@ export function CartProvider({ children }) {
   const { user, authLoading } = useAuth();
   const toast = useToast();
   const toastRef = useRef(toast);
-  toastRef.current = toast;
 
   const userId = user?._id || user?.id || null;
   const userIdRef = useRef(userId);
-  userIdRef.current = userId;
+  useEffect(() => {
+    toastRef.current = toast;
+    userIdRef.current = userId;
+  }, [toast, userId]);
 
   const [lines, setLines] = useState(() => readLocalCart());
   const [ready, setReady] = useState(false);
