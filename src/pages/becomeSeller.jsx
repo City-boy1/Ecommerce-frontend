@@ -169,9 +169,9 @@ export default function BecomeSeller() {
           </p>
 
           <ol className="bs-next">
-            <li><strong>Finish your store</strong><span>Add a logo and a description so buyers recognise and trust you.</span></li>
-            <li><strong>Add your first product</strong><span>Upload photos, set a price and stock. We review it before it goes live.</span></li>
-            <li><strong>Watch for orders</strong><span>New orders appear under Incoming orders, and we'll notify you.</span></li>
+            <li><strong>Secure your payouts</strong><span>Add and confirm your bank or Mobile Money details. Products cannot go live until payout details are set.</span></li>
+            <li><strong>Finish your store and list a product</strong><span>Add your logo, product photos, accurate details, price and stock. Every product is reviewed before it goes live.</span></li>
+            <li><strong>Fulfil orders and receive earnings</strong><span>Track orders in your dashboard. Earnings stay protected until the order is completed.</span></li>
           </ol>
 
           {/* Full page load so the app picks up the new role and token. */}
@@ -179,9 +179,7 @@ export default function BecomeSeller() {
             <button type="button" className="bs-btn" onClick={() => window.location.assign("/dashboard/store")}>
               Finish my store
             </button>
-            <button type="button" className="bs-btn bs-btn-ghost" onClick={() => window.location.assign("/dashboard/inventory")}>
-              Add my first product
-            </button>
+            
           </div>
         </div>
       </main>
@@ -202,9 +200,9 @@ export default function BecomeSeller() {
           <div className="bs-benefits">
             <div><span className="bs-benefit-icon">01</span><span><strong>A store that feels like yours</strong><small>Your name, your products, your story.</small></span></div>
             <div><span className="bs-benefit-icon">02</span><span><strong>Clear order management</strong><small>Keep track of every order in your dashboard.</small></span></div>
-            <div><span className="bs-benefit-icon">03</span><span><strong>Protected account and payouts</strong><small>Important changes get extra care.</small></span></div>
+            <div><span className="bs-benefit-icon">03</span><span><strong>Carefully protected payouts</strong><small>Your payout details are confirmed before products can go live.</small></span></div>
           </div>
-          <p className="bs-aside-foot">No application fee. You can keep shopping with the same account.</p>
+          <p className="bs-aside-foot">No application fee. Keep shopping with the same account. Lumora will never ask you to share your Mobile Money PIN or banking password.</p>
         </aside>
         <div className="bs-wrap">
           <span className="bs-eyebrow">SELL ON LUMORA</span>
@@ -214,7 +212,7 @@ export default function BecomeSeller() {
           <section>
             <h1>Open your store on Lumora</h1>
             <p className="bs-lead">
-              This takes about two minutes. Nothing changes on your account until you confirm on the last step.
+              A quick setup to open your store. Your buyer account stays the same, and you can finish payout setup from your seller dashboard before listing products.
             </p>
 
             <h2 className="bs-h2">What you'll need</h2>
@@ -228,7 +226,8 @@ export default function BecomeSeller() {
             <ul className="bs-list">
               <li>You keep your buyer account: shop, save favourites and track your own orders.</li>
               <li>You finish your store (logo and description) from your dashboard whenever you like.</li>
-              <li>Every product you list is reviewed before it goes live.</li>
+              <li>You confirm your payout destination before a product can be approved for sale.</li>
+              <li>Every product is reviewed, and order earnings are held until the order is completed.</li>
               <li>You confirm, pack and ship orders from your dashboard.</li>
             </ul>
 
