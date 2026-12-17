@@ -1,3 +1,33 @@
+import { Link } from "react-router-dom";
+import LegalPage from "../components/LegalPage";
+
+const UPDATED = "17 December 2026";
+
+export default function Privacy() {
+  return (
+    <LegalPage eyebrow="Legal" title="Privacy policy" updated={UPDATED}>
+      <p className="lm-legal__note">
+        This page explains what personal information Lumora collects, why, who can see it, and the choices you have.
+        It goes with our <Link to="/terms">Terms of use</Link>.
+      </p>
+
+      <h2>1. What we collect</h2>
+      <ul>
+        <li><strong>Account details:</strong> your name, email address and password. We never store your password itself, only a protected version of it.</li>
+        <li><strong>Profile details you choose to add:</strong> phone number, address, delivery instructions, short bio and profile photo.</li>
+        <li><strong>Orders:</strong> what you bought, from whom, the delivery name, address and phone number you gave at checkout, and the status of each order.</li>
+        <li><strong>Payment details:</strong> for Mobile Money we keep only the network and the last 4 digits of your number. We don't store card numbers. Payment is currently in test mode.</li>
+        <li><strong>If you sell:</strong> your store name, description, logo, address, and the products you list.</li>
+        <li><strong>Problem reports and reviews:</strong> your messages and any photos you upload as proof.</li>
+        <li><strong>Settings and activity:</strong> notification preferences, and the notifications we send you.</li>
+      </ul>
+
+      <h2>2. Why we use it</h2>
+      <ul>
+        <li>To run your account, process and deliver orders, and show you order updates.</li>
+        <li>To let sellers fulfil orders, and to let our team review products, stores and problem reports.</li>
+        <li>To send you messages about your account, such as password resets and order updates.</li>
+        <li>To keep the marketplace safe, for example by spotting abuse and suspending bad actors.</li>
       </ul>
 
       <h2>3. Who can see it</h2>
