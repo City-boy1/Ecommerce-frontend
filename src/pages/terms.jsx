@@ -83,7 +83,7 @@ export default function Terms() {
       </p>
 
       <h2>11. Contact</h2>
-      <p>The marketplace operator’s full legal name, legal status, registration details where applicable, physical address, telephone number and support email must be supplied and published here before live trading begins. These details are intentionally not guessed.</p>
+      <p>Contact Lumora at <a href="mailto:Kojokiani@gmail.com">Kojokiani@gmail.com</a> or <a href="tel:+233551680999">055 168 0999</a>. Business address: Amasaman, Accra, Ghana. “Lumora” is the marketplace name; the legal entity name, legal form and registration number (if applicable) must be confirmed and published before live trading.</p>
     </LegalPage>
   );
 }

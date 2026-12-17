@@ -1,13 +1,37 @@
-.lm-legal { background: var(--page, #f7f7f7); padding: 32px 16px 64px; }
-.lm-legal__card { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid var(--border, #e5e5e5); border-radius: 12px; padding: 32px; line-height: 1.65; color: #111; }
-.lm-legal__eyebrow { font-size: 12px; letter-spacing: .08em; color: #947653; font-weight: 600; text-transform: uppercase; }
-.lm-legal h1 { margin: 8px 0 6px; font-size: 30px; line-height: 1.2; }
-.lm-legal h2 { margin: 32px 0 8px; font-size: 19px; }
-.lm-legal p { margin: 0 0 12px; color: #333; }
-.lm-legal ul { margin: 0 0 12px; padding-left: 20px; color: #333; }
-.lm-legal li { margin-bottom: 6px; }
-.lm-legal a { color: #111; text-decoration: underline; text-underline-offset: 2px; }
-.lm-legal__updated { color: #737373; font-size: 14px; margin-bottom: 24px !important; }
-.lm-legal__note { background: var(--bronze-soft, #f8f6f3); border-left: 3px solid #947653; padding: 12px 14px; border-radius: 6px; margin: 16px 0; }
-.lm-legal__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-@media (max-width: 600px) { .lm-legal__card { padding: 22px 18px; } .lm-legal h1 { font-size: 25px; } }
+.lm-legal{background:#f5f4f1;padding:44px 20px 80px;min-height:55vh;color:#171715}
+.lm-legal__card{max-width:900px;margin:0 auto;background:#fff;border:1px solid #e9e6e0;border-radius:4px;padding:clamp(26px,5vw,64px);line-height:1.75;color:#25231f;box-shadow:0 16px 50px rgba(25,22,18,.045)}
+.lm-legal__eyebrow,.lm-about-kicker{display:inline-block;font-size:11px;letter-spacing:.17em;color:#9a7955;font-weight:750;text-transform:uppercase}
+.lm-legal h1{margin:12px 0 8px;font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.045em;font-weight:650;color:#171715;max-width:720px}
+.lm-legal h2{margin:38px 0 12px;font-size:22px;line-height:1.25;letter-spacing:-.025em;color:#171715}
+.lm-legal p{margin:0 0 15px;color:#514e48}
+.lm-legal ul{margin:0 0 18px;padding-left:22px;color:#514e48}
+.lm-legal li{margin:0 0 9px;padding-left:3px}
+.lm-legal a{color:#765b3f;text-decoration:underline;text-decoration-color:#c9b69f;text-underline-offset:3px}
+.lm-legal__updated{color:#89847c;font-size:13px;margin:0 0 30px!important}
+.lm-legal__note{background:#f7f4ef;border-left:3px solid #a98b68;padding:14px 17px;border-radius:2px;margin:20px 0}
+.lm-legal__actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.lm-about-hero{margin:30px 0 44px;padding:clamp(24px,4vw,42px);background:#f4f1eb;border:1px solid #e9e2d8}
+.lm-about-hero__lead{font-size:clamp(23px,3vw,32px);line-height:1.22;letter-spacing:-.035em;color:#222!important;max-width:600px;font-weight:600}
+.lm-about-hero>p:nth-child(2){max-width:640px}
+.lm-about-hero__actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.lm-about-hero__actions .lm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 19px;text-decoration:none;background:#191917;color:white;border:1px solid #191917;font-size:13px}
+.lm-about-hero__actions .lm-btn--ghost{background:transparent;color:#191917}
+.lm-about-section{padding:8px 0 38px;border-bottom:1px solid #eeeae4;margin-bottom:34px}
+.lm-about-section h2,.lm-about-contact h2{margin:10px 0 18px;font-size:clamp(24px,3vw,32px)}
+.lm-about-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.lm-about-step{padding:22px 20px;background:#faf9f7;border:1px solid #eeeae4;min-height:180px}
+.lm-about-step>span{font-size:11px;color:#9a7955;letter-spacing:.12em;font-weight:700}
+.lm-about-step h3{font-size:19px;margin:18px 0 8px;color:#222}
+.lm-about-step p{font-size:14px;margin:0}
+.lm-about-section--split{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}
+.lm-about-section--split h2{max-width:300px}
+.lm-about-section--dark{background:#1c1c19;color:#fff;padding:30px;margin:0 0 34px;border:0}
+.lm-about-section--dark h2{color:#fff;margin-top:12px}
+.lm-about-section--dark p{color:#d1cec8;max-width:650px}
+.lm-about-section--dark a{color:#e4c6a2;text-decoration:none;border-bottom:1px solid #92785b;padding-bottom:4px}
+.lm-about-contact{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding-top:4px}
+.lm-about-contact h2{margin-bottom:8px}
+.lm-about-contact__details{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:22px;background:#f8f7f4;border:1px solid #eeeae4}
+.lm-about-contact__details a{font-weight:600}
+.lm-about-contact__details span{color:#777168;font-size:14px}
+@media(max-width:650px){.lm-legal{padding:20px 12px 48px}.lm-legal__card{padding:24px 18px}.lm-about-steps{grid-template-columns:1fr}.lm-about-step{min-height:0}.lm-about-section--split,.lm-about-contact{grid-template-columns:1fr;gap:8px}.lm-about-section--dark{padding:24px 20px}}

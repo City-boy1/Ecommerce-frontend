@@ -54,7 +54,7 @@ export default function Privacy() {
         <li>Update your name, phone, address and photo any time on your <Link to="/dashboard/profile">Profile</Link>.</li>
         <li>Choose which notifications you get, and change your password, in <Link to="/dashboard/settings">Settings</Link>.</li>
         <li>Ask us to close your account in Settings. We review each request.</li>
-        <li>You may request access to or correction of your personal data, request deletion where applicable, or object to or restrict processing where the law gives you that right. You may also complain to Ghana’s Data Protection Commission. The marketplace operator’s full legal identity and verified privacy contact must be published here before live customer onboarding.</li>
+        <li>You may request access to or correction of your personal data, request deletion where applicable, or object to or restrict processing where the law gives you that right. You may also complain to Ghana’s Data Protection Commission. Contact Lumora at <a href="mailto:Kojokiani@gmail.com">Kojokiani@gmail.com</a> or <a href="tel:+233551680999">055 168 0999</a>, Amasaman, Accra, Ghana. Lumora is the marketplace name; its legal entity identity and Data Protection Commission registration details must be confirmed and published.</li>
       </ul>
 
       <h2>7. Keeping your information safe</h2>
@@ -65,4 +65,13 @@ export default function Privacy() {
       </p>
 
       <h2>8. Changes</h2>
-      <p>We may update this policy. When we do, we will change the date at
+      <p>We may update this policy. When we do, we will change the date at the top.</p>
+
+      <h2>9. Contact and privacy requests</h2>
+      <p>For privacy questions or requests, contact Lumora at <a href="mailto:Kojokiani@gmail.com">Kojokiani@gmail.com</a> or call <a href="tel:+233551680999">055 168 0999</a>. Write to Amasaman, Accra, Ghana. Lumora is the marketplace name; its legal entity name and legal status have not been supplied.</p>
+
+      <h2>10. Data protection registration</h2>
+      <p>Ghana’s Data Protection Commission states that organisations processing personal data must register as required under the Data Protection Act, 2012 (Act 843). Lumora’s registration status and certificate details have not been provided, so this policy does not claim that Lumora is registered. Registration and required internal privacy arrangements must be confirmed before processing personal data for live customers.</p>
+    </LegalPage>
+  );
+}
