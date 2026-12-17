@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { axiosPrivate } from "../../api/axios";
-import { useNotify } from "../../hooks/useNotify";
 import "../../css/sellerPayoutVerification.css";
 
 export default function SellerPayoutSettings() {
-  const notify = useNotify();
   const [saved, setSaved] = useState(null);
   const [payoutMode, setPayoutMode] = useState("STARTER_PIN");
   const [method, setMethod] = useState("mobile_money");
@@ -34,7 +32,7 @@ export default function SellerPayoutSettings() {
           setAccountName(destination.enteredAccountName || "");
         }
       })
-      .catch(() => { if (active) notify.error("Could not load payout details."); })
+      .catch(() => { if (active) setMessage("Could not load payout details."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
