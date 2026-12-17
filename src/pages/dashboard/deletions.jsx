@@ -45,7 +45,7 @@ export default function Deletions() {
 
   return (
     <div className="lm-d">
-      <PageHeader title="Account deletions" subtitle="Users who asked to close their account. Accounts with open orders or reports can't be closed yet." />
+      <PageHeader title="Account deletions" subtitle="Users who asked to close their account. Open orders, receipt confirmations, refunds, disputes and seller balances must be settled first." />
 
       <Tabs
         label="Filter by status"
@@ -67,7 +67,7 @@ export default function Deletions() {
 
       <div className="lm-d-orders">
         {requests.map((r) => {
-          const blocked = r.openOrders > 0 || r.openDisputes > 0;
+          const blocked = r.openOrders > 0 || r.openDisputes > 0 || r.awaitingReceipt > 0 || r.unsettledPayouts > 0 || r.pendingRefunds > 0;
           return (
             <article key={r._id} className="lm-d-card">
               <div className="lm-order__head">
@@ -86,7 +86,7 @@ export default function Deletions() {
                   <>
                     {blocked && (
                       <p className="lm-order__meta">
-                        Can't be closed yet: {r.openOrders} open order(s), {r.openDisputes} open problem report(s).
+                        Can't be closed yet: {r.openOrders || 0} open order(s), {r.awaitingReceipt || 0} delivered order(s) awaiting receipt, {r.unsettledPayouts || 0} unsettled seller payout(s), {r.pendingRefunds || 0} pending refund(s), {r.openDisputes || 0} open or resolving problem report(s).
                       </p>
                     )}
                     <div className="lm-sub__actions">
@@ -118,7 +118,7 @@ export default function Deletions() {
         title={approving ? `Close ${target?.request?.user?.name}'s account?` : "Decline this request?"}
         message={
           approving
-            ? "This can't be undone. Their name, email, photo, phone and address are removed, they are signed out everywhere, and a seller's store is hidden. Order history is kept."
+            ? "This can't be undone. Their name, email, photo, phone and address are removed, they are signed out everywhere, a seller's store is hidden, and encrypted bank/MoMo payout details are erased after all balances are settled. Order history is kept."
             : "The user keeps their account and is told your reason."
         }
         confirmLabel={approving ? "Close account" : "Decline request"}
