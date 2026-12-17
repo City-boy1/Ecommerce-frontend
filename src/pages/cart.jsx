@@ -21,7 +21,7 @@ export default function Cart() {
   const [status, setStatus] = useState("loading");
 
   // Re-resolve whenever the cart contents change: server gives live price and stock.
-  const signature = useMemo(() => (lines || []).map((l) => `${lineKey(l)}x${l.quantity}`).join(","), [lines]);
+  const signature = useMemo(() => (lines || []).map((l) => `${keyOf(l)}x${l.quantity}`).join(","), [lines]);
 
   useEffect(() => {
     if (!lines || lines.length === 0) {
@@ -118,7 +118,7 @@ export default function Cart() {
                     const ref = { productId: l.productId, ...(l.variantId ? { variantId: l.variantId } : {}), color: l.color || "", size: l.size || "" };
                     const changed = l.priceAtSelection != null && Math.round(l.priceAtSelection * 100) !== Math.round(l.unitPrice * 100);
                     return (
-                      <div key={lineKey(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
+                      <div key={keyOf(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
                         <ProductImage className="lm-line__img" src={l.image ? getImageUrl(l.image, 180) : ""} alt={l.title} />
                         <div>
                           {l.unavailable ? <span className="lm-line__title">{l.title}</span> : <Link className="lm-line__title" to={`/products/${l.productId}`}>{l.title}</Link>}
