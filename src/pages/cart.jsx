@@ -115,7 +115,7 @@ export default function Cart() {
                       <div key={lineKey(l)} className={`lm-line ${l.unavailable ? "is-unavailable" : ""}`}>
                         <ProductImage className="lm-line__img" src={l.image ? getImageUrl(l.image, 180) : ""} alt={l.title} />
                         <div>
-                          <Link className="lm-line__title" to={`/products/${l.productId}`}>{l.title}</Link>
+                          {l.unavailable ? <span className="lm-line__title">{l.title}</span> : <Link className="lm-line__title" to={`/products/${l.productId}`}>{l.title}</Link>}
                           <div className="lm-line__meta">{[...Object.entries(l.attributes || {}).map(([key, value]) => key.replace(/_/g, " ") + ": " + value), l.color, l.size].filter(Boolean).join(" · ") || "Standard"}</div>
                           {l.unavailable && <div style={{ marginTop: 8 }}><span className="lm-badge lm-badge--danger">{l.reason || "Unavailable"}</span></div>}
                           {changed && !l.unavailable && (
