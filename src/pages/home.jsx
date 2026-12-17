@@ -305,4 +305,12 @@ export default function HomePage() {
         <div className="home-newsletter-copy">
           <span className="home-eyebrow">THE LUMORA MARKETPLACE</span>
           <h2>Find something worth keeping.</h2>
-          <p>Explore independent stores and discover products from seller
+          <p>Explore independent stores and discover products from sellers across Ghana.</p>
+        </div>
+        <Link to="/shop" className="home-button home-button-dark">Explore the marketplace <span aria-hidden="true">↗</span></Link>
+      </section>
+    </main>
+    <SiteFooter />
+    </>
+  );
+}
