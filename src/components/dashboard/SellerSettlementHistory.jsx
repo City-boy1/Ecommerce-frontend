@@ -37,7 +37,7 @@ export default function SellerSettlementHistory() {
         <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>See your seller earnings and payout records.</p></div>
         <button type="button" className="lm-settlement-refresh" onClick={load} disabled={loading}>↻ Refresh</button>
       </header>
-      <div className="lm-settlement-metrics">
+      {data?.promotion && <section className="lm-launch-promo" aria-label="Founding seller promotion">\n        <div className="lm-launch-promo__copy"><span className="lm-payout-eyebrow">EARLY SELLER REWARD</span><h3>Founding Seller Boost</h3><p>{data.promotion.status === "exhausted" ? "You have completed all five qualifying orders in the launch offer." : "Enjoy up to GHS 42 in waived Lumora commission on each of your first five completed orders."}</p><small>Only the first 50 approved sellers qualify. Cancelled orders release their reserved place; the offer is counted when the buyer confirms receipt.</small></div>\n        <div className="lm-launch-promo__progress"><strong>{data.promotion.completedOrders || 0}<span> / {data.promotion.maxOrders || 5}</span></strong><small>Completed qualifying orders</small><div className="lm-launch-promo__track"><span style={{ width: `${Math.min(100, ((data.promotion.completedOrders || 0) / (data.promotion.maxOrders || 5)) * 100)}%` }} /></div><small>{money(data.promotion.totalDiscount)} commission waived so far</small></div>\n      </section>}\n      <div className="lm-settlement-metrics">
         <Metric label="Eligible" value={summary.eligible?.net} note={`${summary.eligible?.count || 0} seller orders ready`} />
         <Metric label="Queued" value={summary.queued?.net} note={`${summary.queued?.count || 0} awaiting external payment`} />
         <Metric label="Paid" value={summary.paid?.net} note={`${summary.paid?.count || 0} recorded as paid`} />
@@ -54,7 +54,7 @@ export default function SellerSettlementHistory() {
             <div className="lm-settlement-row__top"><div><strong>Order {row.orderNumber}</strong><small>{dateLabel(row.createdAt)}</small></div><span className={`lm-settlement-pill is-${row.payoutStatus}`}>{statusLabel(row.payoutStatus)}</span></div>
             <div className="lm-settlement-breakdown">
               <div><span>Product subtotal</span><strong>{money(row.subtotal)}</strong></div>
-              <div><span>LUMORA commission ({(Number(row.commissionBps || 0) / 100).toFixed(2).replace(/\\.?0+$/, "")}%)</span><strong>−{money(row.platformFee)}</strong></div>
+              <div><span>LUMORA commission (effective)</span><strong>−{money(row.platformFee)}</strong></div>\n              {Number(row.launchPromoDiscount) > 0 && <div className="is-promo"><span>Founding seller commission waived</span><strong>+{money(row.launchPromoDiscount)}</strong></div>}
               {Number(row.refundedSellerAmount) > 0 && <div><span>Refund deduction</span><strong>−{money(row.refundedSellerAmount)}</strong></div>}
               <div className="is-net"><span>Your seller allocation</span><strong>{money(row.sellerNet)}</strong></div>
             </div>
