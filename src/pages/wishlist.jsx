@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
@@ -17,7 +17,7 @@ export default function Wishlist() {
   const [added, setAdded] = useState({});
   const initialIds = useRef(ids);
 
-  const load = () => {
+  const load = useCallback(() => {
     const wanted = initialIds.current;
     if (wanted.length === 0) {
       setProducts([]);
@@ -38,9 +38,9 @@ export default function Wishlist() {
     return () => {
       cancelled = true;
     };
-  };
+  }, []);
 
-  useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [load]);
 
   // Items un-hearted on this page disappear straight away, without a refetch.
   const shown = products.filter((p) => has(p._id));
