@@ -34,7 +34,7 @@ export default function SellerSettlementHistory() {
   return (
     <section className="profile-card lm-settlement-history" aria-labelledby="lm-settlement-title">
       <header className="lm-settlement-head">
-        <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>See your seller earnings and payout records.</p></div>
+        <div><span className="lm-payout-eyebrow">YOUR EARNINGS</span><h2 id="lm-settlement-title">Settlement history</h2><p>See your seller earnings and payout records. Commission is calculated progressively per product unit: 10% on the first GHS 100, 8% on the next GHS 400, 6% on the next GHS 1,500 and 5% above GHS 2,000.</p></div>
         <button type="button" className="lm-settlement-refresh" onClick={load} disabled={loading}>↻ Refresh</button>
       </header>
       {data?.promotion && <section className="lm-launch-promo" aria-label="Founding seller promotion">
