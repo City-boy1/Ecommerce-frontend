@@ -21,7 +21,13 @@ export async function resolveCart(lines) {
 
 export async function placeOrder(payload) {
   const { data } = await axiosPrivate.post("/orders", payload);
-  return data.order || data;
+  const order = data.order || data;
+  return {
+    ...order,
+    authorizationUrl: data.authorizationUrl || order.authorizationUrl || "",
+    paymentStatus: data.paymentStatus || order.payment?.status || "",
+    paymentInitializationStatus: data.paymentInitializationStatus || order.payment?.initializationStatus || "",
+  };
 }
 
 export async function getOrder(id) {
