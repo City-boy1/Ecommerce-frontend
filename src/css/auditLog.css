@@ -9,3 +9,5 @@
 .lm-audit-severity{font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .lm-audit-severity--warning{color:#a15c00}.lm-audit-severity--critical{color:#b42318}
 @media(max-width:520px){.lm-audit-tools,.lm-audit-search{width:100%}.lm-audit-search{flex-wrap:wrap}.lm-audit-search input{flex-basis:100%}.lm-audit-source{width:100%}}
+
+.lm-audit-source input[type="date"]{height:42px;border:1px solid var(--lm-border,#dedede);border-radius:10px;background:var(--lm-surface,#fff);color:inherit;padding:0 10px;font:inherit;min-width:0;width:100%}
