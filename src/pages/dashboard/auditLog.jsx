@@ -36,8 +36,8 @@ const OUTCOME_LABEL = {
 };
 
 const when = (d) => new Date(d).toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });
-const ACTION_TONE = (action = "") => /refund|deletion|suspend|reject|cancel|delete/i.test(action) ? "risk" : /approve|reinstate|resolve|create|update/i.test(action) ? "positive" : "neutral";
-const ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|reject|cancel|delete/i.test(action) ? "!" : /approve|reinstate|resolve/i.test(action) ? "✓" : /create|update/i.test(action) ? "+" : "•";
+const ACTION_TONE = (action = "") => /refund|deletion|suspend|reject|cancel|delete|fail|expired/i.test(action) ? "risk" : /approve|reinstate|resolve|create|update|confirm|received|paid/i.test(action) ? "positive" : "neutral";
+const ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|reject|cancel|delete|fail|expired/i.test(action) ? "!" : /approve|reinstate|resolve|confirm|received|paid/i.test(action) ? "✓" : /create|update/i.test(action) ? "+" : "•";
 
 export default function AuditLog() {
   const [area, setArea] = useState("");
@@ -105,6 +105,7 @@ export default function AuditLog() {
               <div>
                 <strong>{ACTION_LABEL[e.action] || e.action.replace(/_/g, " ")}</strong>
                 {e.targetLabel && <> · {e.targetLabel}</>}
+                {e.targetType && <small className="lm-audit-meta">{e.targetType.replace(/_/g, " ")}{e.targetId ? ` · ${e.targetId}` : ""}</small>}
                 {e.meta?.outcome && <> · {OUTCOME_LABEL[e.meta.outcome] || e.meta.outcome}</>}
                 {e.reason && <p className="lm-ao-audit__reason">{e.reason}</p>}
                 {e.meta && Object.keys(e.meta).length > 0 && <small className="lm-audit-meta">{Object.entries(e.meta).filter(([key, value]) => value !== undefined && value !== null).map(([key, value]) => `${key.replace(/([A-Z])/g, " $1")}: ${typeof value === "object" ? JSON.stringify(value) : String(value)}`).join(" · ")}</small>}
