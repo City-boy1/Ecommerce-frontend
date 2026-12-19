@@ -105,7 +105,7 @@ export default function Navbar() {
   const role = user?.role;
   const isSeller = role === "seller";
   const isBuyer = role === "buyer";
-  const canBuy = role !== "admin"; // admins don't have purchases
+  const canBuy = Boolean(user); // every signed-in role can shop and track its own purchases
   const dashboardPath = "/dashboard"; // every role lands on its own Overview
 
   const displayName = user?.name || user?.email || "";
@@ -197,6 +197,7 @@ export default function Navbar() {
       console.error("Logout failed:", error);
     }
   }
+
   // Active state looks at the query string too, so only ONE link is highlighted.
   const query = new URLSearchParams(location.search);
   const onShop = location.pathname === "/shop";
@@ -446,7 +447,6 @@ export default function Navbar() {
           <button type="submit">Search</button>
         </form>
       )}
-
       {/* Mobile navigation */}
       <div className={`mobile-menu ${menuOpen ? "mobile-menu-open" : ""}`}>
         <div className="mobile-menu-links">
@@ -600,4 +600,3 @@ export default function Navbar() {
       </div>
     </header>
   );
-}
