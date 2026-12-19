@@ -24,9 +24,9 @@ const ACTION_LABEL = {
   login_success: "Signed in", login_failed: "Failed sign-in attempt", account_created: "Created an account",
   password_changed: "Changed password", password_reset: "Reset password", profile_updated: "Updated account profile",
   store_created: "Created a store", store_updated: "Updated store details", payout_destination_deleted: "Removed payout destination",
-  seller_product_created: "Created a product", seller_product_updated: "Updated a product", seller_product_deleted: "Deleted a product",
+  seller_product_created: "Created a product", seller_product_updated: "Updated a product", seller_product_deleted: "Deleted a product", review_created: "Received a product review", review_updated: "Updated a product review", review_deleted: "Deleted a product review",
   buyer_order_created: "Placed an order", buyer_order_cancelled: "Cancelled an order", buyer_order_cancel_requested: "Requested order cancellation", buyer_order_received: "Confirmed order received", buyer_problem_reported: "Reported an order problem",
-  seller_order_status_updated: "Updated order fulfilment", seller_cancel_request_responded: "Answered cancellation request", seller_dispute_replied: "Replied to a dispute", payment_confirmed: "Payment confirmed by Paystack", payment_failed: "Payment failed or was abandoned", buyer_order_auto_received: "Automatically confirmed delivery", checkout_expired: "Checkout expired and stock released", seller_payout_details_confirmed: "Confirmed payout details",
+  seller_order_status_updated: "Updated order fulfilment", seller_cancel_request_responded: "Answered cancellation request", seller_dispute_replied: "Replied to a dispute", seller_store_visibility_changed: "Changed store visibility", payment_confirmed: "Payment confirmed by Paystack", payment_failed: "Payment failed or was abandoned", buyer_order_auto_received: "Automatically confirmed delivery", checkout_expired: "Checkout expired and stock released", seller_cancel_request_auto_approved: "Auto-approved buyer cancellation", seller_order_auto_cancelled: "Auto-cancelled unconfirmed seller order", seller_payout_details_confirmed: "Confirmed payout details",
 };
 
 const OUTCOME_LABEL = {
