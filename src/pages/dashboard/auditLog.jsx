@@ -6,6 +6,7 @@ import "../../css/tokens.css";
 import "../../css/shop.css";
 import "../../css/dashboardUi.css";
 import "../../css/adminOversight.css";
+import "../../css/auditLog.css";
 
 const ACTION_LABEL = {
   seller_suspended: "Suspended a seller",
@@ -20,6 +21,12 @@ const ACTION_LABEL = {
     deletion_approved: "Closed an account",
   deletion_declined: "Declined an account deletion",
   refund_marked_for_review: "Flagged a payment for refund review",
+  login_success: "Signed in", login_failed: "Failed sign-in attempt", account_created: "Created an account",
+  password_changed: "Changed password", password_reset: "Reset password", profile_updated: "Updated account profile",
+  store_created: "Created a store", store_updated: "Updated store details", payout_destination_deleted: "Removed payout destination",
+  seller_product_created: "Created a product", seller_product_updated: "Updated a product", seller_product_deleted: "Deleted a product",
+  buyer_order_created: "Placed an order", buyer_order_cancelled: "Cancelled an order", buyer_order_cancel_requested: "Requested order cancellation", buyer_order_received: "Confirmed order received", buyer_problem_reported: "Reported an order problem",
+  seller_order_status_updated: "Updated order fulfilment", seller_cancel_request_responded: "Answered cancellation request", seller_dispute_replied: "Replied to a dispute", payment_confirmed: "Payment confirmed by Paystack", buyer_order_auto_received: "Automatically confirmed delivery", checkout_expired: "Checkout expired and stock released", seller_payout_details_confirmed: "Confirmed payout details",
 };
 
 const OUTCOME_LABEL = {
@@ -34,11 +41,11 @@ const ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|r
 
 export default function AuditLog() {
   const [area, setArea] = useState("");
+  const [source, setSource] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const { data, loading, error, reload } = useAdminFetch(
-    () => getAuditLog({ area, page }),
-    [area, page]
-  );
+  const { data, loading, error, reload } = useAdminFetch(() => getAuditLog({ area, source, q: query, page }), [area, source, query, page]);
 
   const entries = data?.entries || [];
   const pages = data?.pages || 1;
@@ -50,8 +57,16 @@ export default function AuditLog() {
 
   return (
     <div className="lm-d lm-audit-page">
-      <PageHeader title="Audit log" subtitle="Every admin decision, with who made it and why. Entries can't be edited or deleted." />
-
+      <PageHeader title="Audit log" subtitle="A read-only history of important admin, account, seller, order and payment events. Entries can't be edited or deleted." />
+      <div className="lm-audit-tools">
+        <form className="lm-audit-search" onSubmit={(event) => { event.preventDefault(); setQuery(searchInput.trim()); setPage(1); }}>
+          <input aria-label="Search audit history" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Search people, orders, products or actions" />
+          <button className="lm-btn lm-btn--primary lm-btn--sm" type="submit">Search</button>
+          {(query || searchInput) && <button className="lm-btn lm-btn--ghost lm-btn--sm" type="button" onClick={() => { setSearchInput(""); setQuery(""); setPage(1); }}>Clear</button>}
+        </form>
+        <label className="lm-audit-source">Event source<select value={source} onChange={(event) => { setSource(event.target.value); setPage(1); }}><option value="">All sources</option><option value="admin">Admin</option><option value="user">User</option><option value="system">System</option><option value="security">Security</option></select></label>
+      </div>
+      {data && <p className="lm-audit-total">{Number(data.total || 0).toLocaleString("en-GH")} recorded events</p>}
       <div className="lm-audit-filters"><Tabs
         label="Filter by area"
         value={area}
@@ -63,7 +78,9 @@ export default function AuditLog() {
           { value: "orders", label: "Orders" },
           { value: "products", label: "Products" },
           { value: "categories", label: "Categories" },
-                    { value: "accounts", label: "Accounts" },
+          { value: "accounts", label: "Accounts" },
+          { value: "stores", label: "Stores" },
+          { value: "security", label: "Security" },
           { value: "finance", label: "Finance" },
         ]}
       /></div>
@@ -71,7 +88,7 @@ export default function AuditLog() {
       {loading && !data && <RowSkeleton rows={5} height={64} />}
       {!loading && error && !data && <ErrorState onRetry={reload} />}
       {!loading && data && entries.length === 0 && (
-        <EmptyState title="Nothing recorded yet" text="Admin actions will appear here as they happen." />
+        <EmptyState title="No matching events" text="Try another search or clear one of the filters. New important actions appear here as they happen." />
       )}
 
       {entries.length > 0 && (
@@ -80,14 +97,16 @@ export default function AuditLog() {
             <div className="lm-ao-audit" key={e._id}>
               <span className={`lm-audit-mark lm-audit-mark--${ACTION_TONE(e.action)}`} aria-hidden="true">{ACTION_ICON(e.action)}</span>
               <div>
-                <strong>{ACTION_LABEL[e.action] || e.action}</strong>
+                <strong>{ACTION_LABEL[e.action] || e.action.replace(/_/g, " ")}</strong>
                 {e.targetLabel && <> · {e.targetLabel}</>}
                 {e.meta?.outcome && <> · {OUTCOME_LABEL[e.meta.outcome] || e.meta.outcome}</>}
                 {e.reason && <p className="lm-ao-audit__reason">{e.reason}</p>}
+                {e.meta && Object.keys(e.meta).length > 0 && <small className="lm-audit-meta">{Object.entries(e.meta).filter(([key, value]) => value !== undefined && value !== null).map(([key, value]) => `${key.replace(/([A-Z])/g, " $1")}: ${typeof value === "object" ? JSON.stringify(value) : String(value)}`).join(" · ")}</small>}
               </div>
-              <div className="lm-ao-audit__who"><span className="lm-audit-actor-label">ADMIN ACTION</span>
-                {e.actor?.name}
+              <div className="lm-ao-audit__who"><span className="lm-audit-actor-label">{String(e.source || "admin").toUpperCase()} · {String(e.actor?.role || "system").toUpperCase()}</span>
+                {e.actor?.name || "System"}
                 <small>{when(e.createdAt)}</small>
+                {e.severity && e.severity !== "info" && <small className={`lm-audit-severity lm-audit-severity--${e.severity}`}>{e.severity}</small>}
               </div>
             </div>
           ))}
