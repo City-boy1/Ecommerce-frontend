@@ -68,9 +68,9 @@ export default function AuditLog() {
           {(query || searchInput || source || severity || fromDate || toDate) && <button className="lm-btn lm-btn--ghost lm-btn--sm" type="button" onClick={() => { setSearchInput(""); setQuery(""); setSource(""); setSeverity(""); setFromDate(""); setToDate(""); setPage(1); }}>Clear</button>}
         </form>
         <label className="lm-audit-source">Event source<select value={source} onChange={(event) => { setSource(event.target.value); setPage(1); }}><option value="">All sources</option><option value="admin">Admin</option><option value="user">User</option><option value="system">System</option><option value="security">Security</option></select></label>
-<label className="lm-audit-source">Severity<select value={severity} onChange={(event) => { setSeverity(event.target.value); setPage(1); }}><option value="">All levels</option><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></label>
-<label className="lm-audit-source">From<input type="date" value={fromDate} max={toDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} /></label>
-<label className="lm-audit-source">To<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => { setToDate(event.target.value); setPage(1); }} /></label>
+        <label className="lm-audit-source">Severity<select value={severity} onChange={(event) => { setSeverity(event.target.value); setPage(1); }}><option value="">All levels</option><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></label>
+        <label className="lm-audit-source">From<input type="date" value={fromDate} max={toDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} /></label>
+        <label className="lm-audit-source">To<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => { setToDate(event.target.value); setPage(1); }} /></label>
       </div>
       {data && <p className="lm-audit-total">{Number(data.total || 0).toLocaleString("en-GH")} recorded events</p>}
       <div className="lm-audit-filters"><Tabs
@@ -88,6 +88,7 @@ export default function AuditLog() {
           { value: "stores", label: "Stores" },
           { value: "security", label: "Security" },
           { value: "finance", label: "Finance" },
+          { value: "system", label: "System" },
         ]}
       /></div>
 
@@ -108,7 +109,7 @@ export default function AuditLog() {
                 {e.targetType && <small className="lm-audit-meta">{e.targetType.replace(/_/g, " ")}{e.targetId ? ` · ${e.targetId}` : ""}</small>}
                 {e.meta?.outcome && <> · {OUTCOME_LABEL[e.meta.outcome] || e.meta.outcome}</>}
                 {e.reason && <p className="lm-ao-audit__reason">{e.reason}</p>}
-                {e.meta && Object.keys(e.meta).length > 0 && <small className="lm-audit-meta">{Object.entries(e.meta).filter(([key, value]) => value !== undefined && value !== null).map(([key, value]) => `${key.replace(/([A-Z])/g, " $1")}: ${typeof value === "object" ? JSON.stringify(value) : String(value)}`).join(" · ")}</small>}
+                {e.meta && Object.keys(e.meta).length > 0 && <small className="lm-audit-meta">{Object.entries(e.meta).filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => `${key.replace(/([A-Z])/g, " $1")}: ${typeof value === "object" ? JSON.stringify(value) : String(value)}`).join(" · ")}</small>}
               </div>
               <div className="lm-ao-audit__who"><span className="lm-audit-actor-label">{String(e.source || "admin").toUpperCase()} · {String(e.actor?.role || "system").toUpperCase()}</span>
                 {e.actor?.name || "System"}

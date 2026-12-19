@@ -42,6 +42,7 @@ const UserDetail = lazy(() => import("./pages/dashboard/userDetail"));
 const Disputes = lazy(() => import("./pages/dashboard/disputes"));
 const Deletions = lazy(() => import("./pages/dashboard/deletions"));
 const AuditLog = lazy(() => import("./pages/dashboard/auditLog"));
+const Incidents = lazy(() => import("./pages/dashboard/incidents"));
 const Payments = lazy(() => import("./pages/dashboard/payments"));
 const PaymentDetail = lazy(() => import("./pages/dashboard/paymentDetail"));
 const SellerFinances = lazy(() => import("./pages/dashboard/finances"));
@@ -52,6 +53,7 @@ import { ToastProvider } from "./context/ToastContext";
 import ToastContainer from "./components/ToastContainer";
 import { WishlistProvider } from "./context/WishlistContext";
 import { NotificationProvider } from "./context/notificationContext";
+
 export default function App() {
   const location = useLocation();
   return (
@@ -106,6 +108,7 @@ export default function App() {
                     <Route path="notifications" element={<Notifications />} />
                     <Route path="profile" element={<Profile />} />
                     <Route path="settings" element={<Settings />} />
+
                     {/* All account roles can shop and track their own purchases. */}
                     <Route
                       path="orders"
@@ -212,6 +215,14 @@ export default function App() {
                       element={
                         <ProtectedRoute allowedRoles={["admin"]}>
                           <PaymentDetail />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="incidents"
+                      element={
+                        <ProtectedRoute allowedRoles={["admin"]}>
+                          <Incidents />
                         </ProtectedRoute>
                       }
                     />

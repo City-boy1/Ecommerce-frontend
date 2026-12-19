@@ -47,6 +47,21 @@ export async function resolveDispute(id, { status, adminNote, refundAmount = 0, 
 
 /* ---------- Audit log ---------- */
 
+export async function getSystemHealth() {
+  const { data } = await axiosPrivate.get("/admin/health");
+  return data;
+}
+
+export async function getIncidents(params) {
+  const { data } = await axiosPrivate.get("/admin/incidents", { params: clean(params) });
+  return data;
+}
+
+export async function updateIncident(id, { status, note = "" }) {
+  const { data } = await axiosPrivate.patch(`/admin/incidents/${id}/status`, { status, note });
+  return data;
+}
+
 export async function getAuditLog(params) {
   const { data } = await axiosPrivate.get("/admin/audit", { params: clean(params) });
   return data; // { entries, total, pages }
