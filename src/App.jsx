@@ -52,7 +52,6 @@ import { ToastProvider } from "./context/ToastContext";
 import ToastContainer from "./components/ToastContainer";
 import { WishlistProvider } from "./context/WishlistContext";
 import { NotificationProvider } from "./context/notificationContext";
-
 export default function App() {
   const location = useLocation();
   return (
@@ -107,12 +106,11 @@ export default function App() {
                     <Route path="notifications" element={<Notifications />} />
                     <Route path="profile" element={<Profile />} />
                     <Route path="settings" element={<Settings />} />
-
-                    {/* Buyer and seller (a seller can also buy) */}
+                    {/* All account roles can shop and track their own purchases. */}
                     <Route
                       path="orders"
                       element={
-                        <ProtectedRoute allowedRoles={["buyer", "seller"]}>
+                        <ProtectedRoute allowedRoles={["buyer", "seller", "admin"]}>
                           <MyOrders />
                         </ProtectedRoute>
                       }
