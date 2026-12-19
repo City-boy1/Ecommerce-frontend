@@ -42,10 +42,13 @@ const ACTION_ICON = (action = "") => /refund/i.test(action) ? "↩" : /suspend|r
 export default function AuditLog() {
   const [area, setArea] = useState("");
   const [source, setSource] = useState("");
+  const [severity, setSeverity] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const { data, loading, error, reload } = useAdminFetch(() => getAuditLog({ area, source, q: query, page }), [area, source, query, page]);
+  const { data, loading, error, reload } = useAdminFetch(() => getAuditLog({ area, source, severity, from: fromDate, to: toDate, q: query, page }), [area, source, severity, fromDate, toDate, query, page]);
 
   const entries = data?.entries || [];
   const pages = data?.pages || 1;
@@ -62,9 +65,12 @@ export default function AuditLog() {
         <form className="lm-audit-search" onSubmit={(event) => { event.preventDefault(); setQuery(searchInput.trim()); setPage(1); }}>
           <input aria-label="Search audit history" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Search people, orders, products or actions" />
           <button className="lm-btn lm-btn--primary lm-btn--sm" type="submit">Search</button>
-          {(query || searchInput) && <button className="lm-btn lm-btn--ghost lm-btn--sm" type="button" onClick={() => { setSearchInput(""); setQuery(""); setPage(1); }}>Clear</button>}
+          {(query || searchInput || source || severity || fromDate || toDate) && <button className="lm-btn lm-btn--ghost lm-btn--sm" type="button" onClick={() => { setSearchInput(""); setQuery(""); setSource(""); setSeverity(""); setFromDate(""); setToDate(""); setPage(1); }}>Clear</button>}
         </form>
         <label className="lm-audit-source">Event source<select value={source} onChange={(event) => { setSource(event.target.value); setPage(1); }}><option value="">All sources</option><option value="admin">Admin</option><option value="user">User</option><option value="system">System</option><option value="security">Security</option></select></label>
+<label className="lm-audit-source">Severity<select value={severity} onChange={(event) => { setSeverity(event.target.value); setPage(1); }}><option value="">All levels</option><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></label>
+<label className="lm-audit-source">From<input type="date" value={fromDate} max={toDate || undefined} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} /></label>
+<label className="lm-audit-source">To<input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => { setToDate(event.target.value); setPage(1); }} /></label>
       </div>
       {data && <p className="lm-audit-total">{Number(data.total || 0).toLocaleString("en-GH")} recorded events</p>}
       <div className="lm-audit-filters"><Tabs
