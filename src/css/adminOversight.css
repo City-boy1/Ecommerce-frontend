@@ -233,3 +233,23 @@
  .lm-users-role>strong{font-size:20px}
  .lm-users-role>small{grid-column:2}
 }
+
+/* Audit log: keep long event metadata inside the dashboard viewport on phones. */
+.lm-audit-page{width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
+.lm-audit-page>*{min-width:0;max-width:100%;}
+.lm-audit-page .lm-audit-filters{width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;}
+.lm-audit-page .lm-audit-card{width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;}
+.lm-audit-page .lm-audit-card .lm-ao-audit{min-width:0;max-width:100%;box-sizing:border-box;}
+.lm-audit-page .lm-ao-audit>div:first-of-type{flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;}
+.lm-audit-page .lm-ao-audit>div:first-of-type strong{overflow-wrap:anywhere;}
+.lm-audit-page .lm-ao-audit__reason{overflow-wrap:anywhere;word-break:break-word;}
+.lm-audit-page .lm-ao-audit__who{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:600px){
+ .lm-shell__main,.lm-shell__content{min-width:0;max-width:100%;width:100%;}
+ .lm-audit-page{overflow-x:clip;}
+ .lm-audit-page .lm-audit-filters{padding:8px;}
+ .lm-audit-page .lm-d-tabs{max-width:100%;overscroll-behavior-x:contain;}
+ .lm-audit-page .lm-audit-card .lm-ao-audit{width:100%;}
+ .lm-audit-page .lm-ao-audit>div:first-of-type{width:100%;}
+ .lm-audit-page .lm-ao-audit__who{width:100%;}
+}
