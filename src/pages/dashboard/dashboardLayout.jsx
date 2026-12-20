@@ -25,7 +25,7 @@ const NAV_ITEMS = [
   { to: "/dashboard/sellers", label: "Sellers", icon: "storefront", roles: ["admin"] },
   { to: "/dashboard/payments", label: "Payments & settlements", icon: "walletCards", roles: ["admin"] },
   { to: "/dashboard/disputes", label: "Disputes", icon: "shield", roles: ["admin"] },
-  { to: "/dashboard/incidents", label: "System health", icon: "activity", roles: ["admin"] },
+  { to: "/dashboard/incidents", label: "Incidents", icon: "activity", roles: ["admin"] },
   { to: "/dashboard/audit", label: "Audit", icon: "history", roles: ["admin"] },
   { to: "/dashboard/deletions", label: "Account deletions", icon: "userX", roles: ["admin"] },
   { to: "/dashboard/orders", label: "My orders", sellerLabel: "My purchases", icon: "cart", roles: ALL },
