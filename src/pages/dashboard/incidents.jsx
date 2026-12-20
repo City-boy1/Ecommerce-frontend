@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAdminFetch from "../../hooks/useAdminFetch";
-import { getSystemHealth, getIncidents, updateIncident } from "../../services/adminService";
+import { getSystemHealth, getIncidents, updateIncident, sendTestIncidentEmail } from "../../services/adminService";
 import { PageHeader, EmptyState, RowSkeleton, ErrorState } from "../../components/dashboard/ui";
 import "../../css/tokens.css";
 import "../../css/shop.css";
@@ -16,6 +16,8 @@ export default function Incidents() {
   const [notes, setNotes] = useState({});
   const [saving, setSaving] = useState("");
   const [actionError, setActionError] = useState("");
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [emailMessage, setEmailMessage] = useState("");
   const fetcher = async () => {
     const [health, result] = await Promise.all([getSystemHealth(), getIncidents({ status })]);
     return { health, ...result };
@@ -24,6 +26,18 @@ export default function Incidents() {
   const { data, loading, error, reload } = useAdminFetch(fetcher, [status]);
   const incidents = data?.incidents || [];
   const health = data?.health;
+
+  const testEmail = async () => {
+    setTestingEmail(true);
+    setEmailMessage("");
+    setActionError("");
+    try {
+      const result = await sendTestIncidentEmail();
+      setEmailMessage(result.message || "Test email accepted. Check your inbox and spam folder.");
+    } catch (e) {
+      setActionError(e.response?.data?.message || "Could not send the test email. Check Render logs and email settings.");
+    } finally { setTestingEmail(false); }
+  };
 
   const changeStatus = async (incident, nextStatus) => {
     const note = notes[incident._id] || "";
@@ -43,13 +57,13 @@ export default function Incidents() {
 
   return (
     <div className="lm-d lm-incidents-page">
-      <PageHeader title="Incidents" subtitle="Review and resolve detected issues." actions={<button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={reload} disabled={loading}>Refresh</button>} />
+      <PageHeader title="Incidents" subtitle="Review and resolve detected issues." actions={<div className="lm-inc-page-actions"><button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={testEmail} disabled={testingEmail}>{testingEmail ? "Sending…" : "Test email alerts"}</button><button className="lm-btn lm-btn--ghost lm-btn--sm" onClick={reload} disabled={loading}>Refresh</button></div>} />
       {health && <div className="lm-inc-healthline" aria-live="polite">
         <span className={`lm-inc-dot ${health.status === "operational" ? "is-ok" : "is-bad"}`} />
         <strong>{health.status === "operational" ? "API operational" : "API degraded"}</strong>
-        <span>Database: {health.database?.connected ? "Connected" : "Unavailable"}</span>
-        <span>Jobs: {health.jobs?.enabled ? "Enabled" : "Disabled"}</span>
-        <small>Checked {when(health.checkedAt)}</small>
+        <span className="lm-inc-health-item">Database: {health.database?.connected ? "Connected" : "Unavailable"}</span>
+        <span className="lm-inc-health-item">Jobs: {health.jobs?.enabled ? "Enabled" : "Disabled"}</span>
+        <small className="lm-inc-checked">Checked {when(health.checkedAt)}</small>
       </div>}
       <p className="lm-inc-note">For a complete outage, use an independent uptime alert.</p>
       <details className="lm-inc-help"><summary>How to read and handle an incident</summary><div className="lm-inc-helpbody">
@@ -65,6 +79,7 @@ export default function Incidents() {
         </div>
       </div>
       {actionError && <p className="lm-inc-error" role="alert">{actionError}</p>}
+      {emailMessage && <p className="lm-inc-success" role="status">{emailMessage}</p>}
       {loading && !data && <RowSkeleton rows={2} height={110} />}
       {!loading && error && !data && <><ErrorState onRetry={reload} /><p className="lm-inc-note">The dashboard cannot retrieve incidents while the backend is unavailable.</p></>}
       {!loading && data && incidents.length === 0 && <EmptyState title="No incidents" text="Detected issues will appear here." />}

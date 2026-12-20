@@ -62,6 +62,11 @@ export async function updateIncident(id, { status, note = "" }) {
   return data;
 }
 
+export async function sendTestIncidentEmail() {
+  const { data } = await axiosPrivate.post("/admin/incidents/test-email");
+  return data;
+}
+
 export async function getAuditLog(params) {
   const { data } = await axiosPrivate.get("/admin/audit", { params: clean(params) });
   return data; // { entries, total, pages }
