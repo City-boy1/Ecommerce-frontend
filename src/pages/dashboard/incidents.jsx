@@ -51,7 +51,13 @@ export default function Incidents() {
         <span>Jobs: {health.jobs?.enabled ? "Enabled" : "Disabled"}</span>
         <small>Checked {when(health.checkedAt)}</small>
       </div>}
-      <p className="lm-inc-note">This page needs the API to be online. Use an external uptime alert for outages.</p>
+      <p className="lm-inc-note">For a complete outage, use an independent uptime alert.</p>
+      <details className="lm-inc-help"><summary>How to read and handle an incident</summary><div className="lm-inc-helpbody">
+        <p><strong>Critical:</strong> investigate promptly. <strong>Warning:</strong> review and act when needed.</p>
+        <p><strong>Acknowledge</strong> means you have taken ownership. <strong>Investigate</strong> means you are checking the cause. Resolve only after the issue is fixed, and add a short note.</p>
+        <p><strong>Technical details</strong> are clues, not the full server log. Open Render → your backend service → Logs and inspect the matching time and request ID.</p>
+        <p>For payment, refund or payout alerts, verify the transaction with Paystack before changing any financial status.</p>
+      </div></details>
       <div className="lm-inc-toolbar">
         <h2>Incident queue</h2>
         <div className="lm-inc-filters" aria-label="Filter incidents">
@@ -80,7 +86,8 @@ export default function Incidents() {
             <span>Last seen {when(incident.lastSeenAt)}</span>
             {incident.assignedTo?.name && <span>Assigned to {incident.assignedTo.name}</span>}
           </div>
-          {incident.details && Object.keys(incident.details).length > 0 && <details className="lm-inc-details"><summary>Technical details</summary><pre>{JSON.stringify(incident.details, null, 2)}</pre></details>}
+          {incident.events?.length > 0 && <details className="lm-inc-details"><summary>Activity and request IDs ({incident.events.length})</summary><div className="lm-inc-eventlist">{[...incident.events].reverse().slice(0, 5).map((event, index) => <div className="lm-inc-event" key={`${event.at || "event"}-${index}`}><time>{when(event.at)}</time><p>{event.message || "Incident event recorded."}</p>{event.requestId && <code>Request ID: {event.requestId}</code>}</div>)}</div></details>}
+          {incident.details && Object.keys(incident.details).length > 0 && <details className="lm-inc-details"><summary>Technical details</summary><p className="lm-inc-detail-hint">Structured diagnostic data. Match its timestamp or request ID with Render logs if more detail is needed.</p><pre>{JSON.stringify(incident.details, null, 2)}</pre></details>}
           {incident.resolutionNote && <p className="lm-inc-resolution"><strong>Resolution:</strong> {incident.resolutionNote}</p>}
           <div className="lm-inc-actions">
             {incident.status !== "resolved" ? <>
